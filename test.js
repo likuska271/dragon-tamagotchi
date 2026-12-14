@@ -31,6 +31,11 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   const roomMsg=await waitFor(clients[0],m=>m.t==='room');
   ok('room has mobs',roomMsg&&roomMsg.mobs.length>=3);
   ok('room has resources',roomMsg&&roomMsg.resources.length>=5);
+  ok('world is 1600x800, mobs/resources spread over it',roomMsg&&roomMsg.mobs.length>=8&&roomMsg.resources.length>=14&&
+    roomMsg.mobs.every(m=>m.x>=0&&m.x<=1600&&m.y>=0&&m.y<=800)&&roomMsg.resources.every(r=>r.x>=0&&r.x<=1600&&r.y>=0&&r.y<=800));
+  for(const a of ['rider-girl-0.webp','rider-girl-1.webp','rider-girl-2.webp','rider-girl-3.webp','rider-boy-0.webp','rider-boy-1.webp','rider-boy-2.webp','rider-boy-3.webp']){
+    const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+a);
+    ok('rider sprite served '+a,r.status===200);}
   // chat within location
   clients[0].ws.send(JSON.stringify({t:'chat',text:'привет лес'}));
   const chat=await waitFor(clients[1],m=>m.t==='chat'&&m.msg.text==='привет лес');

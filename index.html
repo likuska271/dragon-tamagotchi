@@ -136,6 +136,7 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
     <div class="card" id="mapCard"><b>Интерактив локации</b> <span class="small" id="roomInfo"></span>
       <canvas id="map" width="1600" height="800"></canvas>
       <p class="small">Собирай цветочки, грибочки и кристаллы: сбор занимает время, крутится кружочек, и мобы могут напасть прямо во время сбора. Редкий цветочек собирается дольше. Обходи мобов или нападай сам кликом по мобу.</p></div>
+    <div class="card"><b>Твой всадник</b><canvas id="charCanvas" width="360" height="400" style="display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:9/10"></canvas><div id="charText" class="small" style="text-align:center;color:#463653;font-size:15px"></div></div>
     <div class="card"><b>Квест мага</b><div id="questText" class="small" style="color:#463653;font-size:15px"></div></div>
     <div class="card"><b>Твой дракон</b><div id="dragonText" class="small" style="color:#463653;font-size:15px"></div></div>
     <div class="card hidden" id="shopCard"><b id="shopTitle">Лавка</b><div id="shopItems"></div></div>
@@ -187,7 +188,9 @@ const ROUTES={room:{city:30},city:{room:30,market:15,forest:30},market:{city:15}
   forest:{city:30,cave:25,sky:30},cave:{forest:25},sky:{forest:30}};
 const ROUTE_HINT={room:'сначала в город',city:'через город',market:'через город, потом на рынок',
   forest:'через город, потом в лес',cave:'через лес, потом в пещеру',sky:'через лес, потом на драконе на утёс'};
-let pos={x:400,y:200}, target=null, keys={}, battle=null, ambushTimer=0, lastSave=0, locEnterAt=0;
+const WORLD_W=1600,WORLD_H=800; // interactive world is twice as wide/tall: the view is farther, you see more area
+let pos={x:800,y:400}, target=null, keys={}, battle=null, ambushTimer=0, lastSave=0, locEnterAt=0;
+let gatherSuppress=null;const gatheredIds=new Set(); // after one gather ring, never start a second one on the same spot
 let editor={gender:'girl',hair:0,color:0,face:0};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3400);}
 function dragonDef(){return DRAGONS.find(d=>d.id===S.dragon.colorId)||DRAGONS[2];}
@@ -371,21 +374,25 @@ function riderSprite(app){
   if(hairTintCache[key])return hairTintCache[key];
   const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
   const c=cv.getContext('2d');c.drawImage(im,0,0);
-  // tint only the hair zone (top of the sprite), keep clothes and face
-  c.save();c.beginPath();c.rect(0,0,cv.width,cv.height*0.42);c.clip();
-  c.globalCompositeOperation='source-atop';c.globalAlpha=0.55;c.fillStyle=HAIR_COLORS[app.color];
-  c.fillRect(0,0,cv.width,cv.height*0.42);c.restore();
+  // recolour only the brown hair pixels in the top of the sprite,
+  // keeping face, cape and legs untouched
+  const hex=HAIR_COLORS[app.color],tr=parseInt(hex.slice(1,3),16),tg=parseInt(hex.slice(3,5),16),tb=parseInt(hex.slice(5,7),16);
+  const img=c.getImageData(0,0,cv.width,cv.height),d=img.data,top=cv.height*0.38;
+  for(let y=0;y<top;y++)for(let x=0;x<cv.width;x++){const i=(y*cv.width+x)*4,r=d[i],g=d[i+1],b=d[i+2];
+    if(d[i+3]>40&&r>g&&g>=b&&r<205&&r-b>18){const lum=(r+g+b)/3/150;
+      d[i]=Math.min(255,tr*lum);d[i+1]=Math.min(255,tg*lum);d[i+2]=Math.min(255,tb*lum);}}
+  c.putImageData(img,0,0);
   hairTintCache[key]=cv;return cv;
 }
 function drawRider(c,x,y,s,app,pose,armor){
-  pose=pose||{};const h=205*s,face=pose.face||1;
+  pose=pose||{};const h=225*s,face=pose.face||1;
   const tilt=(pose.punch||0)*0.12*face-(pose.block||0)*0.05*face;
   c.save();c.translate(x,y+(pose.bob||0));c.rotate(tilt);
   const ok=drawSprite(c,riderSprite(app),0,0,h,face<0);
   c.restore();
   if(!ok){drawRiderCode(c,x,y,s,app,pose,armor);return;}
   // face variants + armor hints over the picture
-  const headY=y-h*0.80,headX=x;
+  const headY=y-h*0.82,headX=x;
   if(app.face===1){c.fillStyle='#c98a5a';[[-13,-2],[-8,3],[12,-2]].forEach(p=>{c.beginPath();c.arc(headX+p[0]*s,headY+p[1]*s,1.8*s,0,7);c.fill();});}
   if(app.face===2){c.strokeStyle='#463653';c.lineWidth=2.4*s;c.beginPath();c.arc(headX-11*s,headY,5*s,Math.PI,0);c.arc(headX+11*s,headY,5*s,Math.PI,0);c.stroke();}
   if(armor&&armor.helmet){c.fillStyle='#aebbd2';c.beginPath();c.arc(headX,headY-8*s,30*s,Math.PI,0);c.lineTo(headX+30*s,headY-2*s);c.lineTo(headX-30*s,headY-2*s);c.fill();
@@ -435,7 +442,7 @@ function refreshEditor(){
   if(spriteReady(bg))c.drawImage(bg,0,0,600,600);
   else{const g=c.createLinearGradient(0,0,0,600);g.addColorStop(0,'#dff2f7');g.addColorStop(1,'#fdeedd');c.fillStyle=g;c.fillRect(0,0,600,600);}
   c.fillStyle='#fff6e833';c.fillRect(0,0,600,600);
-  drawRider(c,300,565,2.45,editor,{bob:Math.sin(Date.now()/500)*3},null);
+  drawRider(c,300,572,2.3,editor,{bob:Math.sin(Date.now()/500)*3},null);
 }
 setInterval(()=>{if(!$('editorWrap').classList.contains('hidden'))refreshEditor();},900);
 function newSave(nick,app){
@@ -605,7 +612,7 @@ function arriveLoc(id){
   if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');say('Маг','На утёс только на драконе. Накорми его очень хорошо дома и возьми с собой.');return;}
   if(id==='cave'&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
   if(id!=='room'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
-  loc=id;S.loc=id;pos={x:400,y:200};target=null;ambushTimer=rnd(18,35);locEnterAt=Date.now();
+  loc=id;S.loc=id;pos={x:WORLD_W/2,y:WORLD_H/2};target=null;gatherSuppress=null;ambushTimer=rnd(18,35);locEnterAt=Date.now();
   $('sceneImg').src=LOCS[id].img;$('sceneImg').style.filter=LOCS[id].dark?'brightness(.55) saturate(.8)':'';
   $('locTitle').textContent=LOCS[id].name;
   $('chatTitle').textContent='Чат: '+LOCS[id].name;
@@ -656,6 +663,7 @@ const GATHER_NAME={herb:'🌿 траву',mushroom:'🍄 гриб',flower:'🌸 
 function startGather(kind,id,x,y,rare,picture){
   if(gather||battle||travel)return;
   let dur=(GATHER_TIME[kind]||4)*(rare?2.6:1); // a really cool flower takes a long time
+  if(id&&gatheredIds.has(id))return;
   gather={kind,id,x,y,rare:!!rare,picture:!!picture,dur,left:dur};
   target=null;
   if(id)sendWS({t:'gather',id});
@@ -676,10 +684,14 @@ function updateGather(dt){
   arc.style.strokeDasharray=C;arc.style.strokeDashoffset=C*clamp(gather.left/gather.dur,0,1);
   // mobs may attack while you gather: it is not a safe pastime
   if(!gather.picture){
-    for(const m of roomMobs){if(Math.hypot(m.x-pos.x,m.y-pos.y)<42){cancelGather('⚔ Сбор прерван нападением!');startBattle(m.type,m.id,true);return;}}
+    for(const m of roomMobs){if(Math.hypot(m.x-pos.x,m.y-pos.y)<62){cancelGather('⚔ Сбор прерван нападением!');startBattle(m.type,m.id,true);return;}}
   }else if(Math.random()<dt*0.05){cancelGather('⚔ Сбор прерван нападением!');maybeAmbush(1);return;}
   if(gather.left>0)return;
   const g=gather;gather=null;$('gatherRing').classList.add('hidden');
+  // one ring only: remove the resource locally at once and do not auto-start
+  // a second ring while standing on the same spot
+  if(g.id){gatheredIds.add(g.id);roomRes=roomRes.filter(r=>r.id!==g.id);}
+  if(!g.picture)gatherSuppress={x:pos.x,y:pos.y};
   S.dragon.hunger=clamp(S.dragon.hunger-1.5,0,100);
   if(g.id&&ws&&ws.readyState===1){sendWS({t:'collect',id:g.id});} // server confirms and sends the item
   else{const n=g.rare?2:1;S[g.kind]+=n;
@@ -752,29 +764,35 @@ $('resetBtn').onclick=()=>{if(confirm('Начать заново? Персона
 let sceneT=0,lastFrame=performance.now(),posSend=0;
 function drawScene(){
   const c=$('sceneCanvas').getContext('2d');c.clearRect(0,0,960,540);if(!S||battle)return;
-  const t=sceneT,def=dragonDef(),dragonHere=(loc==='room')||S.dragon.accompany;
+  const t=sceneT,def=dragonDef();
+  // your own character is NOT drawn on location pictures (he lives in his
+  // separate window, on the interactive map and in battle); NPCs are shown.
+  // The dragon is visible on the picture only in his own room.
   if(loc==='room'){
     drawMage(c,600,430,1.05,t);
-    if(dragonHere)drawDragon(c,790,470,0.95,def,{t,sleep:!S.dragon.awake||S.dragon.hunger<35});
-    drawRider(c,330,470,1.05,S.app,{bob:Math.sin(t*2)*2},S.armor);
+    drawDragon(c,790,470,0.95,def,{t,sleep:!S.dragon.awake||S.dragon.hunger<35});
   }else if(loc==='city'){
     drawNPC(c,175,455,1.0,'healer',t);drawNPC(c,750,455,1.0,'guard',t);drawNPC(c,480,485,0.95,'elder',t);
-    if(dragonHere)drawDragon(c,640,490,0.8,def,{t});
-    drawRider(c,330,485,1.0,S.app,{bob:Math.sin(t*2)*2},S.armor);
   }else if(loc==='market'){
     drawNPC(c,135,455,0.95,'smith',t);drawNPC(c,345,455,0.95,'armor',t);drawNPC(c,575,455,0.95,'food',t);drawNPC(c,805,455,0.95,'dragonGear',t);
-    if(dragonHere)drawDragon(c,690,500,0.72,def,{t});
-    drawRider(c,470,500,0.95,S.app,{bob:Math.sin(t*2)*2},S.armor);
-  }else{
-    if(dragonHere)drawDragon(c,610,470,0.95,def,{t});
-    drawRider(c,430,480,1.05,S.app,{bob:Math.sin(t*2.4)*2.5,weapon:S.sword},S.armor);
   }
-  // other players on this location (names only in safe places, figures in interactive)
+  // forest / cave / sky pictures stay clean: you and the dragon are on the map
   c.font='bold 15px system-ui';c.textAlign='center';
   presenceList.filter(p=>p.id!==myId).slice(0,4).forEach((p,i)=>{
     const x=120+i*90,y=520;c.fillStyle='#ffffffcc';rr(c,x-42,y-22,84,24,12);c.fill();
     c.fillStyle='#6b4f8f';c.fillText('🧑 '+p.nick.slice(0,10),x,y-5);});
   c.textAlign='left';
+}
+function drawCharWindow(){
+  const cv=$('charCanvas');if(!cv||!S)return;const c=cv.getContext('2d');
+  c.clearRect(0,0,360,400);
+  const bg=loadSprite('room');
+  if(spriteReady(bg))c.drawImage(bg,0,0,360,400);
+  else{const g=c.createLinearGradient(0,0,0,400);g.addColorStop(0,'#dff2f7');g.addColorStop(1,'#fdeedd');c.fillStyle=g;c.fillRect(0,0,360,400);}
+  c.fillStyle='#fff6e833';c.fillRect(0,0,360,400);
+  // full body, legs and boots entirely visible, with room below the feet
+  drawRider(c,180,382,1.5,S.app,{bob:Math.sin(sceneT*2)*2,weapon:S.sword},S.armor);
+  $('charText').textContent='🧑 '+S.nick+' · ур. '+S.level+(armorCount()?' · броня: '+ARMOR.filter(a=>S.armor[a[0]]).map(a=>a[1]).join(', '):' · обычная одежда');
 }
 // ---------- interactive map: picture background + organic shapes ----------
 const MAP_BG={forest:'map-forest',cave:'map-cave',sky:'map-sky'};
@@ -798,7 +816,7 @@ function scallop(c,x,y,r,cols,seed){
   c.fillStyle='#ffffff55';c.beginPath();c.ellipse(x-r*0.22,y-r*0.3,r*0.34,r*0.18,-0.5,0,7);c.fill();
 }
 function namePill(c,text,x,y,me){
-  c.font='bold 14px system-ui';const w=c.measureText(text).width+18;
+  c.font='bold 18px system-ui';const w=c.measureText(text).width+18;
   c.fillStyle=me?'#7a5a9ae6':'#fffdf8dd';rr(c,x-w/2,y-13,w,24,12);c.fill();
   c.strokeStyle='#e6d3ae';c.lineWidth=1.6;c.stroke();
   c.fillStyle=me?'#fff':'#5b4770';c.textAlign='center';c.fillText(text,x,y+4);c.textAlign='left';
@@ -861,19 +879,26 @@ function mapStatic(locId){
 function drawMap(){
   const c=$('map').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1600,800);if(!S)return;
   c.drawImage(mapStatic(loc),0,0);
-  c.scale(2,2);
+  // world is 1600x800 on a 1600x800 canvas: view is twice as far as before
   const t=sceneT;
   // drifting petals / fireflies / cloud wisps
   for(let i=0;i<22;i++){const sp=6+seeded(i*67)*14;
-    const x=(seeded(i*71)*860+t*sp)%860-30,y=seeded(i*73)*400+Math.sin(t*1.3+i)*14;
+    const x=(seeded(i*71)*1660+t*sp)%1660-30,y=seeded(i*73)*800+Math.sin(t*1.3+i)*14;
     c.save();c.translate(x,y);c.rotate(t*0.9+i);
     c.fillStyle=loc==='cave'?'#bff3e8cc':loc==='sky'?'#ffffffb8':'#f9dce8cc';
     c.beginPath();c.ellipse(0,0,loc==='sky'?16:5,loc==='sky'?6:3,0.6,0,7);c.fill();c.restore();}
-  // click target marker: rippling flower ring
-  if(target){for(let i=0;i<3;i++){const ph=((t*0.9+i/3)%1);
-      c.strokeStyle='rgba(255,255,255,'+(0.85-ph*0.8)+')';c.lineWidth=3;
-      c.beginPath();c.ellipse(target.x,target.y,8+ph*30,4+ph*15,0,0,7);c.stroke();}
-    c.font='22px system-ui';c.textAlign='center';c.fillText('🌸',target.x,target.y-8+Math.sin(t*5)*3);c.textAlign='left';}
+  // click target: a dotted footprint trail and a small dot, no flower
+  if(target){
+    const dx=target.x-pos.x,dy=target.y-pos.y,dist=Math.hypot(dx,dy);
+    const steps=Math.max(1,Math.floor(dist/46));
+    for(let i=1;i<=steps;i++){const fx=pos.x+dx*i/(steps+1),fy=pos.y+dy*i/(steps+1);
+      const side=(i%2?1:-1)*7,px=dist?-dy/dist*side:0,py=dist?dx/dist*side:0;
+      c.fillStyle='rgba(255,255,255,0.85)';c.strokeStyle='rgba(91,71,112,0.55)';c.lineWidth=1.6;
+      c.beginPath();c.ellipse(fx+px,fy+py,7,4.5,Math.atan2(dy,dx),0,7);c.fill();c.stroke();}
+    const pu=7+Math.sin(t*6)*2;
+    c.fillStyle='#ffffff';c.strokeStyle='#7a5a9a';c.lineWidth=3;
+    c.beginPath();c.arc(target.x,target.y,pu,0,7);c.fill();c.stroke();
+    c.fillStyle='#7a5a9a';c.beginPath();c.arc(target.x,target.y,3,0,7);c.fill();}
   // resources: glowing organic nest + picture emoji, bobbing
   roomRes.forEach((r,idx)=>{
     const bob=Math.sin(t*2.4+idx*1.7)*3;
@@ -881,64 +906,65 @@ function drawMap(){
       const rg=c.createRadialGradient(r.x,r.y,2,r.x,r.y,pu+16);
       rg.addColorStop(0,'#ffe9a8dd');rg.addColorStop(1,'#f2d38a00');
       c.fillStyle=rg;c.beginPath();c.arc(r.x,r.y,pu+16,0,7);c.fill();}
-    blobPath(c,r.x,r.y+10,26,11,idx*83+7,0.55);
+    blobPath(c,r.x,r.y+14,34,15,idx*83+7,0.55);
     c.fillStyle=r.rare?'#f7df9acc':'#ffffff90';c.fill();
     c.strokeStyle=r.rare?'#e8b95a':'#a8d8a8';c.lineWidth=2;c.stroke();
-    c.font=(r.rare?'38px':'32px')+' system-ui';c.textAlign='center';
-    c.fillText({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎'}[r.type]||'✦',r.x,r.y+10+bob);
+    c.font=(r.rare?'46px':'40px')+' system-ui';c.textAlign='center';
+    c.fillText({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎'}[r.type]||'✦',r.x,r.y+14+bob);
     if(r.rare){c.font='17px system-ui';c.fillText('✨',r.x+17,r.y-16+bob);}
     c.textAlign='left';});
   // mobs: bigger sprites with a soft danger ring
   roomMobs.forEach((m,idx)=>{
     c.strokeStyle='rgba(192,57,75,'+(0.35+0.2*Math.sin(t*4+idx))+')';c.lineWidth=3;
-    c.beginPath();c.ellipse(m.x,m.y+14,30,11,0,0,7);c.stroke();
-    drawMob(c,m.x,m.y+20,0.44,m.type,t,1);});
+    c.beginPath();c.ellipse(m.x,m.y+18,38,14,0,0,7);c.stroke();
+    drawMob(c,m.x,m.y+26,0.55,m.type,t,1);});
   // other players in the room: picture riders + their dragons
   roomPlayers.filter(p=>p.id!==myId).forEach((p,idx)=>{
     const def=DRAGONS.find(d=>d.id===p.dragon);
-    if(def)drawDragon(c,p.x+34,p.y+24,0.34,def,{t:t+idx,face:-1});
-    drawSprite(c,loadSprite(idx%2?'npc-rider-boy':'npc-rider-girl'),p.x,p.y+24,72,false);
-    namePill(c,p.nick,p.x,p.y+40,false);});
+    if(def)drawDragon(c,p.x+46,p.y+30,0.42,def,{t:t+idx,face:-1});
+    drawSprite(c,loadSprite(idx%2?'rider-boy-3':'rider-girl-3'),p.x,p.y+30,118,false);
+    namePill(c,p.nick,p.x,p.y+52,false);});
   // me + dragon, bigger and highlighted
-  c.fillStyle='#fff3b055';c.beginPath();c.ellipse(pos.x,pos.y+16,42,15,0,0,7);c.fill();
-  c.strokeStyle='#ffffffcc';c.lineWidth=2.5;c.beginPath();c.ellipse(pos.x,pos.y+16,42,15,0,0,7);c.stroke();
-  if(S.dragon.accompany)drawDragon(c,pos.x+44,pos.y+28,0.46,dragonDef(),{t,face:-1});
-  drawRider(c,pos.x,pos.y+26,0.44,S.app,{},S.armor);
+  c.fillStyle='#fff3b055';c.beginPath();c.ellipse(pos.x,pos.y+20,52,18,0,0,7);c.fill();
+  c.strokeStyle='#ffffffcc';c.lineWidth=2.5;c.beginPath();c.ellipse(pos.x,pos.y+20,52,18,0,0,7);c.stroke();
+  if(S.dragon.accompany)drawDragon(c,pos.x+56,pos.y+34,0.55,dragonDef(),{t,face:-1});
+  drawRider(c,pos.x,pos.y+32,0.55,S.app,{},S.armor);
   if(gather&&!gather.picture){
     c.strokeStyle='#ffffffaa';c.lineWidth=7;c.beginPath();c.arc(pos.x,pos.y,44,0,7);c.stroke();
     c.strokeStyle='#5da86e';c.beginPath();c.arc(pos.x,pos.y,44,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-gather.left/gather.dur));c.stroke();
     for(let i=0;i<6;i++){const a=t*2.4+i/6*Math.PI*2;
       c.fillStyle='#f6c6d8';c.beginPath();c.ellipse(pos.x+Math.cos(a)*44,pos.y+Math.sin(a)*44,6,3.4,a,0,7);c.fill();}}
-  namePill(c,S.nick,pos.x,pos.y+44,true);
+  namePill(c,S.nick,pos.x,pos.y+56,true);
 }
 function updateInteractive(dt){
   if(!S||LOCS[loc].safe||battle)return;
   let dx=0,dy=0;
   if(keys.ArrowLeft||keys.KeyA)dx-=1;if(keys.ArrowRight||keys.KeyD)dx+=1;
   if(keys.ArrowUp||keys.KeyW)dy-=1;if(keys.ArrowDown||keys.KeyS)dy+=1;
-  const speed=104*(S.dragon.accompany?1+S.dragon.talents.travel*0.25:1); // calmer walking
+  const speed=132*(S.dragon.accompany?1+S.dragon.talents.travel*0.25:1); // calm walking across the bigger world
   if(dx||dy){if(gather)cancelGather('Сбор прерван: ты двинулся.');const d=Math.hypot(dx,dy);pos.x+=dx/d*speed*dt;pos.y+=dy/d*speed*dt;target=null;}
   else if(target){const tx=target.x-pos.x,ty=target.y-pos.y,d=Math.hypot(tx,ty);
-    if(d>6){pos.x+=tx/d*speed*dt;pos.y+=ty/d*speed*dt;}else target=null;}
-  pos.x=clamp(pos.x,18,782);pos.y=clamp(pos.y,24,382);
+    if(d>8){pos.x+=tx/d*speed*dt;pos.y+=ty/d*speed*dt;}else target=null;}
+  pos.x=clamp(pos.x,24,WORLD_W-24);pos.y=clamp(pos.y,32,WORLD_H-24);
   posSend-=dt;if(posSend<=0){posSend=0.12;sendWS({t:'pos',x:pos.x,y:pos.y});}
   // gathering takes time: walk up to a resource and the ring starts turning
-  if(!gather&&!target){for(const r of roomRes){if(Math.hypot(r.x-pos.x,r.y-pos.y)<36){
+  if(gatherSuppress&&Math.hypot(pos.x-gatherSuppress.x,pos.y-gatherSuppress.y)>90)gatherSuppress=null;
+  if(!gather&&!target&&!gatherSuppress){for(const r of roomRes){if(!gatheredIds.has(r.id)&&Math.hypot(r.x-pos.x,r.y-pos.y)<52){
     startGather(r.type,r.id,r.x,r.y,r.rare,false);
     if(!ws||ws.readyState!==1)roomRes=roomRes.filter(x=>x.id!==r.id);
     break;}}}
   // mob collision -> battle (they wandered into you)
-  for(const m of roomMobs){if(Date.now()-locEnterAt>2500&&Math.hypot(m.x-pos.x,m.y-pos.y)<40){startBattle(m.type,m.id,false);break;}}
+  for(const m of roomMobs){if(Date.now()-locEnterAt>2500&&Math.hypot(m.x-pos.x,m.y-pos.y)<56){startBattle(m.type,m.id,false);break;}}
   // ambush while just looking at picture
   ambushTimer-=dt;if(ambushTimer<=0){ambushTimer=rnd(22,40);maybeAmbush(0.35);}
 }
 $('map').addEventListener('pointerdown',e=>{
   if(battle||LOCS[loc].safe)return;const r=$('map').getBoundingClientRect();
-  const x=(e.clientX-r.left)/r.width*800,y=(e.clientY-r.top)/r.height*400;
-  const mob=roomMobs.find(m=>Math.hypot(m.x-x,m.y-y)<46);
+  const x=(e.clientX-r.left)/r.width*WORLD_W,y=(e.clientY-r.top)/r.height*WORLD_H;
+  const mob=roomMobs.find(m=>Math.hypot(m.x-x,m.y-y)<72);
   if(mob){cancelGather();startBattle(mob.type,mob.id,false);return;}
   if(gather)cancelGather('Сбор прерван.');
-  target={x,y};
+  gatherSuppress=null;target={x,y};
 });
 // ---------- battle: real time, side view, dragon acts on its own ----------
 function startBattle(type,mobId,ambush){
@@ -1099,7 +1125,7 @@ let hungerTick=0;
 function frame(now){
   const dt=Math.min(0.05,(now-lastFrame)/1000);lastFrame=now;sceneT+=dt;
   if(S&&!$('game').classList.contains('hidden')){
-    updateTravel(dt);updateGather(dt);if(!travel)updateInteractive(dt);updateBattle(dt);drawScene();drawMap();drawBattle();
+    updateTravel(dt);updateGather(dt);if(!travel)updateInteractive(dt);updateBattle(dt);drawScene();drawMap();drawBattle();drawCharWindow();
     hungerTick+=dt;
     if(hungerTick>20){hungerTick=0;
       if(S.dragon.accompany){S.dragon.hunger=clamp(S.dragon.hunger-2.2,0,100);
