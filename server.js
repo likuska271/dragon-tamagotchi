@@ -8,7 +8,10 @@ const MOB_TYPES={forest:['rat','boar','wolf'],cave:['bat','rat','golem'],sky:['h
 const RES_TYPES={forest:['herb','mushroom','flower'],cave:['crystal','mushroom','herb'],sky:['crystal','flower','herb']};
 let nextId=1,nextRoom=1;
 const clients=new Map(); // ws -> player
-const chats={}; LOCATIONS.forEach(l=>chats[l]=[]);
+// One world chat for everyone, wherever they are. Each message carries
+// the author's location, and the history is sent on every location
+// change so it survives moving between locations.
+const worldChat=[];
 const rooms=new Map(); // roomId -> {id,loc,players:Set,mobs:[],resources:[]}
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.css':'text/css','.json':'application/json','.md':'text/plain; charset=utf-8'};
 const server=http.createServer((req,res)=>{
@@ -52,7 +55,7 @@ function publicPlayer(p){return{id:p.id,nick:p.nick,level:p.level,loc:p.loc,
   sword:p.sword,shield:p.shield,rings:p.rings,dragonGear:p.dragonGear};}
 // who is online at all, on any location, for the online window
 function presence(){return [...clients.values()].map(publicPlayer);}
-function broadcastLoc(loc,obj){for(const [ws,p] of clients)if(p.loc===loc)send(ws,obj);}
+function broadcastAll(obj){for(const ws of clients.keys())send(ws,obj);}
 function broadcastPresence(){const obj={t:'presence',players:presence()};
   for(const ws of clients.keys())send(ws,obj);}
 // The interactive world is 1600x800, split into a 4x2 grid of home zones.
@@ -166,15 +169,15 @@ wss.on('connection',ws=>{
     else if(m.t==='loc'&&LOCATIONS.includes(m.loc)){
       player.loc=m.loc;player.x=800;player.y=400;
       const room=assignRoom(player);
-      send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:chats[player.loc],players:presence()});
+      send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:worldChat,players:presence()});
       if(room)send(ws,roomState(room));
       broadcastPresence();
     }
     else if(m.t==='chat'){const now=Date.now();if(now-player.lastChat<400)return;player.lastChat=now;
       const text=clean(m.text,240);if(!text)return;
-      const msg={nick:player.nick,text,time:new Date().toISOString(),loc:player.loc};
-      chats[player.loc].push(msg);if(chats[player.loc].length>50)chats[player.loc].shift();
-      broadcastLoc(player.loc,{t:'chat',msg});}
+      const msg={id:'c'+(nextId++),nick:player.nick,text,time:new Date().toISOString(),loc:player.loc};
+      worldChat.push(msg);if(worldChat.length>100)worldChat.shift();
+      broadcastAll({t:'chat',msg});}
     else if(m.t==='pos'&&player.room){player.x=Math.max(10,Math.min(1590,+m.x||800));player.y=Math.max(10,Math.min(790,+m.y||400));}
     else if(m.t==='gather'&&player.room){player.gather={id:m.id,at:Date.now()};}
     else if(m.t==='collect'&&player.room&&rooms.has(player.room)){const room=rooms.get(player.room);

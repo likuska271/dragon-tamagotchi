@@ -33,6 +33,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('mage stands on the floor, dragon alive in room',html.includes('drawMage(c,470,525,1.0,t)')&&
     html.includes('lively:true')&&html.includes('wags his tail')&&html.includes('feet planted'));
   ok('creatures named properly in game texts',!/моб/i.test(html));
+  ok('world chat in client with author location',html.includes('Мировой чат')&&html.includes('Написать всему миру')&&
+    html.includes('seenChatIds')&&html.includes("LOCS[msg.loc].name")&&!html.includes('Чат локации'));
   ok('online window with clickable rider profiles',html.includes('id="onlineOverlay"')&&html.includes('id="profileOverlay"')&&
     html.includes('Всадники онлайн')&&html.includes('function openProfile')&&html.includes('function renderOnlineList')&&
     html.includes('function renderProfile')&&html.includes("b.className='presenceNick'"));
@@ -70,10 +72,19 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   for(const a of ['rider-girl-0.webp','rider-girl-1.webp','rider-girl-2.webp','rider-girl-3.webp','rider-boy-0.webp','rider-boy-1.webp','rider-boy-2.webp','rider-boy-3.webp']){
     const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+a);
     ok('rider sprite served '+a,r.status===200);}
-  // chat within location
-  clients[0].ws.send(JSON.stringify({t:'chat',text:'привет лес'}));
-  const chat=await waitFor(clients[1],m=>m.t==='chat'&&m.msg.text==='привет лес');
-  ok('location chat broadcast',!!chat);
+  // world chat: a forest message reaches a rider in the city too,
+  // with the author's location attached
+  clients[6].ws.send(JSON.stringify({t:'loc',loc:'city'}));await wait(300);
+  clients[0].ws.send(JSON.stringify({t:'chat',text:'привет всему миру'}));
+  const chat=await waitFor(clients[6],m=>m.t==='chat'&&m.msg.text==='привет всему миру');
+  ok('world chat reaches other locations',!!chat);
+  ok('world chat message carries author location and id',!!chat&&chat.msg.loc==='forest'&&!!chat.msg.id&&chat.msg.nick==='Игрок0');
+  // history survives moving: after changing location the same history
+  // (with the forest message) is sent again, not an empty location chat
+  clients[6].ws.send(JSON.stringify({t:'loc',loc:'market'}));await wait(300);
+  const movedLoc=[...clients[6].msgs].reverse().find(m=>m.t==='loc'&&m.loc==='market');
+  ok('chat history kept after moving location',!!movedLoc&&Array.isArray(movedLoc.chat)&&
+    movedLoc.chat.some(m=>m.text==='привет всему миру'&&m.loc==='forest'));
   // rider profile page data: appearance, dragon level and worn gear are
   // shared with everyone online, whoever clicks the rider in the list
   clients[0].ws.send(JSON.stringify({t:'hello',nick:'Игрок0',level:4,dragonColor:'purple',dragonLevel:3,
