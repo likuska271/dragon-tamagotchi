@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Тамагочи-дракон</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/room.webp?v=market2') center/cover fixed,#f3e7f0;color:#463653;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/room.webp?v=boar2') center/cover fixed,#f3e7f0;color:#463653;min-height:100vh}
 body::before{content:'';position:fixed;inset:0;background:linear-gradient(160deg,#f7e8f3cc,#e6f2fbd9 55%,#eaf7e9cc);pointer-events:none;z-index:0}
 #editorWrap,#intro,#game{position:relative;z-index:1}
 button{font:inherit;cursor:pointer;border:2px solid #d9c6a8;border-radius:14px;padding:10px 14px;background:linear-gradient(#fffdf6,#f6ead2),url('assets/ui-texture.webp') center/cover;color:#5b4770;box-shadow:0 3px 0 #c9ae83,0 6px 14px #7a5a9a30;font-weight:700;text-shadow:0 1px #fff}
@@ -646,7 +646,7 @@ function drawMobCode(c,x,y,s,type,t,face){
 
 // ---------- generated picture sprites (pastel anime textures) ----------
 const SPRITES={};
-function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=market2';SPRITES[name]=im;}return SPRITES[name];}
+function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=boar2';SPRITES[name]=im;}return SPRITES[name];}
 ['mage','battle-bg','room','ui-texture','map-forest','map-cave','map-sky'].forEach(loadSprite);
 DRAGONS.forEach(d=>loadSprite('dragon-'+d.id));
 Object.keys(MOBS).forEach(m=>loadSprite('mob-'+m));
@@ -1036,7 +1036,7 @@ function arriveLoc(id){
   if(id==='cave'&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
   if(id!=='room'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
   loc=id;S.loc=id;pos={x:WORLD_W/2,y:WORLD_H/2};target=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;
-  $('sceneImg').src=LOCS[id].img+'?v=market2';$('sceneImg').style.filter=LOCS[id].dark?'brightness(.55) saturate(.8)':'';
+  $('sceneImg').src=LOCS[id].img+'?v=boar2';$('sceneImg').style.filter=LOCS[id].dark?'brightness(.55) saturate(.8)':'';
   $('locTitle').textContent=LOCS[id].name;
   $('mapCard').classList.toggle('hidden',!!LOCS[id].safe);
   $('shopCard').classList.add('hidden');
@@ -1308,7 +1308,7 @@ function renderProfile(p,offline){
   const def=dragonDefOf(p);
   $('profileTitle').textContent='🧑 '+p.nick+' · ур. '+(p.level||1)+(p.id===myId?' (ты)':'');
   const img=$('profileDragonImg');
-  img.src='assets/dragon-'+def.id+'.webp?v=market2';img.alt=def.name+' дракон всадника '+p.nick;
+  img.src='assets/dragon-'+def.id+'.webp?v=boar2';img.alt=def.name+' дракон всадника '+p.nick;
   $('profileText').innerHTML=
     '<p class="profileLine"><b>Уровень всадника:</b> '+(p.level||1)+'<br>'+
     '<b>Сейчас:</b> '+(offline?'вышел из игры':esc(LOCS[p.loc]?LOCS[p.loc].name:'где-то в пути'))+'</p>'+
@@ -1775,6 +1775,20 @@ function drawMap(){
     for(let i=0;i<6;i++){const a=t*2.4+i/6*Math.PI*2;
       c.fillStyle='#f6c6d8';c.beginPath();c.ellipse(pos.x+Math.cos(a)*44,pos.y+Math.sin(a)*44,6,3.4,a,0,7);c.fill();}}
   namePill(c,S.nick,pos.x,pos.y+56,true);
+  if(battle){ // on the interactive map it is clear who is fighting:
+    // crossed swords bounce over the rider and every creature in battle
+    const foeIds=new Set(battle.enemies.filter(e=>e.hp>0).map(e=>e.mobId));
+    const swordMark=(x,y,big)=>{const bob=Math.sin(t*6+x)*5;
+      c.fillStyle='rgba(192,57,75,0.9)';c.beginPath();c.arc(x,y+bob,big?27:23,0,7);c.fill();
+      c.strokeStyle='#ffd9a8';c.lineWidth=3;c.stroke();
+      c.font=(big?34:29)+'px system-ui';c.textAlign='center';
+      c.fillText('⚔️',x,y+bob+(big?12:10));c.textAlign='left';};
+    roomMobs.forEach(m=>{if(foeIds.has(m.id)){
+      c.strokeStyle='rgba(192,57,75,'+(0.65+0.35*Math.sin(t*6))+')';c.lineWidth=6;
+      c.beginPath();c.arc(m.x,m.y,MOB_AGGRO_R+16,0,7);c.stroke();
+      swordMark(m.x,m.y-96,false);}});
+    swordMark(pos.x,pos.y-104,true);
+    namePill(c,'⚔ В БОЮ',pos.x,pos.y-140,true);}
   drawMapExits(c,t,true); // signposts readable over everything
 }
 function updateInteractive(dt){
@@ -1812,41 +1826,43 @@ $('map').addEventListener('pointerdown',e=>{
 // slightly above), free movement up/down/left/right around the creatures,
 // jumping over ground attacks, dragon acts on its own. Nearby creatures
 // from the interactive map join in, so it is not always one on one. ----------
-const ARENA_TOP=288,ARENA_BOT=508,ARENA_JOIN_R=360,ARENA_MAX_FOES=4;
-function arenaScale(y){return 0.68+clamp((y-ARENA_TOP)/(ARENA_BOT-ARENA_TOP),0,1)*0.58;}
-function arenaBounds(y){const t=clamp((y-ARENA_TOP)/(ARENA_BOT-ARENA_TOP),0,1);return[155-105*t,805+105*t];}
+const ARENA_TOP=235,ARENA_BOT=516,ARENA_JOIN_R=175,ARENA_JOIN_PLAYER_R=280,ARENA_MAX_FOES=4; // camera twice as far: wider arena, smaller figures
+function arenaScale(y){return 0.37+clamp((y-ARENA_TOP)/(ARENA_BOT-ARENA_TOP),0,1)*0.32;}
+function arenaBounds(y){const t=clamp((y-ARENA_TOP)/(ARENA_BOT-ARENA_TOP),0,1);return[95-60*t,865+60*t];}
 function clampArena(e){e.y=clamp(e.y,ARENA_TOP,ARENA_BOT);const bd=arenaBounds(e.y);e.x=clamp(e.x,bd[0],bd[1]);}
 function arenaDist(ax,ay,bx,by){return Math.hypot(bx-ax,(by-ay)*1.55);} // depth is compressed on screen
 function battleJoiners(type,mobId){
-  // the creature that started the fight plus every neighbour close to it
-  // on the interactive map; they all appear on the arena
+  // only neighbours really close on the interactive map join: right next
+  // to the creature that started the fight AND near the rider, so nobody
+  // far away or unseen suddenly appears in the battle
   const main=roomMobs.find(m=>m.id===mobId)||{type,id:mobId,x:pos.x,y:pos.y};
-  const near=roomMobs.filter(m=>m.id!==mobId&&Math.hypot(m.x-main.x,m.y-main.y)<=ARENA_JOIN_R)
+  const near=roomMobs.filter(m=>m.id!==mobId&&Math.hypot(m.x-main.x,m.y-main.y)<=ARENA_JOIN_R&&
+      Math.hypot(m.x-pos.x,m.y-pos.y)<=ARENA_JOIN_PLAYER_R)
     .sort((a,b)=>Math.hypot(a.x-main.x,a.y-main.y)-Math.hypot(b.x-main.x,b.y-main.y));
   return[main,...near].slice(0,ARENA_MAX_FOES);
 }
 function startBattle(type,mobId,ambush){
   if(battle||!S)return;aggro=null;const base=MOBS[type];if(!base)return;
   const scale=1+(S.level-1)*0.12+(loc==='sky'?0.35:loc==='cave'?0.2:0);
-  const spots=[[690,368],[760,452],[610,300],[820,330]];
+  const spots=[[720,355],[805,458],[620,288],[855,322]];
   const foes=battleJoiners(type,mobId);
   battle={type,mobId,ambush:!!ambush,loc,
-    px:285,py:438,pz:0,pvz:0,pface:1,php:S.hp,punch:0,sword:0,block:0,specialCd:0,hurt:0,
+    px:215,py:448,pz:0,pvz:0,pface:1,php:S.hp,punch:0,sword:0,block:0,specialCd:0,hurt:0,
     enemies:foes.map((m,i)=>{const b=MOBS[m.type]||base;return{type:m.type,mobId:m.id,
       x:spots[i][0],y:spots[i][1],z:0,face:-1,hp:b.hp*scale,max:b.hp*scale,
       atk:rnd(.4,1),hurt:0,state:'approach',timer:rnd(.5,1.2)+i*.25,strafe:Math.random()<.5?-1:1};}),
-    dragon:S.dragon.accompany&&S.dragon.hunger>=20?{x:175,y:478,z:58,face:1,act:0,cd:rnd(1,2),fire:0}:null,
+    dragon:S.dragon.accompany&&S.dragon.hunger>=20?{x:125,y:488,z:34,face:1,act:0,cd:rnd(1,2),fire:0}:null,
     over:0,win:false,particles:[],floaters:[],intro:2.6};
   $('sceneImg').classList.add('hidden');$('sceneCanvas').classList.add('hidden');$('hotspots').classList.add('hidden');
   $('battleCanvas').classList.remove('hidden');$('battleBtns').classList.remove('hidden');
   cancelGather();
   $('battleBannerText').textContent=ambush?'⚔ На тебя напали!':'⚔ Бой начался!';
-  $('battleBannerCount').textContent=foes.map(m=>(MOBS[m.type]||base).name).join(' + ')+' · приготовься…';
+  $('battleBannerCount').textContent='В бою: '+foes.map(m=>(MOBS[m.type]||base).name).join(' + ')+' · приготовься…';
   $('battleBanner').classList.remove('hidden');
   $('mapCard').classList.add('battleAlert');
   document.querySelectorAll('#battleBtns button').forEach(b=>b.disabled=true);
   say('⚔ Бой',(ambush?'Внезапное нападение! ':'')+
-    (foes.length>1?'Существ рядом оказалось несколько — они присоединились к бою! ':'На тебя нападает '+base.name+'. ')+
+    (foes.length>1?'Рядом были ещё существа — присоединились к бою: '+foes.slice(1).map(m=>(MOBS[m.type]||base).name).join(', ')+'. ':'На тебя нападает '+base.name+'. ')+
     'Арена косоугольная: бегай вверх, вниз, влево и вправо (WASD или стрелки), оббегай соперников слева и справа, прыгай на пробел через удары, блок — Shift, удары — J, K, L.'+
     (battle.dragon?' Дракон рядом и сам решит, как помочь.':' Дракона рядом нет — справляйся сам.'));
   updateHint(true);
@@ -1883,23 +1899,23 @@ function burst(b,x,y,color,n){for(let i=0;i<(n||12);i++)b.particles.push({x,y,vx
 function playerHit(b,dmg,label){
   if(b.over)return;
   const talents=S.dragon.talents,top=b.py-b.pz;
-  if(b.dragon&&Math.random()<talents.dodge*0.28){floater(b,b.px,top-190,'🐉 Дракон увёл тебя из-под удара!','#c3a6e8');S.dragon.bond+=0.2;return;}
-  if(Math.random()<ringBonus('wind')*0.025){floater(b,b.px,top-190,'🌬️ Кольцо ветра увело тебя!','#c3e6f5');return;}
+  if(b.dragon&&Math.random()<talents.dodge*0.28){floater(b,b.px,top-118,'🐉 Дракон увёл тебя из-под удара!','#c3a6e8');S.dragon.bond+=0.2;return;}
+  if(Math.random()<ringBonus('wind')*0.025){floater(b,b.px,top-118,'🌬️ Кольцо ветра увело тебя!','#c3e6f5');return;}
   ensureShield();
   let d=dmg*(1-armorCount()*0.055)*(1-ringBonus('stone')*0.035)*(1-(S.shield?S.shield.tier*0.06:0)); // worn shield softens hits
   if(b.block>0)d*=0.3;
   if(b.dragon)d*=1-talents.guard*0.3;
   if(S.dragonGear['нагрудник']&&b.dragon)d*=0.94;
   b.php-=d;b.hurt=0.25;burst(b,b.px,top-110,'#ef8fb0',8);
-  floater(b,b.px,top-180,label||'Ай!','#ffb3c2');
+  floater(b,b.px,top-112,label||'Ай!','#ffb3c2');
   if(b.php<=0){b.php=0;b.over=1.4;b.win=false;}
 }
 function enemyHit(b,e,dmg,label){
   if(b.over||!e||e.hp<=0)return;dmg*=1+ringBonus('ember')*0.045;e.hp-=dmg;e.hurt=0.25;
-  burst(b,e.x,e.y-e.z-90,'#f2cf6b',10);
-  floater(b,e.x,e.y-e.z-175,label||'Попал!','#ffe9a8');
-  if(e.hp<=0){e.hp=0;burst(b,e.x,e.y-e.z-80,'#a8d8a8',26);
-    floater(b,e.x,e.y-e.z-205,'💫 '+MOBS[e.type].name+' повержен!','#a8d8a8');
+  burst(b,e.x,e.y-e.z-58,'#f2cf6b',10);
+  floater(b,e.x,e.y-e.z-112,label||'Попал!','#ffe9a8');
+  if(e.hp<=0){e.hp=0;burst(b,e.x,e.y-e.z-52,'#a8d8a8',26);
+    floater(b,e.x,e.y-e.z-132,'💫 '+MOBS[e.type].name+' повержен!','#a8d8a8');
     if(b.enemies.every(x=>x.hp<=0)){b.over=1.4;b.win=true;}}
 }
 function nearestEnemy(b){let best=null,bd=1e9;
@@ -1909,7 +1925,7 @@ function updateBattle(dt){
   const b=battle;if(!b)return;
   if(b.intro>0){ // pause at the start so it is clear the battle has begun
     b.intro-=dt;
-    $('battleBannerCount').textContent=b.enemies.map(e=>MOBS[e.type].name).join(' + ')+' · приготовься… '+Math.max(1,Math.ceil(b.intro));
+    $('battleBannerCount').textContent='В бою: '+b.enemies.map(e=>MOBS[e.type].name).join(' + ')+' · приготовься… '+Math.max(1,Math.ceil(b.intro));
     if(b.intro<=0){$('battleBanner').classList.add('hidden');
       document.querySelectorAll('#battleBtns button').forEach(x=>x.disabled=false);}
     return;}
@@ -1918,11 +1934,11 @@ function updateBattle(dt){
   const mx=((keys.ArrowRight||keys.KeyD||keys.btnRight)?1:0)-((keys.ArrowLeft||keys.KeyA||keys.btnLeft)?1:0);
   const my=((keys.ArrowDown||keys.KeyS||keys.btnDown)?1:0)-((keys.ArrowUp||keys.KeyW||keys.btnUp)?1:0);
   const ml=Math.hypot(mx,my)||1;
-  if(mx||my){b.px+=mx/ml*300*dt;b.py+=my/ml*185*dt;if(mx)b.pface=mx;}
+  if(mx||my){b.px+=mx/ml*350*dt;b.py+=my/ml*215*dt;if(mx)b.pface=mx;}
   const holder={x:b.px,y:b.py};clampArena(holder);b.px=holder.x;b.py=holder.y;
   const jump=keys.Space||keys.btnJump,block=keys.ShiftLeft||keys.ShiftRight||keys.KeyF||keys.btnBlock;
-  if(jump&&b.pz<=0)b.pvz=640; // hop over ground attacks, keep running meanwhile
-  if(b.pz>0||b.pvz>0){b.pz+=b.pvz*dt;b.pvz-=1550*dt;if(b.pz<=0){b.pz=0;b.pvz=0;}}
+  if(jump&&b.pz<=0)b.pvz=470; // hop over ground attacks, keep running meanwhile
+  if(b.pz>0||b.pvz>0){b.pz+=b.pvz*dt;b.pvz-=1150*dt;if(b.pz<=0){b.pz=0;b.pvz=0;}}
   b.block=block?0.2:Math.max(0,b.block-dt);
   b.punch=Math.max(0,b.punch-dt*3.2);b.sword=Math.max(0,b.sword-dt*2.6);b.hurt=Math.max(0,b.hurt-dt);
   b.specialCd=Math.max(0,b.specialCd-dt);
@@ -1931,42 +1947,42 @@ function updateBattle(dt){
     if(e.hp<=0)return;
     e.hurt=Math.max(0,e.hurt-dt);e.atk=Math.max(0,e.atk-dt);e.timer-=dt;
     const fly=(e.type==='bat'||e.type==='harpy');
-    e.z=fly?64+Math.sin(sceneT*4+e.x)*14:0;
+    e.z=fly?40+Math.sin(sceneT*4+e.x)*9:0;
     const dx=b.px-e.x,dy=b.py-e.y,dist=arenaDist(e.x,e.y,b.px,b.py);
     if(dx)e.face=dx>0?1:-1;
     const step=(sp)=>{const l=Math.hypot(dx,dy*1.55)||1;e.x+=dx/l*sp*dt;e.y+=dy*1.55/l*sp*0.62*dt;};
     if(e.state==='approach'){
-      if(dist>102)step(fly?175:140);
+      if(dist>86)step(fly?210:168);
       else{ // circle around the rider, looking for an opening
-        e.x+=-dy*1.55/(dist||1)*e.strafe*95*dt;e.y+=dx/(dist||1)*e.strafe*58*dt;}
+        e.x+=-dy*1.55/(dist||1)*e.strafe*112*dt;e.y+=dx/(dist||1)*e.strafe*68*dt;}
       if(e.timer<=0){e.state=Math.random()<0.74?'attack':'retreat';e.timer=rnd(.45,.9);if(Math.random()<.4)e.strafe*=-1;}}
-    else if(e.state==='retreat'){const l=Math.hypot(dx,dy*1.55)||1;e.x-=dx/l*125*dt;e.y-=dy*1.55/l*78*dt;
+    else if(e.state==='retreat'){const l=Math.hypot(dx,dy*1.55)||1;e.x-=dx/l*152*dt;e.y-=dy*1.55/l*94*dt;
       if(e.timer<=0){e.state='approach';e.timer=rnd(.4,1);}}
-    else if(e.state==='attack'){step(fly?335:275);
-      if(dist<94&&e.atk<=0){e.atk=0.95;
-        if(!fly&&b.pz>72)floater(b,b.px,b.py-b.pz-185,'⤒ Прыгнул над ударом!','#c3e6f5');
+    else if(e.state==='attack'){step(fly?395:325);
+      if(dist<80&&e.atk<=0){e.atk=0.95;
+        if(!fly&&b.pz>46)floater(b,b.px,b.py-b.pz-118,'⤒ Прыгнул над ударом!','#c3e6f5');
         else playerHit(b,MOBS[e.type].dmg*rnd(.8,1.25)*(1+(S.level-1)*0.08));}
       if(e.timer<=0){e.state='approach';e.timer=rnd(.7,1.4);}}
     b.enemies.forEach(o=>{if(o!==e&&o.hp>0){const sx=e.x-o.x,sy=(e.y-o.y)*1.55,d=Math.hypot(sx,sy);
-      if(d>0&&d<86){e.x+=sx/d*70*dt;e.y+=sy/d*44*dt;}}});
+      if(d>0&&d<72){e.x+=sx/d*80*dt;e.y+=sy/d*50*dt;}}});
     clampArena(e);
   });
   // dragon autonomous: hovers around the arena, picks its own target
   if(b.dragon){const d=b.dragon,tal=S.dragon.talents;d.cd-=dt;d.fire=Math.max(0,d.fire-dt*2.2);d.act=Math.max(0,d.act-dt);
     const alive=b.enemies.filter(e=>e.hp>0);
-    const home={x:b.px-b.pface*115,y:clamp(b.py+34,ARENA_TOP,ARENA_BOT)};
+    const home={x:b.px-b.pface*92,y:clamp(b.py+34,ARENA_TOP,ARENA_BOT)};
     d.x+=(home.x-d.x)*Math.min(1,dt*2.2);d.y+=(home.y-d.y)*Math.min(1,dt*2.2);
-    d.z=56+Math.sin(sceneT*3)*10;
+    d.z=34+Math.sin(sceneT*3)*7;
     const near=nearestEnemy(b).enemy;if(near&&near.x!==d.x)d.face=near.x>d.x?1:-1;
     if(d.cd<=0&&alive.length){d.cd=rnd(1.6,3.2)-tal.stamina*0.7;d.act=0.7;const roll=Math.random();
       const target=alive[Math.floor(Math.random()*alive.length)];
-      if(roll<0.42){d.fire=1;d.x=target.x-(target.x>b.px?135:-135);d.y=clamp(target.y+26,ARENA_TOP,ARENA_BOT);
+      if(roll<0.42){d.fire=1;d.x=target.x-(target.x>b.px?108:-108);d.y=clamp(target.y+26,ARENA_TOP,ARENA_BOT);
         d.face=target.x>d.x?1:-1;enemyHit(b,target,7+tal.damage*16+S.dragon.level*2,'🐉 Огонь дракона!');}
-      else if(roll<0.62){d.x=target.x-(target.x>b.px?95:-95);d.y=clamp(target.y+18,ARENA_TOP,ARENA_BOT);
+      else if(roll<0.62){d.x=target.x-(target.x>b.px?78:-78);d.y=clamp(target.y+18,ARENA_TOP,ARENA_BOT);
         d.face=target.x>d.x?1:-1;enemyHit(b,target,5+tal.damage*11,'🐉 Дракон кусает!');}
-      else if(roll<0.8&&tal.heal>0.35){b.php=clamp(b.php+5+tal.heal*13,0,maxHp());floater(b,b.px,b.py-b.pz-200,'🐉 Дракон бережёт тебя 💗','#a8d8a8');S.dragon.bond+=0.25;}
-      else if(roll<0.9&&tal.find>0.5){floater(b,d.x,d.y-d.z-140,'🐉 Дракон что-то чует…','#f2cf6b');if(Math.random()<0.4)S.herb++;}
-      else floater(b,d.x,d.y-d.z-140,'🐉 Дракон отвлёкся на бабочку','#ddd');
+      else if(roll<0.8&&tal.heal>0.35){b.php=clamp(b.php+5+tal.heal*13,0,maxHp());floater(b,b.px,b.py-b.pz-128,'🐉 Дракон бережёт тебя 💗','#a8d8a8');S.dragon.bond+=0.25;}
+      else if(roll<0.9&&tal.find>0.5){floater(b,d.x,d.y-d.z-92,'🐉 Дракон что-то чует…','#f2cf6b');if(Math.random()<0.4)S.herb++;}
+      else floater(b,d.x,d.y-d.z-92,'🐉 Дракон отвлёкся на бабочку','#ddd');
     }}
   if(ringBonus('leaf'))b.php=clamp(b.php+ringBonus('leaf')*0.22*dt,0,maxHp());
   b.particles=b.particles.filter(p=>(p.life-=dt)>0);b.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;});
@@ -1977,10 +1993,10 @@ function battleAction(kind){
   const b=battle;if(!b||b.over||b.intro>0)return;
   const near=nearestEnemy(b),e=near.enemy,dist=near.dist;
   if(e&&e.x!==b.px)b.pface=e.x>b.px?1:-1;
-  if(kind==='punch'&&b.punch<=0){b.punch=1;if(e&&dist<128)enemyHit(b,e,rnd(7,12)+S.level*1.4,'👊');}
-  if(kind==='sword'&&b.sword<=0){b.sword=1;if(e&&dist<155)enemyHit(b,e,(S.sword?rnd(14,21):rnd(8,12))+S.level*1.8,S.sword?'🗡':'🗡 без меча слабее');}
-  if(kind==='special'&&b.specialCd<=0){b.specialCd=4;burst(b,b.px+b.pface*70,b.py-b.pz-110,'#c3a6e8',22);
-    b.enemies.forEach(x=>{if(x.hp>0&&arenaDist(b.px,b.py,x.x,x.y)<235)
+  if(kind==='punch'&&b.punch<=0){b.punch=1;if(e&&dist<106)enemyHit(b,e,rnd(7,12)+S.level*1.4,'👊');}
+  if(kind==='sword'&&b.sword<=0){b.sword=1;if(e&&dist<130)enemyHit(b,e,(S.sword?rnd(14,21):rnd(8,12))+S.level*1.8,S.sword?'🗡':'🗡 без меча слабее');}
+  if(kind==='special'&&b.specialCd<=0){b.specialCd=4;burst(b,b.px+b.pface*56,b.py-b.pz-72,'#c3a6e8',22);
+    b.enemies.forEach(x=>{if(x.hp>0&&arenaDist(b.px,b.py,x.x,x.y)<205)
       enemyHit(b,x,(S.sharp?rnd(24,34):rnd(17,25))+S.level*2.4,'✨ Особый удар!');});}
 }
 function drawBattle(){
@@ -1994,17 +2010,17 @@ function drawBattle(){
   // above, far edge narrower and higher, perspective lines converging
   const groundCols=b.loc==='cave'?['#6b6288','#4c4468']:b.loc==='sky'?['#f3c6d9','#e8a7c3']:['#a9cf92','#79ad68'];
   const gg=c.createLinearGradient(0,ARENA_TOP,0,540);gg.addColorStop(0,groundCols[0]);gg.addColorStop(1,groundCols[1]);
-  c.fillStyle=gg;c.beginPath();c.moveTo(150,ARENA_TOP);c.lineTo(810,ARENA_TOP);c.lineTo(940,540);c.lineTo(20,540);c.closePath();c.fill();
+  c.fillStyle=gg;c.beginPath();c.moveTo(60,ARENA_TOP);c.lineTo(900,ARENA_TOP);c.lineTo(1000,540);c.lineTo(-40,540);c.closePath();c.fill();
   c.strokeStyle='#ffffff38';c.lineWidth=2;
-  for(let i=0;i<=8;i++){const fx=150+i*82.5,nx=20+i*115;
+  for(let i=0;i<=8;i++){const fx=60+i*105,nx=-40+i*130;
     c.beginPath();c.moveTo(fx,ARENA_TOP);c.lineTo(nx,540);c.stroke();}
   [0,.18,.4,.66,1].forEach(t=>{const y=ARENA_TOP+(540-ARENA_TOP)*t*t*.72+(540-ARENA_TOP)*t*.28;
     const bd=arenaBounds(Math.min(y,ARENA_BOT)),pad=(y-ARENA_BOT)*0.55;
     c.beginPath();c.moveTo(bd[0]-Math.max(0,pad),y);c.lineTo(bd[1]+Math.max(0,pad),y);c.stroke();});
-  c.strokeStyle='#fff3d0aa';c.lineWidth=4;c.beginPath();c.ellipse(480,408,330,96,0,0,7);c.stroke();
-  c.strokeStyle='#c0394b55';c.lineWidth=2;c.beginPath();c.ellipse(480,408,292,82,0,0,7);c.stroke();
+  c.strokeStyle='#fff3d0aa';c.lineWidth=4;c.beginPath();c.ellipse(480,398,425,112,0,0,7);c.stroke();
+  c.strokeStyle='#c0394b55';c.lineWidth=2;c.beginPath();c.ellipse(480,398,382,98,0,0,7);c.stroke();
   // soft tufts and stones scattered over the plane, bigger when nearer
-  for(let i=0;i<26;i++){const y=ARENA_TOP+12+((i*67)%205),bd=arenaBounds(y),x=bd[0]+((i*173)%Math.max(1,bd[1]-bd[0])),s=arenaScale(y);
+  for(let i=0;i<34;i++){const y=ARENA_TOP+12+((i*67)%262),bd=arenaBounds(y),x=bd[0]+((i*173)%Math.max(1,bd[1]-bd[0])),s=arenaScale(y);
     c.fillStyle=b.loc==='cave'?'#8d84ad88':'#ffffff55';
     c.beginPath();c.ellipse(x,y,9*s,3.4*s,0,0,7);c.fill();}
   if(b.intro>0){c.fillStyle='#c0394b'+Math.round(40+50*Math.abs(Math.sin(sceneT*7))).toString(16).padStart(2,'0');c.fillRect(0,0,960,540);}

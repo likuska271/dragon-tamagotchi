@@ -54,8 +54,15 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('battle is oblique 2D arena with free movement and jump',html.includes('oblique 2D arena')&&
     html.includes('function arenaScale')&&html.includes('keys.Space')&&html.includes('keys.KeyW')&&
     html.includes('data-k="up"')&&html.includes('Прыгнул над ударом'));
-  ok('nearby creatures join the battle',html.includes('function battleJoiners')&&html.includes('ARENA_JOIN_R=360')&&
-    html.includes('ARENA_MAX_FOES=4')&&html.includes('присоединились к бою')&&html.includes('b.enemies'));
+  ok('only really nearby visible creatures join the battle',html.includes('function battleJoiners')&&
+    html.includes('ARENA_JOIN_R=175')&&html.includes('ARENA_JOIN_PLAYER_R=280')&&
+    html.includes('ARENA_MAX_FOES=4')&&html.includes('присоединились к бою:')&&
+    html.includes('В бою: ')&&html.includes('b.enemies'));
+  ok('battle camera twice as far, wider arena',html.includes('camera twice as far')&&
+    html.includes('ARENA_TOP=235')&&html.includes('return 0.37+'));
+  ok('swords mark rider and foes on interactive map during battle',
+    html.includes('crossed swords bounce over the rider')&&html.includes('⚔ В БОЮ')&&
+    html.includes('foeIds'));
   ok('no face variants in editor, sprite face only',!html.includes('faceRow')&&
     !html.includes('Милое')&&!html.includes('Веснушки')&&!html.includes('Сонное')&&
     !html.includes('app.face===1')&&!html.includes('app.face===2')&&html.includes('face:0'));
