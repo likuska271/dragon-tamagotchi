@@ -13,6 +13,23 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('health ok',health==='ok');
   const html=await (await fetch('http://127.0.0.1:'+PORT+'/')).text();
   ok('index served',html.includes('Тамагочи-дракон'));
+  ok('RU/EN language switch saved in localStorage',html.includes("LANG_KEY='dragonTamagotchiLang'")&&
+    html.includes("btn.id='langBtn'")&&html.includes('🌐 EN')&&html.includes('🌐 RU'));
+  { // every Russian UI string must translate to English with no Cyrillic left
+    const dict=JSON.parse(html.slice(html.indexOf('const I18N=')+11,html.indexOf(';\nconst I18N_KEYS')));
+    const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
+    const res=keys.map(k=>new RegExp((/^[А-Яа-яЁё]/.test(k)?'(?<![А-Яа-яЁё])':'')+
+      k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/[А-Яа-яЁё]$/.test(k)?'(?![А-Яа-яЁё])':''),'g'));
+    const tr=v=>{for(let i=0;i<keys.length;i++)if(v.includes(keys[i]))v=v.replace(res[i],()=>dict[keys[i]]);return v;};
+    const lits=new Set();
+    for(const m of html.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)){
+      const v=(m[1]!==undefined?m[1]:m[2]).replace(/\\(["'\\])/g,'$1');if(/[А-Яа-яЁё]/.test(v))lits.add(v);}
+    const head=html.split('<script>')[0];
+    for(const m of head.matchAll(/>([^<]*[А-Яа-яЁё][^<]*)</g))lits.add(m[1].trim());
+    const bad=[...lits].filter(v=>!v.startsWith('(?')&&/[А-Яа-яЁё]/.test(tr(v)));
+    ok('EN version: no Cyrillic left in UI strings ('+lits.size+' strings)',bad.length===0);
+    if(bad.length)console.log('  untranslated:',bad.slice(0,5));
+  }
   ok('no invisible ambush in client',!html.includes('maybeAmbush')&&!html.includes('ambushTimer')&&html.includes('visibleAggroMob'));
   ok('danger ring is true aggro radius',html.includes('MOB_AGGRO_R=82')&&html.includes('c.arc(m.x,m.y,MOB_AGGRO_R'));
   ok('attack after two seconds inside ring, leaving resets',html.includes('AGGRO_DELAY=2')&&
