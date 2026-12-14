@@ -232,9 +232,9 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
     <h2 id="hintTitle">🐉 Подсказки всаднику</h2>
     <ul>
       <li>Локации идут ступенчато: дом → город → рынок и лес → пещера и утёс. Дорога занимает время.</li>
-      <li>Дом, город и рынок безопасны. В лесу, пещере и на утёсе ходи по интерактивной карте: WASD, стрелками или кликом.</li>
-      <li>Собирай цветочки, грибочки и кристаллы: сбор занимает время, крутится кружочек. Напасть во время сбора может только видимый зверь, в чьём красном кольце ты стоишь. Редкий цветочек собирается дольше.</li>
-      <li>Красное кольцо вокруг существа — его радиус нападения: зайдёшь внутрь кольца, существо нападёт. Обходи кольца или нападай сам кликом по существу. Новое существо никогда не появляется внезапно или на тебе: сначала там, где оно появится, на карте виден знак ⚠️, шуршат кусты и слышно шуршание. Бой идёт на косоугольной арене: бегай вверх, вниз, влево и вправо (WASD или стрелки), оббегай соперников слева и справа, прыгай на пробел через удары, блок — Shift, удары — J, K, L. Существа рядом на интерактивной карте присоединяются к бою, не всегда один на один. Дракон действует сам.</li>
+      <li>Дом, город и рынок безопасны. В лесу, пещере и на утёсе ходи по интерактивной карте: WASD, стрелками или кликом. На карте есть входы-выходы в конце тропинок с указателями: подойдёшь к выходу — уйдёшь в соседнюю локацию, дорога займёт то же время, что и через меню «Куда пойти».</li>
+      <li>Цветочки, грибочки и кристаллы растут только на интерактивной карте, на картинке локации их нет. Сбор занимает время, крутится кружочек. Редкий цветочек собирается дольше.</li>
+      <li>Красное кольцо вокруг существа — его радиус нападения: зайдёшь внутрь кольца, начнётся отсчёт, и через две секунды существо нападёт. Выйдешь из кольца раньше — нападения не будет. Дальнее существо не нападает. Обходи кольца или нападай сам кликом по существу. Новое существо никогда не появляется внезапно или на тебе: сначала там, где оно появится, на карте виден знак ⚠️, шуршат кусты и слышно шуршание. Бой идёт на косоугольной арене: бегай вверх, вниз, влево и вправо (WASD или стрелки), оббегай соперников слева и справа, прыгай на пробел через удары, блок — Shift, удары — J, K, L. Существа рядом на интерактивной карте присоединяются к бою, не всегда один на один. Дракон действует сам.</li>
       <li>С монстров падает лут в сумку, чаще всего кольца, иногда щит. Щит можно и купить в лавке брони: он надевается в своё окошечко у всадника и смягчает удары, защита написана словами. На одну руку надеваются три кольца: открой сумку под окном всадника и кликни по кольцу или щиту. Бонусы написаны словами, без цифр.</li>
       <li>Кнопка «👥 Онлайн» сверху показывает всех всадников в игре и их уровни. Чат один на весь мир: рядом с ником видно, где автор сейчас, история при переходах между локациями не стирается. Кликни по всаднику в списке или у чата — откроется его страничка с внешностью, драконом и надетым снаряжением.</li>
       <li>Квесты бери и сдавай магу в комнате: кликни по магу. Голодный дракон спит дома — покорми его мясом, чтобы взять с собой. У лекаря в городе продаётся банка здоровья: она лежит в сумке, а при использовании выбираешь, кого лечить — себя или дракона.</li>
@@ -384,14 +384,54 @@ const ROUTES={room:{city:30},city:{room:30,market:15,forest:30},market:{city:15}
 const ROUTE_HINT={room:'сначала в город',city:'через город',market:'через город, потом на рынок',
   forest:'через город, потом в лес',cave:'через лес, потом в пещеру',sky:'через лес, потом на драконе на утёс'};
 const WORLD_W=1600,WORLD_H=800; // interactive world is twice as wide/tall: the view is farther, you see more area
-const MOB_AGGRO_R=82; // true attack radius: step inside a mob's red ring and it attacks; the ring is drawn at exactly this radius
-// Only a mob you can actually see may attack: it must be inside its ring AND
-// the interactive map must be on screen. No invisible ambushes from the
-// location picture, timers or random rolls.
+const MOB_AGGRO_R=82; // true attack radius: the red ring is drawn at exactly this radius
+const AGGRO_DELAY=2; // seconds standing inside the ring before the creature attacks
+// Honest attack, no surprises either way: only a creature whose red ring
+// you are actually standing inside counts down, and only while the
+// interactive map is on screen so you can see the ring and the countdown.
+// Stay inside for AGGRO_DELAY seconds and it attacks; step out of the ring
+// before that and the countdown resets, no attack. A far creature whose
+// ring you are not in never attacks. No ambushes from the location picture.
 function mapOnScreen(){if(document.hidden)return false;const r=$('map').getBoundingClientRect();
   return r.bottom>40&&r.top<innerHeight-40&&r.right>0&&r.left<innerWidth;}
 function visibleAggroMob(){if(!mapOnScreen())return null;
-  return roomMobs.find(m=>Math.hypot(m.x-pos.x,m.y-pos.y)<MOB_AGGRO_R)||null;}
+  let best=null,bd=MOB_AGGRO_R;
+  for(const m of roomMobs){const d=Math.hypot(m.x-pos.x,m.y-pos.y);
+    if(d<bd){bd=d;best=m;}}
+  return best;}
+let aggro=null; // {mobId,type,left} countdown while standing inside a ring
+function updateAggro(dt){
+  if(!S||battle||travel||LOCS[loc].safe){aggro=null;return;}
+  const m=visibleAggroMob();
+  if(!m){aggro=null;return;} // outside every ring (or map off screen): no attack, countdown reset
+  if(!aggro||aggro.mobId!==m.id)aggro={mobId:m.id,type:m.type,left:AGGRO_DELAY};
+  aggro.left-=dt;
+  if(aggro.left<=0){const a=aggro;aggro=null;
+    if(gather)cancelGather('⚔ Сбор прерван нападением!');
+    startBattle(a.type,a.mobId,true);}
+}
+// Map entrances/exits: the end of a path on the interactive map, with a
+// signpost. Walk into the exit circle and you leave for the neighbouring
+// location; the road takes exactly the same time as via the location menu.
+const MAP_EXITS={
+ forest:[{to:'city',x:78,y:400,label:'🏘 В город'},
+         {to:'cave',x:1522,y:400,label:'🕳 В пещеру'},
+         {to:'sky',x:800,y:78,label:'☁️ На утёс'}],
+ cave:[{to:'forest',x:78,y:400,label:'🌲 В лес'}],
+ sky:[{to:'forest',x:800,y:722,label:'🐉 В лес'}]};
+const EXIT_R=64;
+let exitArmed=false,exitBlocked=null; // armed once you have stepped clear of exits after arriving
+function checkMapExits(){
+  if(!S||battle||travel||LOCS[loc].safe)return;
+  const exits=MAP_EXITS[loc]||[];
+  const inside=exits.find(e=>Math.hypot(e.x-pos.x,e.y-pos.y)<EXIT_R)||null;
+  if(!inside){exitArmed=true;exitBlocked=null;return;}
+  if(!exitArmed||exitBlocked===inside.to)return;
+  exitBlocked=inside.to; // one attempt per entry: a refused road (no dragon for the sky) does not spam
+  target=null;aggro=null;
+  if(gather)cancelGather('Сбор прерван: ты уходишь.');
+  requestTravel(inside.to); // same stepped road and same travel time as the menu
+}
 let pos={x:800,y:400}, target=null, keys={}, battle=null, lastSave=0, locEnterAt=0;
 let gatherSuppress=null;const gatheredIds=new Set(); // after one gather ring, never start a second one on the same spot
 let editor={gender:'girl',hair:0,color:0,face:0};
@@ -780,7 +820,7 @@ function mageTalk(){
    'Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Таланты у каждого свои, и цифр мы не пишем: дракон не таблица.',
    'Голодный дракон спит дома. Кормить его надо очень хорошо, мясо дорогое, поэтому многое делай сам, а дракона береги для неба и трудных боёв.',
    'Локации идут ступенчато: дом, город, рынок и лес, потом пещера и утёс. Дорога занимает время, сразу везде не появишься.',
-   'Собирать цветочки и грибочки — небезопасно: пока крутится кружочек сбора, звери могут напасть. Редкий цветочек собирается долго, зато он того стоит.',
+   'Цветочки и грибочки растут только на интерактивной карте. Собирать их небезопасно: зайдёшь в красное кольцо зверя и простоишь там две секунды — он нападёт. Выйдешь из кольца раньше — обойдётся.',
    'В пещеру дракона не пускают, там качается сам всадник. А на Небесный утёс пешком не попасть, только на сытом драконе.'];
   say('Маг',lines[mageTalkIdx++%lines.length]);showMageMenu();
 }
@@ -878,15 +918,17 @@ $('healCancel').onclick=()=>$('healOverlay').classList.add('hidden');
 $('healClose').onclick=()=>$('healOverlay').classList.add('hidden');
 $('healOverlay').addEventListener('click',e=>{if(e.target.id==='healOverlay')$('healOverlay').classList.add('hidden');});
 // ---------- locations / hotspots ----------
+// No flowers/mushrooms/crystals on the location picture: resources grow
+// only on the interactive map, where you walk up to them and gather.
 const HOTSPOTS={
  room:[['🧙 Маг',49,66,()=>talkMage()],['🍖 Миска',64,78,()=>feedDragon()],['🛏 Кровать',18,72,()=>rest()],['🪺 Гнёздышко',84,82,()=>dragonHome()],['🚪 Дверь в город',57,40,()=>goLoc('city')]],
  city:[['💗 Лекарь',18,66,()=>healer()],['🛡 Страж',78,66,()=>say('Страж','За городом лес. Там цветочки, грибочки и звери. На интерактивной карте видно, где они бродят: обходи или нападай сам. В пещеру дракона не пускают — там всадник качается сам.')],
        ['👵 Старейшина',50,72,()=>say('Старейшина','Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Сила и таланты у каждого свои, и цифр мы не пишем: дракон не таблица.')],
        ['⛲ Фонтан',50,52,()=>{S.hp=clamp(S.hp+12,0,maxHp());say('Фонтан','Вода пахнет дождём и мятой. Немного легче.');refresh();}]],
  market:[['🗡 Оружейник',14,88,()=>openShop('smith')],['🛡 Броня',36,88,()=>openShop('armor')],['🍖 Мясо и еда',60,88,()=>openShop('food')],['🐉 Для дракона',84,88,()=>openShop('dragonGear')]],
- forest:[['🌸 Цветочки',22,80,()=>gatherPicture('flower')],['🍄 Грибочки',76,80,()=>gatherPicture('mushroom')],['🕳 Пещера',82,42,()=>goLoc('cave')],['🌿 Тропинка глубже',48,70,()=>explore()]],
- cave:[['💎 Кристаллы',24,76,()=>gatherPicture('crystal')],['🍄 Грибы',72,80,()=>gatherPicture('mushroom')],['🌑 Глубже в пещеру',52,62,()=>explore()]],
- sky:[['💎 Кристаллы',20,78,()=>gatherPicture('crystal')],['🌸 Небесные цветы',78,72,()=>gatherPicture('flower')],['☁️ Край утёса',54,58,()=>explore()]]
+ forest:[['🕳 Пещера',82,42,()=>goLoc('cave')],['🌿 Тропинка глубже',48,70,()=>explore()]],
+ cave:[['🌑 Глубже в пещеру',52,62,()=>explore()]],
+ sky:[['☁️ Край утёса',54,58,()=>explore()]]
 };
 function buildLocList(){
   const el=$('locList');el.innerHTML='';
@@ -908,7 +950,7 @@ function requestTravel(id){
   let dur=secs;
   if(S.dragon.accompany)dur*=1-S.dragon.talents.travel*0.3;
   dur*=1-ringBonus('wind')*0.04; // hidden travel talent, felt not shown
-  travel={from:loc,to:id,dur,left:dur};
+  travel={from:loc,to:id,dur,left:dur};aggro=null;
   gather=null;$('gatherRing').classList.add('hidden');
   $('travelOverlay').classList.remove('hidden');
   $('travelText').textContent=(id==='sky'?'🐉 Летишь на драконе: ':'🚶 Идёшь: ')+LOCS[id].name;
@@ -934,7 +976,7 @@ function arriveLoc(id){
   if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');say('Маг','На утёс только на драконе. Накорми его очень хорошо дома и возьми с собой.');return;}
   if(id==='cave'&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
   if(id!=='room'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
-  loc=id;S.loc=id;pos={x:WORLD_W/2,y:WORLD_H/2};target=null;gatherSuppress=null;locEnterAt=Date.now();
+  loc=id;S.loc=id;pos={x:WORLD_W/2,y:WORLD_H/2};target=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;
   $('sceneImg').src=LOCS[id].img+'?v=market2';$('sceneImg').style.filter=LOCS[id].dark?'brightness(.55) saturate(.8)':'';
   $('locTitle').textContent=LOCS[id].name;
   $('mapCard').classList.toggle('hidden',!!LOCS[id].safe);
@@ -943,9 +985,9 @@ function arriveLoc(id){
   const greet={room:'Ты дома. Маг ждёт у стола, кликни по нему за квестом. Миска, кровать и гнёздышко тоже кликаются.',
     city:'Город безопасен. Здесь лекарь, страж и старейшина — кликай по ним.',
     market:'Рынок: мечи, броня по частям, дорогое мясо и снаряжение для дракона. Кликай по лавкам.',
-    forest:'Лес. Красивая картинка — и интерактивная карта сбоку. Собирай ресурсы и смотри на карту: напасть может только видимый зверь, если зайдёшь в его красное кольцо.',
-    cave:'Пещера без дракона. Здесь качается сам всадник.',
-    sky:'Небесный утёс. Сюда долетел только твой дракон. Здесь растёт дракон.'};
+    forest:'Лес. Цветочки и грибочки растут только на интерактивной карте сбоку, на картинке их нет. На карте в конце тропинок выходы с указателями: в город, в пещеру и на утёс. Зайдёшь в красное кольцо зверя — через две секунды он нападёт, выйдешь раньше — нет.',
+    cave:'Пещера без дракона. Кристаллы и грибы — только на интерактивной карте, выход в лес в конце тропинки слева. Здесь качается сам всадник.',
+    sky:'Небесный утёс. Сюда долетел только твой дракон. Цветы и кристаллы — только на интерактивной карте, выход вниз в лес в конце тропинки. Здесь растёт дракон.'};
   say(LOCS[id].name,greet[id]);
   if(id==='sky')questProgress('sky',1);
   sendWS({t:'loc',loc:id});
@@ -980,7 +1022,6 @@ function healer(){
   say('Лекарь','Здравствуй, '+S.nick+'. У меня есть банки здоровья: одна банка полностью лечит либо тебя, либо твоего дракона — кого именно, выберешь сам, когда будешь её использовать. Банка ляжет в твою сумку.');
   openShop('healer');
 }
-let gatherCd=0;
 const GATHER_TIME={herb:3,mushroom:4,flower:5,crystal:7};
 const GATHER_NAME={herb:'🌿 траву',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'};
 function startGather(kind,id,x,y,rare,picture){
@@ -1005,10 +1046,8 @@ function updateGather(dt){
   gather.left-=dt;
   const arc=$('gatherArc'),C=2*Math.PI*40;
   arc.style.strokeDasharray=C;arc.style.strokeDashoffset=C*clamp(gather.left/gather.dur,0,1);
-  // a visible mob whose ring you are standing in may interrupt gathering;
-  // no random invisible ambush while gathering from the picture
-  {const m=visibleAggroMob();
-   if(m){cancelGather('⚔ Сбор прерван нападением!');startBattle(m.type,m.id,true);return;}}
+  // gathering is interrupted only by the honest ring countdown in
+  // updateAggro: two seconds inside a red ring, then the creature attacks
   if(gather.left>0)return;
   const g=gather;gather=null;$('gatherRing').classList.add('hidden');
   // one ring only: remove the resource locally at once and do not auto-start
@@ -1021,13 +1060,7 @@ function updateGather(dt){
     say('Находка','Ты собрал: '+GATHER_NAME[g.kind]+(g.rare?' ×2, редкая!':'')+'. Продать можно на рынке.');
     if(g.kind==='herb'||g.kind==='flower')questProgress('herb',1);refresh();}
 }
-function gatherPicture(kind){
-  if(Date.now()<gatherCd){toast('Подожди немного, здесь уже собрали.');return;}
-  gatherCd=Date.now()+9000;
-  const rare=Math.random()<0.16;
-  startGather(kind,null,50,62,rare,true);
-}
-function explore(){say('Дорога','Ты идёшь глубже. Смотри на интерактивную карту: существа видны вместе с красными кольцами радиуса нападения — обходи их или нападай сам.');
+function explore(){say('Дорога','Смотри на интерактивную карту: там цветочки и грибочки, существа с красными кольцами и выходы в конце тропинок с указателями. Подойдёшь к выходу — уйдёшь в соседнюю локацию, можно и через меню «Куда пойти».');
   $('mapCard').scrollIntoView({behavior:'smooth',block:'center'});}
 // ---------- shop ----------
 function openShop(kind){
@@ -1525,11 +1558,50 @@ function mapStatic(locId){
     scallop(c,796,y,13,locId==='cave'?['#8f86ad','#a89cc4']:['#8fc98f','#b5dfae'],y+1400);}
   mapStaticCache[key]=cv;return cv;
 }
+function drawMapExits(c,t,front){
+  const exits=MAP_EXITS[loc]||[];
+  exits.forEach(e=>{
+    if(!front){
+      // the path itself: a sandy trail from the middle of the map to its end
+      c.save();
+      c.strokeStyle='rgba(232,211,174,0.85)';c.lineCap='round';
+      c.lineWidth=54;c.beginPath();c.moveTo(800,400);
+      c.quadraticCurveTo((800+e.x)/2+(e.y-400)*0.18,(400+e.y)/2+(800-e.x)*0.1,e.x,e.y);c.stroke();
+      c.strokeStyle='rgba(255,248,230,0.75)';c.lineWidth=34;c.beginPath();c.moveTo(800,400);
+      c.quadraticCurveTo((800+e.x)/2+(e.y-400)*0.18,(400+e.y)/2+(800-e.x)*0.1,e.x,e.y);c.stroke();
+      // footprints along the trail toward the exit
+      c.fillStyle='rgba(122,90,154,0.4)';
+      for(let i=1;i<=7;i++){const k=i/8;
+        const fx=800+(e.x-800)*k,fy=400+(e.y-400)*k+Math.sin(k*9+e.x)*10;
+        c.beginPath();c.ellipse(fx,fy,8,5,Math.atan2(e.y-400,e.x-800),0,7);c.fill();}
+      // the exit circle at the end of the path: step in and you leave
+      const pu=EXIT_R+Math.sin(t*3+e.x)*4;
+      c.fillStyle='rgba(143,208,165,0.28)';c.beginPath();c.arc(e.x,e.y,pu,0,7);c.fill();
+      c.strokeStyle='rgba(93,168,110,0.95)';c.lineWidth=4;
+      c.setLineDash([14,9]);c.lineDashOffset=-t*26;
+      c.beginPath();c.arc(e.x,e.y,pu,0,7);c.stroke();c.setLineDash([]);
+      c.restore();
+    }else{
+      // signpost board over the path end: where it leads and road time
+      const secs=ROUTES[loc]&&ROUTES[loc][e.to];
+      const label=e.label+(secs?' · '+secs+' сек':'');
+      c.save();c.translate(e.x,e.y);
+      c.fillStyle='#46365333';c.beginPath();c.ellipse(0,34,52,11,0,0,7);c.fill();
+      c.fillStyle='#8a6a4a';rr(c,-5,-6,10,42,4);c.fill();
+      c.font='bold 25px system-ui';const w=c.measureText(label).width+34;
+      const bx=clamp(-w/2,-e.x+8,1600-e.x-w-8),by=e.y<160?26:-64;
+      c.fillStyle='#fff3d6';c.strokeStyle='#c9a13f';c.lineWidth=3;
+      rr(c,bx,by,w,44,14);c.fill();c.stroke();
+      c.fillStyle='#6b4f8f';c.textAlign='center';c.fillText(label,bx+w/2,by+31);
+      c.textAlign='left';c.restore();
+    }});
+}
 function drawMap(){
   const c=$('map').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1600,800);if(!S)return;
   c.drawImage(mapStatic(loc),0,0);
   // world is 1600x800 on a 1600x800 canvas: view is twice as far as before
   const t=sceneT;
+  drawMapExits(c,t,false); // path ends under everything
   // drifting petals / fireflies / cloud wisps
   for(let i=0;i<22;i++){const sp=6+seeded(i*67)*14;
     const x=(seeded(i*71)*1660+t*sp)%1660-30,y=seeded(i*73)*800+Math.sin(t*1.3+i)*14;
@@ -1589,15 +1661,27 @@ function drawMap(){
   // flares up when you are close to the edge.
   roomMobs.forEach((m,idx)=>{
     const dist=Math.hypot(m.x-pos.x,m.y-pos.y);
-    const near=dist<MOB_AGGRO_R+55;
+    const inside=dist<MOB_AGGRO_R; // actually standing in the ring
+    const near=!inside&&dist<MOB_AGGRO_R+55; // close to the edge, but not in it: no countdown
     const pulse=0.5+0.18*Math.sin(t*4+idx*1.3);
-    c.fillStyle='rgba(192,57,75,'+(near?0.2:0.1)+')';
+    c.fillStyle='rgba(192,57,75,'+(inside?0.3:near?0.16:0.1)+')';
     c.beginPath();c.arc(m.x,m.y,MOB_AGGRO_R,0,7);c.fill();
-    c.strokeStyle='rgba(192,57,75,'+(near?0.95:pulse+0.25)+')';c.lineWidth=near?4.5:3.5;
+    c.strokeStyle='rgba(192,57,75,'+(inside?1:near?0.95:pulse+0.25)+')';c.lineWidth=inside?6:near?4.5:3.5;
     c.setLineDash([12,8]);c.lineDashOffset=-t*22;
     c.beginPath();c.arc(m.x,m.y,MOB_AGGRO_R,0,7);c.stroke();
     c.setLineDash([]);
-    if(near){c.font='22px system-ui';c.textAlign='center';c.fillText('⚠️',m.x,m.y-MOB_AGGRO_R-8);c.textAlign='left';}});
+    if(inside&&aggro&&aggro.mobId===m.id){
+      // honest countdown: the arc fills over two seconds inside the ring;
+      // step out and it disappears with no attack
+      const k=clamp(1-aggro.left/AGGRO_DELAY,0,1);
+      c.strokeStyle='#ffffff';c.lineWidth=9;
+      c.beginPath();c.arc(m.x,m.y,MOB_AGGRO_R+11,-Math.PI/2,-Math.PI/2+Math.PI*2*k);c.stroke();
+      c.strokeStyle='#c0394b';c.lineWidth=5;
+      c.beginPath();c.arc(m.x,m.y,MOB_AGGRO_R+11,-Math.PI/2,-Math.PI/2+Math.PI*2*k);c.stroke();
+      c.font='bold 30px system-ui';c.textAlign='center';
+      c.fillStyle='#c0394b';c.fillText('⚠️ '+Math.max(1,Math.ceil(aggro.left)),m.x,m.y-MOB_AGGRO_R-20);
+      c.textAlign='left';
+    }else if(near){c.font='22px system-ui';c.textAlign='center';c.fillText('⚠️',m.x,m.y-MOB_AGGRO_R-8);c.textAlign='left';}});
   roomMobs.forEach((m,idx)=>{
     // visible spawn effect: expanding rings and sparkles as the mob appears
     const age=m.spawnAt?Date.now()-m.spawnAt:99999;
@@ -1627,6 +1711,7 @@ function drawMap(){
     for(let i=0;i<6;i++){const a=t*2.4+i/6*Math.PI*2;
       c.fillStyle='#f6c6d8';c.beginPath();c.ellipse(pos.x+Math.cos(a)*44,pos.y+Math.sin(a)*44,6,3.4,a,0,7);c.fill();}}
   namePill(c,S.nick,pos.x,pos.y+56,true);
+  drawMapExits(c,t,true); // signposts readable over everything
 }
 function updateInteractive(dt){
   if(!S||LOCS[loc].safe||battle)return;
@@ -1645,9 +1730,11 @@ function updateInteractive(dt){
     startGather(r.type,r.id,r.x,r.y,r.rare,false);
     if(!ws||ws.readyState!==1)roomRes=roomRes.filter(x=>x.id!==r.id);
     break;}}}
-  // battle only from a visible mob whose ring you are standing in;
-  // no timer ambush while looking at the location picture
-  if(Date.now()-locEnterAt>2500){const m=visibleAggroMob();if(m)startBattle(m.type,m.id,false);}
+  // honest attack: two seconds standing inside a visible red ring, then
+  // battle; stepping out resets it. Far creatures never attack.
+  updateAggro(dt);
+  // walk to the end of a path and leave for the neighbouring location
+  checkMapExits();
 }
 $('map').addEventListener('pointerdown',e=>{
   if(battle||LOCS[loc].safe)return;const r=$('map').getBoundingClientRect();
@@ -1675,7 +1762,7 @@ function battleJoiners(type,mobId){
   return[main,...near].slice(0,ARENA_MAX_FOES);
 }
 function startBattle(type,mobId,ambush){
-  if(battle||!S)return;const base=MOBS[type];if(!base)return;
+  if(battle||!S)return;aggro=null;const base=MOBS[type];if(!base)return;
   const scale=1+(S.level-1)*0.12+(loc==='sky'?0.35:loc==='cave'?0.2:0);
   const spots=[[690,368],[760,452],[610,300],[820,330]];
   const foes=battleJoiners(type,mobId);

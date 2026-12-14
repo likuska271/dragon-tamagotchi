@@ -15,6 +15,16 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('index served',html.includes('Тамагочи-дракон'));
   ok('no invisible ambush in client',!html.includes('maybeAmbush')&&!html.includes('ambushTimer')&&html.includes('visibleAggroMob'));
   ok('danger ring is true aggro radius',html.includes('MOB_AGGRO_R=82')&&html.includes('c.arc(m.x,m.y,MOB_AGGRO_R'));
+  ok('attack after two seconds inside ring, leaving resets',html.includes('AGGRO_DELAY=2')&&
+    html.includes('function updateAggro')&&html.includes('aggro.left-=dt')&&
+    html.includes('if(!m){aggro=null;return;}')&&html.includes('через две секунды'));
+  ok('no resources on location picture, map only',!html.includes('gatherPicture')&&
+    !html.includes('🌸 Цветочки')&&!html.includes('🍄 Грибочки')&&!html.includes('💎 Кристаллы')&&
+    html.includes('resources grow'));
+  ok('map exits at path ends with signposts',html.includes('const MAP_EXITS=')&&
+    html.includes("label:'🏘 В город'")&&html.includes("label:'🕳 В пещеру'")&&
+    html.includes('function drawMapExits')&&html.includes('function checkMapExits')&&
+    html.includes('requestTravel(inside.to)'));
   ok('no spawn text label on the map',!html.includes('скоро '+'моб'));
   ok('rustle sound before mob appears',html.includes('function playRustle')&&html.includes('seenWarnings')&&html.includes('createBufferSource'));
   ok('market is three picture layers',html.includes('assets/market-street.webp')&&html.includes('function drawMarketLayers')&&
