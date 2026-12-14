@@ -2,12 +2,14 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Тамагочи-дракон</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#f7e8f3,#e6f2fb 55%,#eaf7e9);color:#463653;min-height:100vh}
-button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:10px 14px;background:#fff;color:#5b4770;box-shadow:0 2px 8px #7a5a9a22;font-weight:650}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/room.webp') center/cover fixed,#f3e7f0;color:#463653;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(160deg,#f7e8f3cc,#e6f2fbd9 55%,#eaf7e9cc);pointer-events:none;z-index:0}
+#editorWrap,#intro,#game{position:relative;z-index:1}
+button{font:inherit;cursor:pointer;border:2px solid #d9c6a8;border-radius:14px;padding:10px 14px;background:linear-gradient(#fffdf6,#f6ead2),url('assets/ui-texture.webp') center/cover;color:#5b4770;box-shadow:0 3px 0 #c9ae83,0 6px 14px #7a5a9a30;font-weight:700;text-shadow:0 1px #fff}
 button:hover{transform:translateY(-1px)}button:disabled{opacity:.45;cursor:default;transform:none}
 .primary{background:linear-gradient(135deg,#a78bdb,#7fb6d9);color:#fff}.gold{background:linear-gradient(135deg,#f2c879,#e99bb4);color:#5c3a20}
 input,select{font:inherit;padding:11px 13px;border:2px solid #e3d5f2;border-radius:14px;background:#fff;width:100%}
-.card{background:#fffdf8e8;border:2px solid #fff;border-radius:24px;box-shadow:0 10px 35px #7a5a9a26;padding:18px}
+.card{background:url('assets/ui-texture.webp') center/cover,#fffdf8;border:3px solid #e6d3ae;outline:2px solid #fff8;border-radius:24px;box-shadow:0 12px 35px #5b477040,inset 0 0 40px #e8cfa955;padding:18px}
 .hidden{display:none!important}
 #editorWrap{max-width:1050px;margin:0 auto;padding:18px}
 h1{margin:6px 0 4px;font-size:clamp(28px,5vw,46px);color:#6b4f8f;text-align:center}
@@ -20,7 +22,7 @@ label{font-weight:750;color:#6b4f8f}
 #intro{max-width:760px;margin:40px auto;padding:18px;text-align:center}
 #intro p{font-size:20px;line-height:1.55}
 #revealCanvas{width:min(420px,90vw);aspect-ratio:1.2}
-header{position:sticky;top:0;z-index:20;background:#fffaf4ee;backdrop-filter:blur(8px);border-bottom:2px solid #f0e2f5;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp') center/cover,#fffaf4;border-bottom:3px solid #e6d3ae;box-shadow:0 6px 20px #5b477033;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .hud{font-weight:750}.bar{width:110px;height:12px;background:#eadff2;border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:5px}
 .bar i{display:block;height:100%;border-radius:99px;transition:width .3s}.hp i{background:linear-gradient(90deg,#ef8fb0,#f6b26b)}.food i{background:linear-gradient(90deg,#8fd0a5,#f2d38a)}.dhp i{background:linear-gradient(90deg,#9db8ef,#c3a6e8)}
 #layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;max-width:1400px;margin:0 auto;padding:14px}
@@ -28,7 +30,7 @@ header{position:sticky;top:0;z-index:20;background:#fffaf4ee;backdrop-filter:blu
 #sceneImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #sceneCanvas{position:absolute;inset:0;width:100%;height:100%}
 #battleCanvas{position:absolute;inset:0;width:100%;height:100%}
-.hotspot{position:absolute;background:#ffffffb8;border:2px solid #fff;border-radius:99px;padding:6px 10px;font-size:14px;box-shadow:0 3px 12px #0002}
+.hotspot{position:absolute;background:url('assets/ui-texture.webp') center/cover,#fffdf8e0;border:2px solid #e6d3ae;border-radius:99px;padding:6px 12px;font-size:14px;box-shadow:0 4px 14px #0004}
 .hotspot:hover{background:#fff}
 #locTitle{position:absolute;left:14px;top:12px;background:#fffdf8dd;padding:8px 13px;border-radius:99px;font-weight:850;color:#6b4f8f;z-index:3}
 #dialogue{margin-top:12px;min-height:92px}
@@ -37,12 +39,32 @@ header{position:sticky;top:0;z-index:20;background:#fffaf4ee;backdrop-filter:blu
 #chatLog{height:150px;overflow:auto;background:#fff;border-radius:16px;padding:10px;border:2px solid #f0e6f7;line-height:1.4}
 .chatRow{display:flex;gap:8px;margin-top:8px}.chatRow button{flex:0 0 auto}
 .side{display:flex;flex-direction:column;gap:14px}
-.locBtn{display:block;width:100%;text-align:left;margin:6px 0}.locBtn.sel{background:#a78bdb;color:#fff}
+.locBtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:7px 10px}
+.locBtn img{width:58px;height:38px;object-fit:cover;border-radius:9px;border:2px solid #e6d3ae;flex:0 0 auto}
+.locBtn .locMeta{margin-left:auto;font-size:13px;opacity:.85;white-space:nowrap}
+.locBtn.sel{background:linear-gradient(135deg,#a78bdb,#7fb6d9);color:#fff;text-shadow:0 1px 2px #46365388}
+.locBtn:disabled{opacity:.55}
 #map{width:100%;aspect-ratio:2;border-radius:16px;background:#dff0dc;touch-action:none}
 .small{font-size:14px;color:#7d6b91;line-height:1.45}
 .shopItem{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #eadff2}
 #battleBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
 #battleBtns button{min-width:58px;padding:13px 10px;font-size:18px}
+#battleBanner{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#8f1d2d99 100%);animation:bannerFlash .45s ease-in-out 4 alternate}
+@keyframes bannerFlash{from{opacity:.55}to{opacity:1}}
+#battleBanner .big{font-size:clamp(30px,6vw,58px);font-weight:900;color:#fff;text-shadow:0 3px 0 #8f1d2d,0 8px 28px #000;background:linear-gradient(135deg,#c0394b,#8f1d2d);border:3px solid #ffd9a8;border-radius:22px;padding:14px 30px;transform:rotate(-2deg)}
+#battleBanner .count{margin-top:14px;font-size:clamp(20px,4vw,34px);font-weight:900;color:#fff;text-shadow:0 2px 10px #000}
+#mapCard.battleAlert{border-color:#c0394b;animation:mapPulse .5s ease-in-out infinite alternate}
+@keyframes mapPulse{from{box-shadow:0 0 0 3px #c0394b66}to{box-shadow:0 0 0 9px #c0394bcc}}
+#travelOverlay{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#46365366;backdrop-filter:blur(2px);color:#fff;text-align:center;padding:20px}
+#travelOverlay .big{font-size:clamp(22px,4vw,36px);font-weight:900;text-shadow:0 3px 12px #000}
+#travelBarWrap{width:min(460px,84%);height:20px;background:#ffffff44;border:2px solid #fff;border-radius:99px;overflow:hidden}
+#travelBar{height:100%;width:0;background:linear-gradient(90deg,#8fd0a5,#f2d38a);border-radius:99px}
+#gatherRing{position:absolute;z-index:6;width:92px;height:92px;pointer-events:none;transform:translate(-50%,-50%)}
+#gatherRing svg{width:100%;height:100%;transform:rotate(-90deg)}
+#gatherRing .bgc{fill:#46365355;stroke:#ffffff88;stroke-width:7}
+#gatherRing .fgc{fill:none;stroke:#8fd0a5;stroke-width:7;stroke-linecap:round}
+#gatherRing .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px}
+#mageMenu{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#463653;color:#fff;padding:12px 18px;border-radius:99px;z-index:50;transition:.3s;max-width:92vw;text-align:center}
 #toast.show{transform:translateX(-50%)}
 @media(max-width:900px){#layout{grid-template-columns:1fr}.editorGrid{grid-template-columns:1fr}#scene{aspect-ratio:4/3}.bar{width:76px}}
@@ -92,12 +114,15 @@ header{position:sticky;top:0;z-index:20;background:#fffaf4ee;backdrop-filter:blu
       <canvas id="sceneCanvas" width="960" height="540"></canvas>
       <canvas id="battleCanvas" class="hidden" width="960" height="540"></canvas>
       <div id="locTitle"></div><div id="hotspots"></div>
+      <div id="battleBanner" class="hidden"><div class="big" id="battleBannerText">⚔ На тебя напали!</div><div class="count" id="battleBannerCount"></div></div>
+      <div id="travelOverlay" class="hidden"><div class="big" id="travelText"></div><div id="travelBarWrap"><div id="travelBar"></div></div><div id="travelHint" class="small" style="color:#fff"></div><button id="travelCancel">↩ Вернуться</button></div>
+      <div id="gatherRing" class="hidden"><svg viewBox="0 0 92 92"><circle class="bgc" cx="46" cy="46" r="40"></circle><circle class="fgc" id="gatherArc" cx="46" cy="46" r="40"></circle></svg><div class="lbl" id="gatherLbl">🌸</div></div>
     </div>
     <div id="battleBtns" class="hidden">
       <button data-k="left">◀</button><button data-k="right">▶</button><button data-k="jump">⤒</button>
       <button data-k="block">🛡</button><button data-k="punch">👊</button><button data-k="sword">🗡</button><button data-k="special">✨</button>
     </div>
-    <div class="card" id="dialogue"><div id="dialogueName">Маг</div><div id="dialogueText"></div></div>
+    <div class="card" id="dialogue"><div id="dialogueName">Маг</div><div id="dialogueText"></div><div id="mageMenu" class="hidden"></div></div>
     <div class="card" id="chatBox">
       <b id="chatTitle">Чат локации</b> <span class="small" id="presence"></span>
       <div id="chatLog"></div>
@@ -106,10 +131,10 @@ header{position:sticky;top:0;z-index:20;background:#fffaf4ee;backdrop-filter:blu
   </main>
   <aside class="side">
     <div class="card"><b>Куда пойти</b><div id="locList"></div>
-      <p class="small">Дом, город и рынок безопасны. В лесу, пещере и на утёсе есть интерактивная карта: ходи WASD, стрелками или кликом. Мобы бродят сами.</p></div>
+      <p class="small">Локации идут ступенчато: дом → город → рынок и лес → пещера и утёс. Дорога занимает время. Дом, город и рынок безопасны, в лесу, пещере и на утёсе интерактивная карта: ходи WASD, стрелками или кликом.</p></div>
     <div class="card" id="mapCard"><b>Интерактив локации</b> <span class="small" id="roomInfo"></span>
       <canvas id="map" width="800" height="400"></canvas>
-      <p class="small">Собирай цветочки, грибочки и кристаллы, обходи мобов или нападай сам кликом по мобу.</p></div>
+      <p class="small">Собирай цветочки, грибочки и кристаллы: сбор занимает время, крутится кружочек, и мобы могут напасть прямо во время сбора. Редкий цветочек собирается дольше. Обходи мобов или нападай сам кликом по мобу.</p></div>
     <div class="card"><b>Квест мага</b><div id="questText" class="small" style="color:#463653;font-size:15px"></div></div>
     <div class="card"><b>Твой дракон</b><div id="dragonText" class="small" style="color:#463653;font-size:15px"></div></div>
     <div class="card hidden" id="shopCard"><b id="shopTitle">Лавка</b><div id="shopItems"></div></div>
@@ -155,6 +180,12 @@ const QUESTS=[
  {text:'Победи моба на Небесном утёсе вместе с драконом. Там растёт уже дракон.',goal:'skyWin',need:1,reward:'много монет и мяса'},
  {text:'Ты и дракон — настоящая пара. Продолжайте приключения, корми дракона и береги его.',goal:'none',need:999,reward:'—'}];
 let S=null, loc='room', ws=null, myId=null, roomId=null, roomPlayers=[], roomMobs=[], roomRes=[], presenceList=[];
+let travel=null, gather=null;
+// locations are stepped: you can only walk to a neighbour, and the road takes time
+const ROUTES={room:{city:30},city:{room:30,market:15,forest:30},market:{city:15},
+  forest:{city:30,cave:25,sky:30},cave:{forest:25},sky:{forest:30}};
+const ROUTE_HINT={room:'сначала в город',city:'через город',market:'через город, потом на рынок',
+  forest:'через город, потом в лес',cave:'через лес, потом в пещеру',sky:'через лес, потом на драконе на утёс'};
 let pos={x:400,y:200}, target=null, keys={}, battle=null, ambushTimer=0, lastSave=0, locEnterAt=0;
 let editor={gender:'girl',hair:0,color:0,face:0};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3400);}
@@ -163,7 +194,7 @@ function save(){if(S)localStorage.setItem(SAVE_KEY,JSON.stringify(S));}
 function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){return null;}}
 // ---------- drawing characters (code, pastel anime) ----------
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
-function drawRider(c,x,y,s,app,pose,armor){
+function drawRiderCode(c,x,y,s,app,pose,armor){
   pose=pose||{};const bob=pose.bob||0,face=pose.face||1,punch=pose.punch||0,sword=pose.sword||0,block=pose.block||0;
   c.save();c.translate(x,y+bob);c.scale(s*face,s);
   c.fillStyle='#00000022';c.beginPath();c.ellipse(0,4,34,8,0,0,7);c.fill();
@@ -209,7 +240,7 @@ function drawRider(c,x,y,s,app,pose,armor){
   if(block>0){c.fillStyle='#b9c9decc';rr(c,34,-138,16,76,8);c.fill();}
   c.restore();
 }
-function drawDragon(c,x,y,s,def,pose){
+function drawDragonCode(c,x,y,s,def,pose){
   pose=pose||{};const flap=Math.sin(pose.t||0)*0.25,face=pose.face||1,sleep=pose.sleep,fire=pose.fire||0;
   c.save();c.translate(x,y);c.scale(s*face,s);
   c.fillStyle='#00000022';c.beginPath();c.ellipse(0,4,42,8,0,0,7);c.fill();
@@ -249,7 +280,7 @@ function drawDragon(c,x,y,s,def,pose){
     c.fillStyle=g;c.beginPath();c.moveTo(90,-104);c.quadraticCurveTo(150,-116,176,-96);c.quadraticCurveTo(150,-76,90,-88);c.fill();}
   c.restore();
 }
-function drawMage(c,x,y,s,t){
+function drawMageCode(c,x,y,s,t){
   c.save();c.translate(x,y+Math.sin(t*1.4)*2);c.scale(s,s);
   c.fillStyle='#00000022';c.beginPath();c.ellipse(0,4,36,8,0,0,7);c.fill();
   c.fillStyle='#5b4a7a';c.beginPath();c.moveTo(-28,-120);c.quadraticCurveTo(-40,-50,-34,0);c.lineTo(34,0);c.quadraticCurveTo(40,-50,28,-120);c.fill();
@@ -264,7 +295,7 @@ function drawMage(c,x,y,s,t){
   c.fillStyle='#c3a6e8';c.beginPath();c.arc(46,-136,10,0,7);c.fill();c.fillStyle='#ffffffcc';c.beginPath();c.arc(42,-140,3.5,0,7);c.fill();
   c.restore();
 }
-function drawNPC(c,x,y,s,kind,t){
+function drawNPCCode(c,x,y,s,kind,t){
   const cols={healer:['#f2b8c6','#fff'],guard:['#8fa8c8','#5d6b85'],elder:['#c9b8a3','#8a7a68'],smith:['#b08968','#6b4a35'],armor:['#a78bdb','#7a5a9a'],food:['#e8a37a','#b5523c'],dragonGear:['#8fd0a5','#4f9a63']};
   const col=cols[kind]||cols.elder;
   c.save();c.translate(x,y+Math.sin(t*1.6+x)*1.6);c.scale(s,s);
@@ -278,7 +309,7 @@ function drawNPC(c,x,y,s,kind,t){
   c.strokeStyle='#a35d6b';c.lineWidth=2.5;c.beginPath();c.arc(1,-124,6,0.15*Math.PI,0.85*Math.PI);c.stroke();
   c.restore();
 }
-function drawMob(c,x,y,s,type,t,face){
+function drawMobCode(c,x,y,s,type,t,face){
   c.save();c.translate(x,y);c.scale(s*(face||1),s);
   c.fillStyle='#00000022';c.beginPath();c.ellipse(0,4,38,8,0,0,7);c.fill();
   const hop=Math.abs(Math.sin(t*5))*4;c.translate(0,-hop);
@@ -314,6 +345,81 @@ function drawMob(c,x,y,s,type,t,face){
   }
   c.restore();
 }
+
+// ---------- generated picture sprites (pastel anime textures) ----------
+const SPRITES={};
+function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp';SPRITES[name]=im;}return SPRITES[name];}
+['mage','battle-bg','room','ui-texture'].forEach(loadSprite);
+DRAGONS.forEach(d=>loadSprite('dragon-'+d.id));
+Object.keys(MOBS).forEach(m=>loadSprite('mob-'+m));
+['girl','boy'].forEach(g=>{for(let i=0;i<4;i++)loadSprite('rider-'+g+'-'+i);});
+['npc-healer','npc-guard','npc-rider-girl','npc-rider-boy'].forEach(loadSprite);
+function spriteReady(im){return im&&((im.complete&&im.naturalWidth>0)||im.width>0&&im.tagName==='CANVAS');}
+function drawSprite(c,im,x,y,h,flip){
+  if(!spriteReady(im))return false;
+  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;const w=h*iw/ih;
+  c.save();c.translate(x,y);if(flip)c.scale(-1,1);
+  c.fillStyle='#00000026';c.beginPath();c.ellipse(0,3,w*0.34,Math.max(4,h*0.035),0,0,7);c.fill();
+  c.drawImage(im,-w/2,-h,w,h);c.restore();return true;
+}
+const hairTintCache={};
+function riderSprite(app){
+  const name='rider-'+app.gender+'-'+app.hair,im=loadSprite(name);
+  if(!spriteReady(im)||app.color===0)return im;
+  const key=name+'-'+app.color;
+  if(hairTintCache[key])return hairTintCache[key];
+  const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
+  const c=cv.getContext('2d');c.drawImage(im,0,0);
+  // tint only the hair zone (top of the sprite), keep clothes and face
+  c.save();c.beginPath();c.rect(0,0,cv.width,cv.height*0.42);c.clip();
+  c.globalCompositeOperation='source-atop';c.globalAlpha=0.55;c.fillStyle=HAIR_COLORS[app.color];
+  c.fillRect(0,0,cv.width,cv.height*0.42);c.restore();
+  hairTintCache[key]=cv;return cv;
+}
+function drawRider(c,x,y,s,app,pose,armor){
+  pose=pose||{};const h=205*s,face=pose.face||1;
+  const tilt=(pose.punch||0)*0.12*face-(pose.block||0)*0.05*face;
+  c.save();c.translate(x,y+(pose.bob||0));c.rotate(tilt);
+  const ok=drawSprite(c,riderSprite(app),0,0,h,face<0);
+  c.restore();
+  if(!ok){drawRiderCode(c,x,y,s,app,pose,armor);return;}
+  // face variants + armor hints over the picture
+  const headY=y-h*0.80,headX=x;
+  if(app.face===1){c.fillStyle='#c98a5a';[[-13,-2],[-8,3],[12,-2]].forEach(p=>{c.beginPath();c.arc(headX+p[0]*s,headY+p[1]*s,1.8*s,0,7);c.fill();});}
+  if(app.face===2){c.strokeStyle='#463653';c.lineWidth=2.4*s;c.beginPath();c.arc(headX-11*s,headY,5*s,Math.PI,0);c.arc(headX+11*s,headY,5*s,Math.PI,0);c.stroke();}
+  if(armor&&armor.helmet){c.fillStyle='#aebbd2';c.beginPath();c.arc(headX,headY-8*s,30*s,Math.PI,0);c.lineTo(headX+30*s,headY-2*s);c.lineTo(headX-30*s,headY-2*s);c.fill();
+    c.fillStyle='#7d8aa5';c.fillRect(headX-3*s,headY-46*s,7*s,16*s);}
+  if(armor&&armor.armor){c.strokeStyle='#8fa0b8';c.lineWidth=3*s;rr(c,x-27*s,y-h*0.58,54*s,h*0.30,12*s);c.stroke();}
+  const hx=x+face*(34+(pose.punch||0)*52)*s,hy=y-h*0.52-(pose.punch||0)*16*s;
+  if(pose.sword>0||pose.weapon){const ang=face>0?(-0.5-(pose.sword||0)*1.6):(Math.PI+0.5+(pose.sword||0)*1.6);
+    c.save();c.translate(hx,hy);c.rotate(ang);c.fillStyle='#e8f0f8';c.beginPath();c.moveTo(0,-4*s);c.lineTo(66*s,-2*s);c.lineTo(80*s,0);c.lineTo(66*s,3*s);c.lineTo(0,4*s);c.fill();
+    c.fillStyle='#8a6a4a';c.fillRect(-13*s,-3*s,15*s,6*s);c.fillStyle='#c9a13f';c.fillRect(-2*s,-11*s,5*s,22*s);c.restore();}
+  if(pose.block>0){c.fillStyle='#b9c9dedd';rr(c,x+face*30*s-9*s,y-h*0.72,18*s,h*0.42,9*s);c.fill();c.strokeStyle='#7d8aa5';c.stroke();}
+}
+function drawDragon(c,x,y,s,def,pose){
+  pose=pose||{};const h=150*s,face=pose.face||1,bob=pose.sleep?0:Math.sin(pose.t||0)*4*s;
+  // picture dragon faces left, flip when it should face right
+  const ok=drawSprite(c,loadSprite('dragon-'+def.id),x,y+bob,h,face>0);
+  if(!ok){drawDragonCode(c,x,y,s,def,pose);return;}
+  if(pose.sleep){c.fillStyle='#7a5a9a';c.font='bold '+Math.round(24*s)+'px Georgia';c.fillText('z',x+52*s,y-h*0.92);
+    c.font='bold '+Math.round(17*s)+'px Georgia';c.fillText('z',x+70*s,y-h*1.04);}
+  if(pose.fire>0){const mx=x+face*h*0.62,my=y-h*0.72;
+    const g=c.createRadialGradient(mx,my,2,mx+face*70*s,my,80*s*pose.fire);
+    g.addColorStop(0,'#fff3b0');g.addColorStop(.45,'#f6a24b');g.addColorStop(1,'#e56b6b00');
+    c.fillStyle=g;c.beginPath();c.moveTo(mx,my-12*s);c.quadraticCurveTo(mx+face*95*s,my-22*s,mx+face*135*s,my);
+    c.quadraticCurveTo(mx+face*95*s,my+22*s,mx,my+12*s);c.fill();}
+}
+function drawMage(c,x,y,s,t){
+  if(!drawSprite(c,loadSprite('mage'),x,y+Math.sin(t*1.4)*2,235*s,false))drawMageCode(c,x,y,s,t);
+}
+function drawNPC(c,x,y,s,kind,t){
+  const map={healer:'npc-healer',guard:'npc-guard',elder:'npc-rider-boy',smith:'npc-guard',armor:'npc-rider-girl',food:'npc-healer',dragonGear:'npc-rider-girl'};
+  if(!drawSprite(c,loadSprite(map[kind]||'npc-rider-boy'),x,y+Math.sin(t*1.6+x)*1.6,205*s,false))drawNPCCode(c,x,y,s,kind,t);
+}
+function drawMob(c,x,y,s,type,t,face){
+  const hop=Math.abs(Math.sin(t*5))*4*s;
+  if(!drawSprite(c,loadSprite('mob-'+type),x,y-hop,165*s,(face||1)<0))drawMobCode(c,x,y,s,type,t,face);
+}
 // ---------- editor ----------
 function optButtons(el,items,get,set){el.innerHTML='';items.forEach((it,i)=>{const b=document.createElement('button');b.textContent=it;if(get()===i)b.classList.add('sel');
   b.onclick=()=>{set(i);refreshEditor();};el.appendChild(b);});}
@@ -324,11 +430,11 @@ function refreshEditor(){
   const cr=$('colorRow');cr.innerHTML='';HAIR_COLORS.forEach((col,i)=>{const b=document.createElement('button');b.className='swatch'+(editor.color===i?' sel':'');b.style.background=col;b.title='цвет волос';
     b.onclick=()=>{editor.color=i;refreshEditor();};cr.appendChild(b);});
   const c=$('preview').getContext('2d');c.clearRect(0,0,600,600);
-  const g=c.createLinearGradient(0,0,0,600);g.addColorStop(0,'#dff2f7');g.addColorStop(1,'#fdeedd');c.fillStyle=g;c.fillRect(0,0,600,600);
-  c.fillStyle='#ffffffaa';[[110,110,60],[470,90,46],[390,150,36]].forEach(cl=>{c.beginPath();c.ellipse(cl[0],cl[1],cl[2],cl[2]*0.42,0,0,7);c.fill();});
-  c.fillStyle='#bfe3c0';c.beginPath();c.ellipse(300,640,420,150,0,0,7);c.fill();
-  for(let i=0;i<26;i++){c.fillStyle=['#f5a9b8','#f2cf6b','#c3a6e8','#fff'][i%4];c.beginPath();c.arc(30+(i*67)%540,500+(i*37)%80,5,0,7);c.fill();}
-  drawRider(c,300,540,2.15,editor,{bob:Math.sin(Date.now()/500)*3},null);
+  const bg=loadSprite('room');
+  if(spriteReady(bg))c.drawImage(bg,0,0,600,600);
+  else{const g=c.createLinearGradient(0,0,0,600);g.addColorStop(0,'#dff2f7');g.addColorStop(1,'#fdeedd');c.fillStyle=g;c.fillRect(0,0,600,600);}
+  c.fillStyle='#fff6e833';c.fillRect(0,0,600,600);
+  drawRider(c,300,565,2.45,editor,{bob:Math.sin(Date.now()/500)*3},null);
 }
 setInterval(()=>{if(!$('editorWrap').classList.contains('hidden'))refreshEditor();},900);
 function newSave(nick,app){
@@ -338,7 +444,7 @@ function newSave(nick,app){
   const keys=Object.keys(talents).sort(()=>Math.random()-0.5);
   talents[keys[0]]=rnd(0.85,1);if(Math.random()<0.6)talents[keys[1]]=rnd(0.7,0.95);
   return{nick,app,level:1,xp:0,hp:100,coins:60,meat:2,herb:0,mushroom:0,flower:0,crystal:0,sword:false,
-    armor:{},dragonGear:{},quest:0,questCount:0,loc:'room',
+    armor:{},dragonGear:{},quest:0,questCount:0,questState:'none',loc:'room',
     dragon:{colorId:def.id,level:1,xp:0,hp:100,hunger:25,bond:0,awake:false,accompany:false,talents,name:''},
     stats:{forestWin:0,caveWin:0,skyWin:0}};
 }
@@ -347,9 +453,10 @@ $('createBtn').onclick=()=>{
   S=newSave(nick,{...editor});save();
   $('editorWrap').classList.add('hidden');$('intro').classList.remove('hidden');
   const def=dragonDef(),c=$('revealCanvas').getContext('2d');
-  const g=c.createLinearGradient(0,0,0,520);g.addColorStop(0,'#f7e8f3');g.addColorStop(1,'#dff2f7');c.fillStyle=g;c.fillRect(0,0,640,520);
-  c.fillStyle='#fff8';for(let i=0;i<40;i++){c.beginPath();c.arc((i*97)%640,(i*61)%420,2.5,0,7);c.fill();}
-  drawDragon(c,320,470,2.5,def,{t:1});
+  const bg=loadSprite('ui-texture');
+  if(spriteReady(bg))c.drawImage(bg,0,0,640,520);
+  else{const g=c.createLinearGradient(0,0,0,520);g.addColorStop(0,'#f7e8f3');g.addColorStop(1,'#dff2f7');c.fillStyle=g;c.fillRect(0,0,640,520);}
+  drawDragon(c,320,485,2.9,def,{t:1,face:-1});
   $('revealText').innerHTML='Тебя выбрал <b>'+def.name+' дракон</b> с '+def.island+'.<br>'+def.story+'<br><span class="small">Его таланты скрыты. Ты узнаешь их по ощущениям, живя и сражаясь рядом. Цвет не делает дракона сильнее или слабее — каждый дракон особенный по-своему.</span>';
 };
 $('enterBtn').onclick=()=>{$('intro').classList.add('hidden');startGame(true);};
@@ -362,20 +469,56 @@ function addXp(n){S.xp+=n;while(S.xp>=S.level*60){S.xp-=S.level*60;S.level++;S.h
 function addDragonXp(n){if(!S.dragon.accompany&&loc!=='room')return;S.dragon.xp+=n;
   while(S.dragon.xp>=S.dragon.level*55){S.dragon.xp-=S.dragon.level*55;S.dragon.level++;S.dragon.hp=dragonMaxHp();toast('🐉 Дракон вырос! Уровень '+S.dragon.level);}}
 function questProgress(goal,n){
-  const q=QUESTS[S.quest];if(!q||q.goal!==goal)return;
+  // quests never complete by themselves: progress is counted, then the rider
+  // must walk back to the mage, hand the quest in and take the next one
+  const q=QUESTS[S.quest];if(!q||q.goal!==goal||S.questState!=='active')return;
   S.questCount+=n||1;
-  if(S.questCount>=q.need){const done=q;S.quest++;S.questCount=0;
-    if(done.goal==='feed'){S.coins+=25;S.meat+=1;}
-    else if(done.goal==='herb')S.coins+=35;
-    else if(done.goal==='forestWin'){S.coins+=40;S.meat+=2;}
-    else if(done.goal==='armor')S.coins+=30;
-    else if(done.goal==='caveWin'){S.coins+=55;S.meat+=2;}
-    else if(done.goal==='sky'){S.coins+=60;S.crystal+=1;}
-    else if(done.goal==='skyWin'){S.coins+=110;S.meat+=4;}
-    toast('📜 Квест выполнен! Награда: '+done.reward);addXp(25);
-    say('Маг','Хорошо, всадник. '+(QUESTS[S.quest]?QUESTS[S.quest].text:''));
-  }
+  if(S.questCount>=q.need){S.questState='ready';
+    toast('📜 Квест выполнен! Вернись домой к магу и сдай его — он похвалит и даст следующий.');
+    say('📜 Квест готов','Дело сделано. Теперь дойди до мага в комнате и сдай квест: кликни по магу и выбери «Сдать квест».');}
   save();refresh();
+}
+function handInQuest(){
+  const q=QUESTS[S.quest];if(!q||S.questState!=='ready')return;
+  if(q.goal==='feed'){S.coins+=25;S.meat+=1;}
+  else if(q.goal==='herb')S.coins+=35;
+  else if(q.goal==='forestWin'){S.coins+=40;S.meat+=2;}
+  else if(q.goal==='armor')S.coins+=30;
+  else if(q.goal==='caveWin'){S.coins+=55;S.meat+=2;}
+  else if(q.goal==='sky'){S.coins+=60;S.crystal+=1;}
+  else if(q.goal==='skyWin'){S.coins+=110;S.meat+=4;}
+  S.quest++;S.questCount=0;S.questState='none';addXp(25);
+  toast('📜 Квест сдан! Награда: '+q.reward);
+  say('Маг','Молодец, '+S.nick+'! Ты на нужном пути, дракону с тобой повезло. Награда твоя: '+q.reward+'.\n\nКогда будешь готов, возьми у меня следующий квест.');
+  save();refresh();showMageMenu();
+}
+function takeQuest(){
+  const q=QUESTS[S.quest];if(!q||S.questState!=='none')return;
+  S.questState='active';S.questCount=0;
+  if(q.goal==='armor'&&armorCount()>0)S.questCount=q.need;
+  if(S.questCount>=q.need)S.questState='ready';
+  say('Маг','Слушай внимательно, '+S.nick+'.\n\n'+q.text+'\n\nНаграда: '+q.reward+'. Сделаешь — возвращайся ко мне и сдавай квест, сам он не засчитается.');
+  save();refresh();showMageMenu();
+}
+let mageTalkIdx=0;
+function mageTalk(){
+  const lines=[
+   'Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Таланты у каждого свои, и цифр мы не пишем: дракон не таблица.',
+   'Голодный дракон спит дома. Кормить его надо очень хорошо, мясо дорогое, поэтому многое делай сам, а дракона береги для неба и трудных боёв.',
+   'Локации идут ступенчато: дом, город, рынок и лес, потом пещера и утёс. Дорога занимает время, сразу везде не появишься.',
+   'Собирать цветочки и грибочки — небезопасно: пока крутится кружочек сбора, мобы могут напасть. Редкий цветочек собирается долго, зато он того стоит.',
+   'В пещеру дракона не пускают, там качается сам всадник. А на Небесный утёс пешком не попасть, только на сытом драконе.'];
+  say('Маг',lines[mageTalkIdx++%lines.length]);showMageMenu();
+}
+function showMageMenu(){
+  const menu=$('mageMenu');menu.classList.remove('hidden');menu.innerHTML='';
+  const q=QUESTS[S.quest];
+  const mk=(label,fn,disabled,cls)=>{const b=document.createElement('button');b.textContent=label;b.disabled=!!disabled;
+    if(cls)b.className=cls;b.onclick=fn;menu.appendChild(b);};
+  mk('📜 Сдать квест',handInQuest,S.questState!=='ready','gold');
+  mk('🗺 Взять квест',takeQuest,S.questState!=='none'||!q||q.goal==='none','primary');
+  mk('💬 Поговорить',mageTalk,false);
+  const close=document.createElement('button');close.textContent='✖';close.onclick=()=>menu.classList.add('hidden');menu.appendChild(close);
 }
 function talentWords(){
   const sorted=Object.entries(S.dragon.talents).sort((a,b)=>b[1]-a[1]);
@@ -392,7 +535,9 @@ function refresh(){
   $('foodBar').style.width=clamp(S.dragon.hunger,0,100)+'%';
   $('hudInv').textContent='🪙 '+S.coins+' · 🍖 '+S.meat;
   const q=QUESTS[S.quest];
-  $('questText').innerHTML=q?('<b>'+q.text+'</b>'+(q.need<999?'<br>Прогресс чувствуется: '+Math.min(S.questCount,q.need)+' / '+q.need:'')+'<br>Награда: '+q.reward):'—';
+  $('questText').innerHTML=!q?'—':S.questState==='none'?'Квеста пока нет. Дойди до мага в комнате и возьми квест: кликни по магу.':
+    S.questState==='ready'?'<b>✅ Квест выполнен!</b><br>'+q.text+'<br>Вернись домой к магу и сдай квест, чтобы получить награду и следующий.':
+    ('<b>'+q.text+'</b>'+(q.need<999?'<br>Прогресс: '+Math.min(S.questCount,q.need)+' / '+q.need:'')+'<br>Награда: '+q.reward+'<br><span class="small">Сделаешь — сдай квест магу в комнате.</span>');
   $('dragonText').innerHTML='<b>'+def.name[0].toUpperCase()+def.name.slice(1)+' дракон</b> с '+def.island+'.<br>'+def.story+'<br>Он '+def.habit+'.<br>'+
     (S.dragon.hunger<35?'🍖 Он голоден и спит дома. Покорми мясом из миски — мясо дорогое, добывай с мобов или покупай на рынке.':
      S.dragon.awake?'Он сыт и бодрствует. Кликни по нему дома, чтобы взять с собой или оставить дома.':'Он отдыхает дома.')+
@@ -416,8 +561,37 @@ const HOTSPOTS={
 };
 function buildLocList(){
   const el=$('locList');el.innerHTML='';
-  Object.entries(LOCS).forEach(([id,l])=>{const b=document.createElement('button');b.className='locBtn';b.dataset.loc=id;b.textContent=l.name;
-    b.onclick=()=>goLoc(id);el.appendChild(b);});
+  Object.entries(LOCS).forEach(([id,l])=>{
+    const b=document.createElement('button');b.className='locBtn';b.dataset.loc=id;
+    const secs=ROUTES[loc]&&ROUTES[loc][id];
+    const meta=id===loc?'ты здесь':secs?('🚶 '+secs+' сек'):(ROUTE_HINT[id]||'');
+    b.innerHTML='<img src="'+l.img+'" alt=""><span>'+l.name+'</span><span class="locMeta">'+meta+'</span>';
+    b.disabled=!!travel||!!battle||id===loc||!secs;
+    b.onclick=()=>requestTravel(id);el.appendChild(b);});
+}
+function requestTravel(id){
+  if(battle||travel||id===loc)return;
+  const secs=ROUTES[loc]&&ROUTES[loc][id];
+  if(!secs){toast('Сюда напрямую нельзя: '+ROUTE_HINT[id]+'. Локации идут ступенчато.');return;}
+  if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');say('Маг','На утёс только на драконе. Накорми его очень хорошо дома и возьми с собой.');return;}
+  if(id==='cave'&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
+  if(id!=='room'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
+  let dur=secs;
+  if(S.dragon.accompany)dur*=1-S.dragon.talents.travel*0.3; // hidden travel talent, felt not shown
+  travel={from:loc,to:id,dur,left:dur};
+  gather=null;$('gatherRing').classList.add('hidden');
+  $('travelOverlay').classList.remove('hidden');
+  $('travelText').textContent=(id==='sky'?'🐉 Летишь на драконе: ':'🚶 Идёшь: ')+LOCS[id].name;
+  $('travelHint').textContent='Дорога занимает время. Локации идут ступенчато, сразу везде не появишься.';
+  buildLocList();refresh();
+}
+function updateTravel(dt){
+  if(!travel)return;
+  travel.left-=dt;
+  const done=clamp(1-travel.left/travel.dur,0,1);
+  $('travelBar').style.width=(done*100)+'%';
+  $('travelText').textContent=(travel.to==='sky'?'🐉 Летишь на драконе: ':'🚶 Идёшь: ')+LOCS[travel.to].name+' · ещё '+Math.max(0,Math.ceil(travel.left))+' сек';
+  if(travel.left<=0){const to=travel.to;travel=null;$('travelOverlay').classList.add('hidden');arriveLoc(to);}
 }
 function buildHotspots(){
   const el=$('hotspots');el.innerHTML='';
@@ -425,8 +599,8 @@ function buildHotspots(){
     b.style.left=h[1]+'%';b.style.top=h[2]+'%';b.style.transform='translate(-50%,-50%)';
     b.onclick=()=>{if(!battle)h[3]();};el.appendChild(b);});
 }
-function goLoc(id){
-  if(battle)return;
+function goLoc(id){requestTravel(id);}
+function arriveLoc(id){
   if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');say('Маг','На утёс только на драконе. Накорми его очень хорошо дома и возьми с собой.');return;}
   if(id==='cave'&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
   if(id!=='room'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
@@ -436,7 +610,7 @@ function goLoc(id){
   $('chatTitle').textContent='Чат: '+LOCS[id].name;
   $('mapCard').classList.toggle('hidden',!!LOCS[id].safe);
   $('shopCard').classList.add('hidden');
-  buildHotspots();
+  buildHotspots();buildLocList();$('mageMenu').classList.add('hidden');
   const greet={room:'Ты дома. Маг ждёт у стола, кликни по нему за квестом. Миска, кровать и гнёздышко тоже кликаются.',
     city:'Город безопасен. Здесь лекарь, страж и старейшина — кликай по ним.',
     market:'Рынок: мечи, броня по частям, дорогое мясо и снаряжение для дракона. Кликай по лавкам.',
@@ -450,7 +624,10 @@ function goLoc(id){
 }
 function talkMage(){
   const q=QUESTS[S.quest];
-  say('Маг','Слушай, '+S.nick+'. '+(q?q.text:'')+'\n\nПомни: голодный дракон спит дома. Кормить его надо очень хорошо, поэтому многое делай сам, а дракона береги для неба и трудных боёв. Его таланты я записываю словами, когда вы сблизитесь.');
+  if(S.questState==='ready')say('Маг','Вижу, дело сделано, '+S.nick+'. Сдавай квест, похвалю и награжу.');
+  else if(S.questState==='active')say('Маг','Твой квест: '+(q?q.text:'')+'\n\nСделаешь — возвращайся и сдавай его мне лично.');
+  else say('Маг','Здравствуй, '+S.nick+'. У меня есть для тебя дело. Возьми квест, когда будешь готов.');
+  showMageMenu();
 }
 function feedDragon(){
   if(S.meat<1){say('Миска','Мяса нет. Добывай с мобов в лесу или покупай на рынке — оно дорогое, дракон ест хорошо.');return;}
@@ -473,12 +650,46 @@ function rest(){S.hp=maxHp();S.dragon.hp=clamp(S.dragon.hp+25,0,dragonMaxHp());S
 function healer(){if(S.coins<12){say('Лекарь','Лечение стоит немного монет, милый. Принеси травы с рынка или продай грибы.');return;}
   S.coins-=12;S.hp=maxHp();say('Лекарь','Вот так. И дракона не забывай кормить, всадник.');refresh();}
 let gatherCd=0;
+const GATHER_TIME={herb:3,mushroom:4,flower:5,crystal:7};
+const GATHER_NAME={herb:'🌿 траву',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'};
+function startGather(kind,id,x,y,rare,picture){
+  if(gather||battle||travel)return;
+  let dur=(GATHER_TIME[kind]||4)*(rare?2.6:1); // a really cool flower takes a long time
+  gather={kind,id,x,y,rare:!!rare,picture:!!picture,dur,left:dur};
+  target=null;
+  if(id)sendWS({t:'gather',id});
+  const ring=$('gatherRing');ring.classList.remove('hidden');
+  $('gatherLbl').textContent=rare?'✨':({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎'})[kind];
+  ring.style.left=(picture?x:50)+'%';ring.style.top=(picture?y:62)+'%';
+  say('Сбор',(rare?'✨ Редкая находка! Собирать её долго, а вокруг опасно… ':'Ты собираешь: '+GATHER_NAME[kind]+'. Это занимает время, не двигайся.'));
+}
+function cancelGather(why){
+  if(!gather)return;gather=null;$('gatherRing').classList.add('hidden');
+  if(why)toast(why);
+}
+function updateGather(dt){
+  if(!gather)return;
+  if(battle){cancelGather();return;}
+  gather.left-=dt;
+  const arc=$('gatherArc'),C=2*Math.PI*40;
+  arc.style.strokeDasharray=C;arc.style.strokeDashoffset=C*clamp(gather.left/gather.dur,0,1);
+  // mobs may attack while you gather: it is not a safe pastime
+  if(!gather.picture){
+    for(const m of roomMobs){if(Math.hypot(m.x-pos.x,m.y-pos.y)<42){cancelGather('⚔ Сбор прерван нападением!');startBattle(m.type,m.id,true);return;}}
+  }else if(Math.random()<dt*0.05){cancelGather('⚔ Сбор прерван нападением!');maybeAmbush(1);return;}
+  if(gather.left>0)return;
+  const g=gather;gather=null;$('gatherRing').classList.add('hidden');
+  S.dragon.hunger=clamp(S.dragon.hunger-1.5,0,100);
+  if(g.id&&ws&&ws.readyState===1){sendWS({t:'collect',id:g.id});} // server confirms and sends the item
+  else{const n=g.rare?2:1;S[g.kind]+=n;
+    say('Находка','Ты собрал: '+GATHER_NAME[g.kind]+(g.rare?' ×2, редкая!':'')+'. Продать можно на рынке.');
+    if(g.kind==='herb'||g.kind==='flower')questProgress('herb',1);refresh();}
+}
 function gatherPicture(kind){
   if(Date.now()<gatherCd){toast('Подожди немного, здесь уже собрали.');return;}
-  gatherCd=Date.now()+5000;S[kind]++;S.dragon.hunger=clamp(S.dragon.hunger-1.5,0,100);
-  say('Находка','Ты нашёл: '+({herb:'🌿 траву',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'})[kind]+'. Продать можно на рынке.');
-  if(kind==='herb'||kind==='flower')questProgress('herb',1);
-  refresh();maybeAmbush(0.16);
+  gatherCd=Date.now()+9000;
+  const rare=Math.random()<0.16;
+  startGather(kind,null,50,62,rare,true);
 }
 function explore(){say('Дорога','Ты идёшь глубже. На интерактивной карте мобы бродят сами — смотри, куда ступаешь.');maybeAmbush(0.45);}
 function maybeAmbush(p){if(LOCS[loc].safe||battle)return;if(Math.random()<p){const types=loc==='forest'?['rat','boar','wolf']:loc==='cave'?['bat','rat','golem']:['harpy','wolf'];
@@ -520,7 +731,7 @@ function connect(){
     else if(m.t==='chat')addChat(m.msg);
     else if(m.t==='room'){roomId=m.room;roomPlayers=m.players;roomMobs=m.mobs;roomRes=m.resources;
       $('roomInfo').textContent='· комната до пяти: вас '+roomPlayers.length;}
-    else if(m.t==='collected'){S[m.kind]++;toast('Находка: '+({herb:'🌿 трава',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'})[m.kind]);
+    else if(m.t==='collected'){S[m.kind]+=m.n||1;toast('Находка: '+({herb:'🌿 трава',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'})[m.kind]+(m.rare?' ×2, редкая!':''));
       if(m.kind==='herb'||m.kind==='flower')questProgress('herb',1);refresh();}
   };
 }
@@ -533,6 +744,8 @@ function sendChat(){const v=$('chatInput').value.trim();if(!v)return;$('chatInpu
 $('chatSend').onclick=sendChat;
 $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();e.stopPropagation();});
 $('nick').addEventListener('keydown',e=>e.stopPropagation());
+$('travelCancel').onclick=()=>{if(!travel)return;travel=null;$('travelOverlay').classList.add('hidden');
+  toast('Ты вернулся обратно.');buildLocList();refresh();};
 $('resetBtn').onclick=()=>{if(confirm('Начать заново? Персонаж и дракон в этом браузере пропадут.')){localStorage.removeItem(SAVE_KEY);location.reload();}};
 // ---------- scene overlay + interactive map ----------
 let sceneT=0,lastFrame=performance.now(),posSend=0;
@@ -573,19 +786,21 @@ function drawMap(){
     else{c.fillStyle='#ffffffb8';c.beginPath();c.ellipse(x,y,34,13,0,0,7);c.fill();}}
   c.strokeStyle='#e8d9b8';c.lineWidth=26;c.lineCap='round';c.beginPath();c.moveTo(0,330);c.quadraticCurveTo(300,240,520,280);c.quadraticCurveTo(680,310,800,220);c.stroke();
   // resources
-  roomRes.forEach(r=>{c.font='24px system-ui';c.fillText({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎'}[r.type]||'✦',r.x-12,r.y+8);});
+  roomRes.forEach(r=>{if(r.rare){c.fillStyle='#f2d38a88';c.beginPath();c.arc(r.x,r.y,22+Math.sin(sceneT*4)*4,0,7);c.fill();}
+    c.font=(r.rare?'30px':'24px')+' system-ui';c.fillText({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎'}[r.type]||'✦',r.x-13,r.y+9);
+    if(r.rare){c.font='15px system-ui';c.fillText('✨',r.x+8,r.y-10);}});
   // mobs
-  roomMobs.forEach(m=>{drawMob(c,m.x,m.y+16,0.42,m.type,sceneT,1);});
+  roomMobs.forEach(m=>{drawMob(c,m.x,m.y+16,0.34,m.type,sceneT,1);});
   // other players in room
   roomPlayers.filter(p=>p.id!==myId).forEach(p=>{
     c.fillStyle='#a78bdb';c.beginPath();c.arc(p.x,p.y,13,0,7);c.fill();
     c.fillStyle='#ffe0c7';c.beginPath();c.arc(p.x,p.y-16,9,0,7);c.fill();
     c.font='bold 13px system-ui';c.textAlign='center';c.fillStyle='#463653';c.fillText(p.nick,p.x,p.y+30);c.textAlign='left';});
-  // me + dragon
-  if(S.dragon.accompany)drawDragon(c,pos.x+34,pos.y+24,0.42,dragonDef(),{t:sceneT});
-  c.fillStyle='#7fb6d9';c.beginPath();c.arc(pos.x,pos.y,14,0,7);c.fill();
-  c.fillStyle='#ffe0c7';c.beginPath();c.arc(pos.x,pos.y-17,10,0,7);c.fill();
-  c.fillStyle=HAIR_COLORS[S.app.color];c.beginPath();c.arc(pos.x,pos.y-21,10,Math.PI,0);c.fill();
+  // me + dragon (picture sprites on the map too)
+  if(S.dragon.accompany)drawDragon(c,pos.x+36,pos.y+26,0.36,dragonDef(),{t:sceneT,face:-1});
+  drawRider(c,pos.x,pos.y+22,0.34,S.app,{},S.armor);
+  if(gather&&!gather.picture){c.strokeStyle='#ffffffaa';c.lineWidth=6;c.beginPath();c.arc(pos.x,pos.y,34,0,7);c.stroke();
+    c.strokeStyle='#5da86e';c.beginPath();c.arc(pos.x,pos.y,34,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-gather.left/gather.dur));c.stroke();}
   c.font='bold 13px system-ui';c.textAlign='center';c.fillStyle='#463653';c.fillText(S.nick,pos.x,pos.y+32);c.textAlign='left';
 }
 function updateInteractive(dt){
@@ -593,15 +808,17 @@ function updateInteractive(dt){
   let dx=0,dy=0;
   if(keys.ArrowLeft||keys.KeyA)dx-=1;if(keys.ArrowRight||keys.KeyD)dx+=1;
   if(keys.ArrowUp||keys.KeyW)dy-=1;if(keys.ArrowDown||keys.KeyS)dy+=1;
-  const speed=190*(S.dragon.accompany?1+S.dragon.talents.travel*0.35:1);
-  if(dx||dy){const d=Math.hypot(dx,dy);pos.x+=dx/d*speed*dt;pos.y+=dy/d*speed*dt;target=null;}
+  const speed=104*(S.dragon.accompany?1+S.dragon.talents.travel*0.25:1); // calmer walking
+  if(dx||dy){if(gather)cancelGather('Сбор прерван: ты двинулся.');const d=Math.hypot(dx,dy);pos.x+=dx/d*speed*dt;pos.y+=dy/d*speed*dt;target=null;}
   else if(target){const tx=target.x-pos.x,ty=target.y-pos.y,d=Math.hypot(tx,ty);
     if(d>6){pos.x+=tx/d*speed*dt;pos.y+=ty/d*speed*dt;}else target=null;}
   pos.x=clamp(pos.x,18,782);pos.y=clamp(pos.y,24,382);
   posSend-=dt;if(posSend<=0){posSend=0.12;sendWS({t:'pos',x:pos.x,y:pos.y});}
-  // collect resources by walking
-  for(const r of roomRes){if(Math.hypot(r.x-pos.x,r.y-pos.y)<34){sendWS({t:'collect',id:r.id});
-    if(!ws||ws.readyState!==1){S[r.type]++;roomRes=roomRes.filter(x=>x.id!==r.id);refresh();}break;}}
+  // gathering takes time: walk up to a resource and the ring starts turning
+  if(!gather&&!target){for(const r of roomRes){if(Math.hypot(r.x-pos.x,r.y-pos.y)<36){
+    startGather(r.type,r.id,r.x,r.y,r.rare,false);
+    if(!ws||ws.readyState!==1)roomRes=roomRes.filter(x=>x.id!==r.id);
+    break;}}}
   // mob collision -> battle (they wandered into you)
   for(const m of roomMobs){if(Date.now()-locEnterAt>2500&&Math.hypot(m.x-pos.x,m.y-pos.y)<40){startBattle(m.type,m.id,false);break;}}
   // ambush while just looking at picture
@@ -611,7 +828,8 @@ $('map').addEventListener('pointerdown',e=>{
   if(battle||LOCS[loc].safe)return;const r=$('map').getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width*800,y=(e.clientY-r.top)/r.height*400;
   const mob=roomMobs.find(m=>Math.hypot(m.x-x,m.y-y)<46);
-  if(mob){startBattle(mob.type,mob.id,false);return;}
+  if(mob){cancelGather();startBattle(mob.type,mob.id,false);return;}
+  if(gather)cancelGather('Сбор прерван.');
   target={x,y};
 });
 // ---------- battle: real time, side view, dragon acts on its own ----------
@@ -622,14 +840,21 @@ function startBattle(type,mobId,ambush){
     px:250,py:470,pvy:0,pface:1,php:S.hp,punch:0,sword:0,block:0,specialCd:0,hurt:0,
     ex:700,ey:470,evy:0,eface:-1,ehp:base.hp*scale,emax:base.hp*scale,eatk:0,ehurt:0,estate:'approach',etimer:rnd(.5,1.2),
     dragon:S.dragon.accompany&&S.dragon.hunger>=20?{x:150,y:430,act:0,cd:rnd(1,2),fire:0,msg:''}:null,
-    over:0,win:false,particles:[],floaters:[]};
+    over:0,win:false,particles:[],floaters:[],intro:2.6};
   $('sceneImg').classList.add('hidden');$('sceneCanvas').classList.add('hidden');$('hotspots').classList.add('hidden');
   $('battleCanvas').classList.remove('hidden');$('battleBtns').classList.remove('hidden');
+  cancelGather();
+  $('battleBannerText').textContent=ambush?'⚔ На тебя напали!':'⚔ Бой начался!';
+  $('battleBannerCount').textContent=MOBS[type].name+' · приготовься…';
+  $('battleBanner').classList.remove('hidden');
+  $('mapCard').classList.add('battleAlert');
+  document.querySelectorAll('#battleBtns button').forEach(b=>b.disabled=true);
   say('⚔ Бой',(ambush?'Внезапное нападение! ':'')+'На тебя нападает '+base.name+'. Управляешь только всадником: ◀ ▶ движение, ⤒ прыжок, 🛡 блок, 👊 удар, 🗡 меч, ✨ особый удар.'+
     (battle.dragon?' Дракон рядом и сам решит, как помочь.':' Дракона рядом нет — справляйся сам.'));
 }
 function endBattle(){
   const b=battle;battle=null;
+  $('battleBanner').classList.add('hidden');$('mapCard').classList.remove('battleAlert');
   $('sceneImg').classList.remove('hidden');$('sceneCanvas').classList.remove('hidden');$('hotspots').classList.remove('hidden');
   $('battleCanvas').classList.add('hidden');$('battleBtns').classList.add('hidden');
   if(b.win){
@@ -644,7 +869,7 @@ function endBattle(){
     if(b.dragon&&S.dragon.hunger<35){S.dragon.accompany=false;S.dragon.awake=false;}
   }else{
     S.hp=Math.max(18,Math.round(maxHp()*0.35));S.dragon.accompany=false;S.dragon.awake=S.dragon.hunger>=35;
-    goLoc('room');
+    arriveLoc('room');
     say('💫 Ты очнулся дома','Маг перевязал раны. Дракон доставил тебя домой и теперь отдыхает. Покорми его и отдохни на кровати.');
   }
   refresh();
@@ -670,6 +895,12 @@ function enemyHit(b,dmg,label){
 }
 function updateBattle(dt){
   const b=battle;if(!b)return;
+  if(b.intro>0){ // pause at the start so it is clear the battle has begun
+    b.intro-=dt;
+    $('battleBannerCount').textContent=MOBS[b.type].name+' · приготовься… '+Math.max(1,Math.ceil(b.intro));
+    if(b.intro<=0){$('battleBanner').classList.add('hidden');
+      document.querySelectorAll('#battleBtns button').forEach(x=>x.disabled=false);}
+    return;}
   if(b.over>0){b.over-=dt;if(b.over<=0)endBattle();return;}
   const left=keys.ArrowLeft||keys.KeyA||keys.btnLeft,right=keys.ArrowRight||keys.KeyD||keys.btnRight;
   const jump=keys.ArrowUp||keys.KeyW||keys.btnJump,block=keys.ArrowDown||keys.KeyS||keys.btnBlock;
@@ -707,7 +938,7 @@ function updateBattle(dt){
   S.hp=Math.max(0,Math.round(b.php));
 }
 function battleAction(kind){
-  const b=battle;if(!b||b.over)return;const dist=Math.abs(b.ex-b.px);
+  const b=battle;if(!b||b.over||b.intro>0)return;const dist=Math.abs(b.ex-b.px);
   if(kind==='punch'&&b.punch<=0){b.punch=1;if(dist<125)enemyHit(b,rnd(7,12)+S.level*1.4,'👊');}
   if(kind==='sword'&&b.sword<=0){b.sword=1;if(dist<150)enemyHit(b,(S.sword?rnd(14,21):rnd(8,12))+S.level*1.8,S.sword?'🗡':'🗡 без меча слабее');}
   if(kind==='special'&&b.specialCd<=0){b.specialCd=4;burst(b,b.px+b.pface*70,b.py-110,'#c3a6e8',22);
@@ -715,13 +946,14 @@ function battleAction(kind){
 }
 function drawBattle(){
   const b=battle;if(!b)return;const c=$('battleCanvas').getContext('2d');
-  const sky={forest:['#dff2e2','#fdeedd'],cave:['#463f57','#6b5a7a'],sky:['#f7d9e8','#dff2f7']}[b.loc]||['#dff2f7','#fdeedd'];
-  const g=c.createLinearGradient(0,0,0,540);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);c.fillStyle=g;c.fillRect(0,0,960,540);
-  c.fillStyle='#ffffff88';for(let i=0;i<7;i++){c.beginPath();c.ellipse(90+i*140,70+(i%3)*36,58,17,0,0,7);c.fill();}
-  if(b.loc==='forest'){c.fillStyle='#8fc49a';for(let i=0;i<9;i++){c.beginPath();c.arc(40+i*115,430,58,0,7);c.fill();}}
-  if(b.loc==='cave'){c.fillStyle='#37304a';for(let i=0;i<8;i++){c.beginPath();c.moveTo(i*135,0);c.lineTo(i*135+46,120+(i%3)*36);c.lineTo(i*135+92,0);c.fill();}}
-  c.fillStyle=b.loc==='cave'?'#5a5468':'#bfe3c0';c.fillRect(0,470,960,70);
-  c.fillStyle='#ffffff55';c.fillRect(0,470,960,6);
+  const bgImg=loadSprite('battle-bg');
+  if(spriteReady(bgImg)){c.drawImage(bgImg,0,0,960,540);
+    if(b.loc==='cave'){c.fillStyle='#2e2a4acc';c.fillRect(0,0,960,540);}
+    if(b.loc==='sky'){c.fillStyle='#f7b8d955';c.fillRect(0,0,960,540);}
+    const vg=c.createRadialGradient(480,270,240,480,270,640);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#3d102088');
+    c.fillStyle=vg;c.fillRect(0,0,960,540);}
+  else{const g=c.createLinearGradient(0,0,0,540);g.addColorStop(0,'#f2b8a0');g.addColorStop(1,'#8fc49a');c.fillStyle=g;c.fillRect(0,0,960,540);}
+  if(b.intro>0){c.fillStyle='#c0394b'+Math.round(40+50*Math.abs(Math.sin(sceneT*7))).toString(16).padStart(2,'0');c.fillRect(0,0,960,540);}
   // HP bars, no numbers
   function bar(x,y,w,frac,color,label){c.fillStyle='#46365355';rr(c,x,y,w,20,10);c.fill();c.fillStyle=color;rr(c,x+3,y+3,Math.max(0,(w-6)*clamp(frac,0,1)),14,7);c.fill();
     c.fillStyle='#463653';c.font='bold 16px system-ui';c.fillText(label,x,y-7);}
@@ -759,7 +991,7 @@ let hungerTick=0;
 function frame(now){
   const dt=Math.min(0.05,(now-lastFrame)/1000);lastFrame=now;sceneT+=dt;
   if(S&&!$('game').classList.contains('hidden')){
-    updateInteractive(dt);updateBattle(dt);drawScene();drawMap();drawBattle();
+    updateTravel(dt);updateGather(dt);if(!travel)updateInteractive(dt);updateBattle(dt);drawScene();drawMap();drawBattle();
     hungerTick+=dt;
     if(hungerTick>20){hungerTick=0;
       if(S.dragon.accompany){S.dragon.hunger=clamp(S.dragon.hunger-2.2,0,100);
@@ -770,12 +1002,13 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 function startGame(fresh){
+  if(!S.questState){const q=QUESTS[S.quest];S.questState=(q&&S.questCount>=q.need)?'ready':'active';}
   $('game').classList.remove('hidden');buildLocList();
   loc=S.loc&&LOCS[S.loc]?S.loc:'room';
   if(loc==='sky'&&!S.dragon.accompany)loc='room';
   if(loc==='cave')S.dragon.accompany=false;
-  goLoc(loc);connect();refresh();
-  if(fresh)say('Маг','Вот ты и очнулся, '+S.nick+'. Твой дракон уже ждёт в гнёздышке, но он голоден и спит. Покорми его мясом из миски — у тебя как раз есть немного. Дальше кликай по мне за квестами, а список локаций справа.');
+  arriveLoc(loc);connect();refresh();
+  if(fresh)say('Маг','Вот ты и очнулся, '+S.nick+'. Твой дракон уже ждёт в гнёздышке, но он голоден и спит. Кликни по мне и возьми первый квест, а список локаций справа. Локации идут ступенчато, дорога занимает время.');
 }
 (function init(){
   S=load();

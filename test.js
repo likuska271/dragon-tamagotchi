@@ -15,6 +15,9 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('index served',html.includes('Тамагочи-дракон'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
   ok('room image served',img.status===200);
+  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp']){
+    const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+a);
+    ok('sprite served '+a,r.status===200);}
   const clients=[];
   for(let i=0;i<7;i++){const c=await client('Игрок'+i);clients.push(c);
     c.ws.send(JSON.stringify({t:'hello',nick:'Игрок'+i,level:1,dragonColor:'red'}));
@@ -41,9 +44,16 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   const c0=clients[0];const rm=[...c0.msgs].reverse().find(m=>m.t==='room');
   const res=rm.resources[0];
   c0.ws.send(JSON.stringify({t:'pos',x:res.x,y:res.y}));await wait(150);
+  // gathering takes time: instant collect must fail, after the timer it works
+  c0.ws.send(JSON.stringify({t:'gather',id:res.id}));
+  c0.ws.send(JSON.stringify({t:'collect',id:res.id}));await wait(300);
+  ok('instant collect rejected',!c0.msgs.some(m=>m.t==='collected'));
+  const need=({herb:3,mushroom:4,flower:5,crystal:7})[res.type]*(res.rare?2.6:1)*1000;
+  await wait(need);
   c0.ws.send(JSON.stringify({t:'collect',id:res.id}));
   const col=await waitFor(c0,m=>m.t==='collected');
-  ok('collect resource',!!col);
+  ok('collect after gather timer',!!col);
+  ok('resources have rare flag',rm.resources.every(r=>typeof r.rare==='boolean'));
   clients.forEach(c=>c.ws.close());srv.kill();
   console.log(pass+'/'+(pass+fail)+' PASS');
   process.exit(fail?1:0);
