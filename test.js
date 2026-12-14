@@ -40,6 +40,11 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('function renderProfile')&&html.includes("b.className='presenceNick'"));
   ok('profile shows appearance, dragon, level and worn gear',html.includes('function drawEquipmentWindow')&&
     html.includes('profileGearChips')&&html.includes('Сейчас:')&&html.includes('Надето:')&&html.includes('function syncProfile'));
+  ok('battle is oblique 2D arena with free movement and jump',html.includes('oblique 2D arena')&&
+    html.includes('function arenaScale')&&html.includes('keys.Space')&&html.includes('keys.KeyW')&&
+    html.includes('data-k="up"')&&html.includes('Прыгнул над ударом'));
+  ok('nearby creatures join the battle',html.includes('function battleJoiners')&&html.includes('ARENA_JOIN_R=360')&&
+    html.includes('ARENA_MAX_FOES=4')&&html.includes('присоединились к бою')&&html.includes('b.enemies'));
   ok('healer sells health jar with target choice',html.includes('function useHealthJar')&&html.includes("openShop('healer')")&&
     html.includes('id="healDragon"')&&html.includes('Банка здоровья')&&!html.includes('не забывай кормить, всадник'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');

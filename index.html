@@ -164,7 +164,7 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
       <div id="gatherRing" class="hidden"><svg viewBox="0 0 92 92"><circle class="bgc" cx="46" cy="46" r="40"></circle><circle class="fgc" id="gatherArc" cx="46" cy="46" r="40"></circle></svg><div class="lbl" id="gatherLbl">🌸</div></div>
     </div>
     <div id="battleBtns" class="hidden">
-      <button data-k="left">◀</button><button data-k="right">▶</button><button data-k="jump">⤒</button>
+      <button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button><button data-k="jump">⤒</button>
       <button data-k="block">🛡</button><button data-k="punch">👊</button><button data-k="sword">🗡</button><button data-k="special">✨</button>
     </div>
     <div class="card" id="dialogue"><div id="dialogueName">Маг</div><div id="dialogueText"></div><div id="mageMenu" class="hidden"></div></div>
@@ -234,7 +234,7 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
       <li>Локации идут ступенчато: дом → город → рынок и лес → пещера и утёс. Дорога занимает время.</li>
       <li>Дом, город и рынок безопасны. В лесу, пещере и на утёсе ходи по интерактивной карте: WASD, стрелками или кликом.</li>
       <li>Собирай цветочки, грибочки и кристаллы: сбор занимает время, крутится кружочек. Напасть во время сбора может только видимый зверь, в чьём красном кольце ты стоишь. Редкий цветочек собирается дольше.</li>
-      <li>Красное кольцо вокруг существа — его радиус нападения: зайдёшь внутрь кольца, существо нападёт. Обходи кольца или нападай сам кликом по существу. Новое существо никогда не появляется внезапно или на тебе: сначала там, где оно появится, на карте виден знак ⚠️, шуршат кусты и слышно шуршание. В бою управляй всадником кнопками или клавишами, дракон действует сам.</li>
+      <li>Красное кольцо вокруг существа — его радиус нападения: зайдёшь внутрь кольца, существо нападёт. Обходи кольца или нападай сам кликом по существу. Новое существо никогда не появляется внезапно или на тебе: сначала там, где оно появится, на карте виден знак ⚠️, шуршат кусты и слышно шуршание. Бой идёт на косоугольной арене: бегай вверх, вниз, влево и вправо (WASD или стрелки), оббегай соперников слева и справа, прыгай на пробел через удары, блок — Shift, удары — J, K, L. Существа рядом на интерактивной карте присоединяются к бою, не всегда один на один. Дракон действует сам.</li>
       <li>С монстров падает лут в сумку, чаще всего кольца, иногда щит. Щит можно и купить в лавке брони: он надевается в своё окошечко у всадника и смягчает удары, защита написана словами. На одну руку надеваются три кольца: открой сумку под окном всадника и кликни по кольцу или щиту. Бонусы написаны словами, без цифр.</li>
       <li>Кнопка «👥 Онлайн» сверху показывает всех всадников в игре и их уровни. Чат один на весь мир: рядом с ником видно, где автор сейчас, история при переходах между локациями не стирается. Кликни по всаднику в списке или у чата — откроется его страничка с внешностью, драконом и надетым снаряжением.</li>
       <li>Квесты бери и сдавай магу в комнате: кликни по магу. Голодный дракон спит дома — покорми его мясом, чтобы взять с собой. У лекаря в городе продаётся банка здоровья: она лежит в сумке, а при использовании выбираешь, кого лечить — себя или дракона.</li>
@@ -1657,24 +1657,46 @@ $('map').addEventListener('pointerdown',e=>{
   if(gather)cancelGather('Сбор прерван.');
   gatherSuppress=null;target={x,y};
 });
-// ---------- battle: real time, side view, dragon acts on its own ----------
+// ---------- battle: real time, oblique 2D arena (seen from the side and
+// slightly above), free movement up/down/left/right around the creatures,
+// jumping over ground attacks, dragon acts on its own. Nearby creatures
+// from the interactive map join in, so it is not always one on one. ----------
+const ARENA_TOP=288,ARENA_BOT=508,ARENA_JOIN_R=360,ARENA_MAX_FOES=4;
+function arenaScale(y){return 0.68+clamp((y-ARENA_TOP)/(ARENA_BOT-ARENA_TOP),0,1)*0.58;}
+function arenaBounds(y){const t=clamp((y-ARENA_TOP)/(ARENA_BOT-ARENA_TOP),0,1);return[155-105*t,805+105*t];}
+function clampArena(e){e.y=clamp(e.y,ARENA_TOP,ARENA_BOT);const bd=arenaBounds(e.y);e.x=clamp(e.x,bd[0],bd[1]);}
+function arenaDist(ax,ay,bx,by){return Math.hypot(bx-ax,(by-ay)*1.55);} // depth is compressed on screen
+function battleJoiners(type,mobId){
+  // the creature that started the fight plus every neighbour close to it
+  // on the interactive map; they all appear on the arena
+  const main=roomMobs.find(m=>m.id===mobId)||{type,id:mobId,x:pos.x,y:pos.y};
+  const near=roomMobs.filter(m=>m.id!==mobId&&Math.hypot(m.x-main.x,m.y-main.y)<=ARENA_JOIN_R)
+    .sort((a,b)=>Math.hypot(a.x-main.x,a.y-main.y)-Math.hypot(b.x-main.x,b.y-main.y));
+  return[main,...near].slice(0,ARENA_MAX_FOES);
+}
 function startBattle(type,mobId,ambush){
   if(battle||!S)return;const base=MOBS[type];if(!base)return;
   const scale=1+(S.level-1)*0.12+(loc==='sky'?0.35:loc==='cave'?0.2:0);
+  const spots=[[690,368],[760,452],[610,300],[820,330]];
+  const foes=battleJoiners(type,mobId);
   battle={type,mobId,ambush:!!ambush,loc,
-    px:250,py:470,pvy:0,pface:1,php:S.hp,punch:0,sword:0,block:0,specialCd:0,hurt:0,
-    ex:700,ey:470,evy:0,eface:-1,ehp:base.hp*scale,emax:base.hp*scale,eatk:0,ehurt:0,estate:'approach',etimer:rnd(.5,1.2),
-    dragon:S.dragon.accompany&&S.dragon.hunger>=20?{x:150,y:430,act:0,cd:rnd(1,2),fire:0,msg:''}:null,
+    px:285,py:438,pz:0,pvz:0,pface:1,php:S.hp,punch:0,sword:0,block:0,specialCd:0,hurt:0,
+    enemies:foes.map((m,i)=>{const b=MOBS[m.type]||base;return{type:m.type,mobId:m.id,
+      x:spots[i][0],y:spots[i][1],z:0,face:-1,hp:b.hp*scale,max:b.hp*scale,
+      atk:rnd(.4,1),hurt:0,state:'approach',timer:rnd(.5,1.2)+i*.25,strafe:Math.random()<.5?-1:1};}),
+    dragon:S.dragon.accompany&&S.dragon.hunger>=20?{x:175,y:478,z:58,face:1,act:0,cd:rnd(1,2),fire:0}:null,
     over:0,win:false,particles:[],floaters:[],intro:2.6};
   $('sceneImg').classList.add('hidden');$('sceneCanvas').classList.add('hidden');$('hotspots').classList.add('hidden');
   $('battleCanvas').classList.remove('hidden');$('battleBtns').classList.remove('hidden');
   cancelGather();
   $('battleBannerText').textContent=ambush?'⚔ На тебя напали!':'⚔ Бой начался!';
-  $('battleBannerCount').textContent=MOBS[type].name+' · приготовься…';
+  $('battleBannerCount').textContent=foes.map(m=>(MOBS[m.type]||base).name).join(' + ')+' · приготовься…';
   $('battleBanner').classList.remove('hidden');
   $('mapCard').classList.add('battleAlert');
   document.querySelectorAll('#battleBtns button').forEach(b=>b.disabled=true);
-  say('⚔ Бой',(ambush?'Внезапное нападение! ':'')+'На тебя нападает '+base.name+'. Управляешь только всадником: ◀ ▶ движение, ⤒ прыжок, 🛡 блок, 👊 удар, 🗡 меч, ✨ особый удар.'+
+  say('⚔ Бой',(ambush?'Внезапное нападение! ':'')+
+    (foes.length>1?'Существ рядом оказалось несколько — они присоединились к бою! ':'На тебя нападает '+base.name+'. ')+
+    'Арена косоугольная: бегай вверх, вниз, влево и вправо (WASD или стрелки), оббегай соперников слева и справа, прыгай на пробел через удары, блок — Shift, удары — J, K, L.'+
     (battle.dragon?' Дракон рядом и сам решит, как помочь.':' Дракона рядом нет — справляйся сам.'));
 }
 function endBattle(){
@@ -1683,15 +1705,18 @@ function endBattle(){
   $('sceneImg').classList.remove('hidden');$('sceneCanvas').classList.remove('hidden');$('hotspots').classList.remove('hidden');
   $('battleCanvas').classList.add('hidden');$('battleBtns').classList.add('hidden');
   if(b.win){
-    const base=MOBS[b.type];S.meat+=base.meat;S.coins+=base.coins;addXp(base.xp);
-    const loot=rollLoot(b.type);
-    if(b.dragon){addDragonXp(base.xp);S.dragon.bond+=0.5+ringBonus('heart')*0.15;
+    let meat=0,coins=0,xp=0;const loots=[];
+    b.enemies.forEach(e=>{const base=MOBS[e.type];meat+=base.meat;coins+=base.coins;xp+=base.xp;
+      const loot=rollLoot(e.type);if(loot)loots.push(loot);
+      if(e.mobId)sendWS({t:'kill',id:e.mobId});});
+    S.meat+=meat;S.coins+=coins;addXp(xp);
+    if(b.dragon){addDragonXp(xp);S.dragon.bond+=0.5+ringBonus('heart')*0.15;
       S.dragon.hunger=clamp(S.dragon.hunger-Math.max(3,9-ringBonus('heart')*1.5),0,100);}
-    if(b.mobId)sendWS({t:'kill',id:b.mobId});
-    if(b.loc==='forest'){S.stats.forestWin++;questProgress('forestWin',1);}
-    if(b.loc==='cave'){S.stats.caveWin++;questProgress('caveWin',1);}
-    if(b.loc==='sky'){S.stats.skyWin++;questProgress('skyWin',1);}
-    say('🏆 Победа','Ты победил: '+base.name+'. Добыча: '+(base.meat?'🍖 мясо ×'+base.meat+' · ':'')+'🪙 '+base.coins+'.'+(loot?' '+loot:'')+
+    const n=b.enemies.length;
+    if(b.loc==='forest'){S.stats.forestWin+=n;questProgress('forestWin',n);}
+    if(b.loc==='cave'){S.stats.caveWin+=n;questProgress('caveWin',n);}
+    if(b.loc==='sky'){S.stats.skyWin+=n;questProgress('skyWin',n);}
+    say('🏆 Победа','Ты победил: '+b.enemies.map(e=>MOBS[e.type].name).join(', ')+'. Добыча: '+(meat?'🍖 мясо ×'+meat+' · ':'')+'🪙 '+coins+'.'+(loots.length?' '+loots.join(' '):'')+
       (S.dragon.hunger<35&&b.dragon?' Дракон устал и проголодался — он отправился спать домой. Покорми его.':''));
     if(b.dragon&&S.dragon.hunger<35){S.dragon.accompany=false;S.dragon.awake=false;}
   }else{
@@ -1705,62 +1730,91 @@ function floater(b,x,y,text,color){b.floaters.push({x,y,text,color:color||'#fff'
 function burst(b,x,y,color,n){for(let i=0;i<(n||12);i++)b.particles.push({x,y,vx:rnd(-160,160),vy:rnd(-220,-30),life:rnd(.35,.8),color});}
 function playerHit(b,dmg,label){
   if(b.over)return;
-  const talents=S.dragon.talents;
-  if(b.dragon&&Math.random()<talents.dodge*0.28){floater(b,b.px,b.py-190,'🐉 Дракон увёл тебя из-под удара!','#c3a6e8');S.dragon.bond+=0.2;return;}
-  if(Math.random()<ringBonus('wind')*0.025){floater(b,b.px,b.py-190,'🌬️ Кольцо ветра увело тебя!','#c3e6f5');return;}
+  const talents=S.dragon.talents,top=b.py-b.pz;
+  if(b.dragon&&Math.random()<talents.dodge*0.28){floater(b,b.px,top-190,'🐉 Дракон увёл тебя из-под удара!','#c3a6e8');S.dragon.bond+=0.2;return;}
+  if(Math.random()<ringBonus('wind')*0.025){floater(b,b.px,top-190,'🌬️ Кольцо ветра увело тебя!','#c3e6f5');return;}
   ensureShield();
   let d=dmg*(1-armorCount()*0.055)*(1-ringBonus('stone')*0.035)*(1-(S.shield?S.shield.tier*0.06:0)); // worn shield softens hits
   if(b.block>0)d*=0.3;
   if(b.dragon)d*=1-talents.guard*0.3;
   if(S.dragonGear['нагрудник']&&b.dragon)d*=0.94;
-  b.php-=d;b.hurt=0.25;burst(b,b.px,b.py-110,'#ef8fb0',8);
-  floater(b,b.px,b.py-180,label||'Ай!','#ffb3c2');
+  b.php-=d;b.hurt=0.25;burst(b,b.px,top-110,'#ef8fb0',8);
+  floater(b,b.px,top-180,label||'Ай!','#ffb3c2');
   if(b.php<=0){b.php=0;b.over=1.4;b.win=false;}
 }
-function enemyHit(b,dmg,label){
-  if(b.over)return;dmg*=1+ringBonus('ember')*0.045;b.ehp-=dmg;b.ehurt=0.25;burst(b,b.ex,b.ey-100,'#f2cf6b',10);
-  floater(b,b.ex,b.ey-190,label||'Попал!','#ffe9a8');
-  if(b.ehp<=0){b.ehp=0;b.over=1.4;b.win=true;burst(b,b.ex,b.ey-90,'#a8d8a8',30);}
+function enemyHit(b,e,dmg,label){
+  if(b.over||!e||e.hp<=0)return;dmg*=1+ringBonus('ember')*0.045;e.hp-=dmg;e.hurt=0.25;
+  burst(b,e.x,e.y-e.z-90,'#f2cf6b',10);
+  floater(b,e.x,e.y-e.z-175,label||'Попал!','#ffe9a8');
+  if(e.hp<=0){e.hp=0;burst(b,e.x,e.y-e.z-80,'#a8d8a8',26);
+    floater(b,e.x,e.y-e.z-205,'💫 '+MOBS[e.type].name+' повержен!','#a8d8a8');
+    if(b.enemies.every(x=>x.hp<=0)){b.over=1.4;b.win=true;}}
 }
+function nearestEnemy(b){let best=null,bd=1e9;
+  b.enemies.forEach(e=>{if(e.hp<=0)return;const d=arenaDist(b.px,b.py,e.x,e.y);if(d<bd){bd=d;best=e;}});
+  return{enemy:best,dist:bd};}
 function updateBattle(dt){
   const b=battle;if(!b)return;
   if(b.intro>0){ // pause at the start so it is clear the battle has begun
     b.intro-=dt;
-    $('battleBannerCount').textContent=MOBS[b.type].name+' · приготовься… '+Math.max(1,Math.ceil(b.intro));
+    $('battleBannerCount').textContent=b.enemies.map(e=>MOBS[e.type].name).join(' + ')+' · приготовься… '+Math.max(1,Math.ceil(b.intro));
     if(b.intro<=0){$('battleBanner').classList.add('hidden');
       document.querySelectorAll('#battleBtns button').forEach(x=>x.disabled=false);}
     return;}
   if(b.over>0){b.over-=dt;if(b.over<=0)endBattle();return;}
-  const left=keys.ArrowLeft||keys.KeyA||keys.btnLeft,right=keys.ArrowRight||keys.KeyD||keys.btnRight;
-  const jump=keys.ArrowUp||keys.KeyW||keys.btnJump,block=keys.ArrowDown||keys.KeyS||keys.btnBlock;
-  if(left){b.px-=300*dt;b.pface=-1;}if(right){b.px+=300*dt;b.pface=1;}
-  b.px=clamp(b.px,50,910);
-  if(jump&&b.py>=470)b.pvy=-620;
-  b.pvy+=1500*dt;b.py+=b.pvy*dt;if(b.py>470){b.py=470;b.pvy=0;}
+  // free movement on the oblique arena: left/right and nearer/farther
+  const mx=((keys.ArrowRight||keys.KeyD||keys.btnRight)?1:0)-((keys.ArrowLeft||keys.KeyA||keys.btnLeft)?1:0);
+  const my=((keys.ArrowDown||keys.KeyS||keys.btnDown)?1:0)-((keys.ArrowUp||keys.KeyW||keys.btnUp)?1:0);
+  const ml=Math.hypot(mx,my)||1;
+  if(mx||my){b.px+=mx/ml*300*dt;b.py+=my/ml*185*dt;if(mx)b.pface=mx;}
+  const holder={x:b.px,y:b.py};clampArena(holder);b.px=holder.x;b.py=holder.y;
+  const jump=keys.Space||keys.btnJump,block=keys.ShiftLeft||keys.ShiftRight||keys.KeyF||keys.btnBlock;
+  if(jump&&b.pz<=0)b.pvz=640; // hop over ground attacks, keep running meanwhile
+  if(b.pz>0||b.pvz>0){b.pz+=b.pvz*dt;b.pvz-=1550*dt;if(b.pz<=0){b.pz=0;b.pvz=0;}}
   b.block=block?0.2:Math.max(0,b.block-dt);
   b.punch=Math.max(0,b.punch-dt*3.2);b.sword=Math.max(0,b.sword-dt*2.6);b.hurt=Math.max(0,b.hurt-dt);
-  b.specialCd=Math.max(0,b.specialCd-dt);b.ehurt=Math.max(0,b.ehurt-dt);
-  // enemy AI
-  const dist=b.px-b.ex;b.eface=dist>0?1:-1;b.etimer-=dt;
-  const fly=(b.type==='bat'||b.type==='harpy');
-  if(b.estate==='approach'){if(Math.abs(dist)>105)b.ex+=Math.sign(dist)*(fly?165:135)*dt;
-    if(b.etimer<=0){b.estate=Math.random()<0.72?'attack':'retreat';b.etimer=rnd(.45,.9);}}
-  else if(b.estate==='retreat'){b.ex-=Math.sign(dist)*120*dt;if(b.etimer<=0){b.estate='approach';b.etimer=rnd(.4,1);}}
-  else if(b.estate==='attack'){b.ex+=Math.sign(dist)*(fly?330:270)*dt;
-    if(Math.abs(dist)<92&&b.eatk<=0){b.eatk=0.95;playerHit(b,MOBS[b.type].dmg*rnd(.8,1.25)*(1+(S.level-1)*0.08));}
-    if(b.etimer<=0){b.estate='approach';b.etimer=rnd(.7,1.4);}}
-  b.eatk=Math.max(0,b.eatk-dt);b.ex=clamp(b.ex,60,900);
-  b.ey=470-(fly?70+Math.sin(sceneT*4)*16:0);
-  // dragon autonomous
+  b.specialCd=Math.max(0,b.specialCd-dt);
+  // every joined creature hunts on its own and they keep apart from each other
+  b.enemies.forEach(e=>{
+    if(e.hp<=0)return;
+    e.hurt=Math.max(0,e.hurt-dt);e.atk=Math.max(0,e.atk-dt);e.timer-=dt;
+    const fly=(e.type==='bat'||e.type==='harpy');
+    e.z=fly?64+Math.sin(sceneT*4+e.x)*14:0;
+    const dx=b.px-e.x,dy=b.py-e.y,dist=arenaDist(e.x,e.y,b.px,b.py);
+    if(dx)e.face=dx>0?1:-1;
+    const step=(sp)=>{const l=Math.hypot(dx,dy*1.55)||1;e.x+=dx/l*sp*dt;e.y+=dy*1.55/l*sp*0.62*dt;};
+    if(e.state==='approach'){
+      if(dist>102)step(fly?175:140);
+      else{ // circle around the rider, looking for an opening
+        e.x+=-dy*1.55/(dist||1)*e.strafe*95*dt;e.y+=dx/(dist||1)*e.strafe*58*dt;}
+      if(e.timer<=0){e.state=Math.random()<0.74?'attack':'retreat';e.timer=rnd(.45,.9);if(Math.random()<.4)e.strafe*=-1;}}
+    else if(e.state==='retreat'){const l=Math.hypot(dx,dy*1.55)||1;e.x-=dx/l*125*dt;e.y-=dy*1.55/l*78*dt;
+      if(e.timer<=0){e.state='approach';e.timer=rnd(.4,1);}}
+    else if(e.state==='attack'){step(fly?335:275);
+      if(dist<94&&e.atk<=0){e.atk=0.95;
+        if(!fly&&b.pz>72)floater(b,b.px,b.py-b.pz-185,'⤒ Прыгнул над ударом!','#c3e6f5');
+        else playerHit(b,MOBS[e.type].dmg*rnd(.8,1.25)*(1+(S.level-1)*0.08));}
+      if(e.timer<=0){e.state='approach';e.timer=rnd(.7,1.4);}}
+    b.enemies.forEach(o=>{if(o!==e&&o.hp>0){const sx=e.x-o.x,sy=(e.y-o.y)*1.55,d=Math.hypot(sx,sy);
+      if(d>0&&d<86){e.x+=sx/d*70*dt;e.y+=sy/d*44*dt;}}});
+    clampArena(e);
+  });
+  // dragon autonomous: hovers around the arena, picks its own target
   if(b.dragon){const d=b.dragon,tal=S.dragon.talents;d.cd-=dt;d.fire=Math.max(0,d.fire-dt*2.2);d.act=Math.max(0,d.act-dt);
-    const homeX=b.px-b.pface*105;d.x+=(homeX-d.x)*Math.min(1,dt*2.4);d.y=440+Math.sin(sceneT*3)*10;
-    if(d.cd<=0){d.cd=rnd(1.6,3.2)-tal.stamina*0.7;d.act=0.7;const roll=Math.random();
-      if(roll<0.42){d.fire=1;const dmg=(7+tal.damage*16+S.dragon.level*2);enemyHit(b,dmg,'🐉 Огонь дракона!');
-        d.x=b.ex-b.eface*130;}
-      else if(roll<0.62){enemyHit(b,5+tal.damage*11,'🐉 Дракон кусает!');d.x=b.ex-b.eface*95;}
-      else if(roll<0.8&&tal.heal>0.35){b.php=clamp(b.php+5+tal.heal*13,0,maxHp());floater(b,b.px,b.py-200,'🐉 Дракон бережёт тебя 💗','#a8d8a8');S.dragon.bond+=0.25;}
-      else if(roll<0.9&&tal.find>0.5){floater(b,d.x,d.y-150,'🐉 Дракон что-то чует…','#f2cf6b');if(Math.random()<0.4){S.herb++;}}
-      else{floater(b,d.x,d.y-150,'🐉 Дракон отвлёкся на бабочку','#ddd');}
+    const alive=b.enemies.filter(e=>e.hp>0);
+    const home={x:b.px-b.pface*115,y:clamp(b.py+34,ARENA_TOP,ARENA_BOT)};
+    d.x+=(home.x-d.x)*Math.min(1,dt*2.2);d.y+=(home.y-d.y)*Math.min(1,dt*2.2);
+    d.z=56+Math.sin(sceneT*3)*10;
+    const near=nearestEnemy(b).enemy;if(near&&near.x!==d.x)d.face=near.x>d.x?1:-1;
+    if(d.cd<=0&&alive.length){d.cd=rnd(1.6,3.2)-tal.stamina*0.7;d.act=0.7;const roll=Math.random();
+      const target=alive[Math.floor(Math.random()*alive.length)];
+      if(roll<0.42){d.fire=1;d.x=target.x-(target.x>b.px?135:-135);d.y=clamp(target.y+26,ARENA_TOP,ARENA_BOT);
+        d.face=target.x>d.x?1:-1;enemyHit(b,target,7+tal.damage*16+S.dragon.level*2,'🐉 Огонь дракона!');}
+      else if(roll<0.62){d.x=target.x-(target.x>b.px?95:-95);d.y=clamp(target.y+18,ARENA_TOP,ARENA_BOT);
+        d.face=target.x>d.x?1:-1;enemyHit(b,target,5+tal.damage*11,'🐉 Дракон кусает!');}
+      else if(roll<0.8&&tal.heal>0.35){b.php=clamp(b.php+5+tal.heal*13,0,maxHp());floater(b,b.px,b.py-b.pz-200,'🐉 Дракон бережёт тебя 💗','#a8d8a8');S.dragon.bond+=0.25;}
+      else if(roll<0.9&&tal.find>0.5){floater(b,d.x,d.y-d.z-140,'🐉 Дракон что-то чует…','#f2cf6b');if(Math.random()<0.4)S.herb++;}
+      else floater(b,d.x,d.y-d.z-140,'🐉 Дракон отвлёкся на бабочку','#ddd');
     }}
   if(ringBonus('leaf'))b.php=clamp(b.php+ringBonus('leaf')*0.22*dt,0,maxHp());
   b.particles=b.particles.filter(p=>(p.life-=dt)>0);b.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;});
@@ -1768,33 +1822,72 @@ function updateBattle(dt){
   S.hp=Math.max(0,Math.round(b.php));
 }
 function battleAction(kind){
-  const b=battle;if(!b||b.over||b.intro>0)return;const dist=Math.abs(b.ex-b.px);
-  if(kind==='punch'&&b.punch<=0){b.punch=1;if(dist<125)enemyHit(b,rnd(7,12)+S.level*1.4,'👊');}
-  if(kind==='sword'&&b.sword<=0){b.sword=1;if(dist<150)enemyHit(b,(S.sword?rnd(14,21):rnd(8,12))+S.level*1.8,S.sword?'🗡':'🗡 без меча слабее');}
-  if(kind==='special'&&b.specialCd<=0){b.specialCd=4;burst(b,b.px+b.pface*70,b.py-110,'#c3a6e8',22);
-    if(dist<230)enemyHit(b,(S.sharp?rnd(24,34):rnd(17,25))+S.level*2.4,'✨ Особый удар!');}
+  const b=battle;if(!b||b.over||b.intro>0)return;
+  const near=nearestEnemy(b),e=near.enemy,dist=near.dist;
+  if(e&&e.x!==b.px)b.pface=e.x>b.px?1:-1;
+  if(kind==='punch'&&b.punch<=0){b.punch=1;if(e&&dist<128)enemyHit(b,e,rnd(7,12)+S.level*1.4,'👊');}
+  if(kind==='sword'&&b.sword<=0){b.sword=1;if(e&&dist<155)enemyHit(b,e,(S.sword?rnd(14,21):rnd(8,12))+S.level*1.8,S.sword?'🗡':'🗡 без меча слабее');}
+  if(kind==='special'&&b.specialCd<=0){b.specialCd=4;burst(b,b.px+b.pface*70,b.py-b.pz-110,'#c3a6e8',22);
+    b.enemies.forEach(x=>{if(x.hp>0&&arenaDist(b.px,b.py,x.x,x.y)<235)
+      enemyHit(b,x,(S.sharp?rnd(24,34):rnd(17,25))+S.level*2.4,'✨ Особый удар!');});}
 }
 function drawBattle(){
   const b=battle;if(!b)return;const c=$('battleCanvas').getContext('2d');
   const bgImg=loadSprite('battle-bg');
   if(spriteReady(bgImg)){c.drawImage(bgImg,0,0,960,540);
-    if(b.loc==='cave'){c.fillStyle='#2e2a4acc';c.fillRect(0,0,960,540);}
-    if(b.loc==='sky'){c.fillStyle='#f7b8d955';c.fillRect(0,0,960,540);}
-    const vg=c.createRadialGradient(480,270,240,480,270,640);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#3d102088');
-    c.fillStyle=vg;c.fillRect(0,0,960,540);}
+    if(b.loc==='cave'){c.fillStyle='#2e2a4a99';c.fillRect(0,0,960,540);}
+    if(b.loc==='sky'){c.fillStyle='#f7b8d944';c.fillRect(0,0,960,540);}}
   else{const g=c.createLinearGradient(0,0,0,540);g.addColorStop(0,'#f2b8a0');g.addColorStop(1,'#8fc49a');c.fillStyle=g;c.fillRect(0,0,960,540);}
+  // oblique ground plane: a trapezoid seen from the side and slightly
+  // above, far edge narrower and higher, perspective lines converging
+  const groundCols=b.loc==='cave'?['#6b6288','#4c4468']:b.loc==='sky'?['#f3c6d9','#e8a7c3']:['#a9cf92','#79ad68'];
+  const gg=c.createLinearGradient(0,ARENA_TOP,0,540);gg.addColorStop(0,groundCols[0]);gg.addColorStop(1,groundCols[1]);
+  c.fillStyle=gg;c.beginPath();c.moveTo(150,ARENA_TOP);c.lineTo(810,ARENA_TOP);c.lineTo(940,540);c.lineTo(20,540);c.closePath();c.fill();
+  c.strokeStyle='#ffffff38';c.lineWidth=2;
+  for(let i=0;i<=8;i++){const fx=150+i*82.5,nx=20+i*115;
+    c.beginPath();c.moveTo(fx,ARENA_TOP);c.lineTo(nx,540);c.stroke();}
+  [0,.18,.4,.66,1].forEach(t=>{const y=ARENA_TOP+(540-ARENA_TOP)*t*t*.72+(540-ARENA_TOP)*t*.28;
+    const bd=arenaBounds(Math.min(y,ARENA_BOT)),pad=(y-ARENA_BOT)*0.55;
+    c.beginPath();c.moveTo(bd[0]-Math.max(0,pad),y);c.lineTo(bd[1]+Math.max(0,pad),y);c.stroke();});
+  c.strokeStyle='#fff3d0aa';c.lineWidth=4;c.beginPath();c.ellipse(480,408,330,96,0,0,7);c.stroke();
+  c.strokeStyle='#c0394b55';c.lineWidth=2;c.beginPath();c.ellipse(480,408,292,82,0,0,7);c.stroke();
+  // soft tufts and stones scattered over the plane, bigger when nearer
+  for(let i=0;i<26;i++){const y=ARENA_TOP+12+((i*67)%205),bd=arenaBounds(y),x=bd[0]+((i*173)%Math.max(1,bd[1]-bd[0])),s=arenaScale(y);
+    c.fillStyle=b.loc==='cave'?'#8d84ad88':'#ffffff55';
+    c.beginPath();c.ellipse(x,y,9*s,3.4*s,0,0,7);c.fill();}
   if(b.intro>0){c.fillStyle='#c0394b'+Math.round(40+50*Math.abs(Math.sin(sceneT*7))).toString(16).padStart(2,'0');c.fillRect(0,0,960,540);}
+  const vg=c.createRadialGradient(480,270,240,480,270,640);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#3d102066');
+  c.fillStyle=vg;c.fillRect(0,0,960,540);
   // HP bars, no numbers
   function bar(x,y,w,frac,color,label){c.fillStyle='#46365355';rr(c,x,y,w,20,10);c.fill();c.fillStyle=color;rr(c,x+3,y+3,Math.max(0,(w-6)*clamp(frac,0,1)),14,7);c.fill();
     c.fillStyle='#463653';c.font='bold 16px system-ui';c.fillText(label,x,y-7);}
   bar(36,42,360,b.php/maxHp(),'#ef8fb0','🧑 '+S.nick+' · ур. '+S.level);
-  bar(564,42,360,b.ehp/b.emax,'#f2a65a','👹 '+MOBS[b.type].name);
+  const alive=b.enemies.filter(e=>e.hp>0),lead=nearestEnemy(b).enemy||b.enemies[0];
+  bar(564,42,360,lead?lead.hp/lead.max:0,'#f2a65a','👹 '+(lead?MOBS[lead.type].name:'')+(alive.length>1?' · существ: '+alive.length:''));
   if(b.specialCd<=0){c.fillStyle='#7a5a9a';c.font='bold 16px system-ui';c.fillText('✨ особый удар готов',36,96);}
-  if(b.dragon)drawDragon(c,b.dragon.x,b.dragon.y,0.95,dragonDef(),{t:sceneT,face:b.pface,fire:b.dragon.fire});
-  drawRider(c,b.px,b.py,1.12,S.app,{face:b.pface,punch:b.punch,sword:b.sword,block:b.block,weapon:S.sword,bob:b.py>=470?Math.sin(sceneT*6)*2:0},S.armor);
-  if(b.hurt>0){c.fillStyle='#ef8fb055';c.beginPath();c.arc(b.px,b.py-105,58,0,7);c.fill();}
-  drawMob(c,b.ex,b.ey,1.12,b.type,sceneT,b.eface);
-  if(b.ehurt>0){c.fillStyle='#f2cf6b55';c.beginPath();c.arc(b.ex,b.ey-80,62,0,7);c.fill();}
+  c.fillStyle='#463653bb';c.font='bold 14px system-ui';c.textAlign='center';
+  c.fillText('WASD / стрелки — бегать по арене · пробел — прыжок · Shift — блок · J / K / L — удары',480,532);c.textAlign='left';
+  // shadows stay on the ground while bodies jump and fly above it
+  function shadow(x,y,w){c.fillStyle='#46365333';c.beginPath();c.ellipse(x,y+4,w,w*0.26,0,0,7);c.fill();}
+  const actors=[];
+  if(b.dragon)actors.push({y:b.dragon.y,kind:'dragon'});
+  actors.push({y:b.py,kind:'rider'});
+  b.enemies.forEach(e=>{if(e.hp>0)actors.push({y:e.y,kind:'enemy',e});});
+  actors.sort((a,b2)=>a.y-b2.y).forEach(a=>{ // farther first, nearer over them
+    if(a.kind==='dragon'){const d=b.dragon,s=arenaScale(d.y);
+      shadow(d.x,d.y,54*s);drawDragon(c,d.x,d.y-d.z,0.92*s,dragonDef(),{t:sceneT,face:d.face,fire:d.fire});}
+    else if(a.kind==='rider'){const s=arenaScale(b.py);
+      shadow(b.px,b.py,42*s);
+      drawRider(c,b.px,b.py-b.pz,1.08*s,S.app,{face:b.pface,punch:b.punch,sword:b.sword,block:b.block,weapon:S.sword,
+        bob:b.pz<=0&&(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight)?Math.abs(Math.sin(sceneT*9))*4:Math.sin(sceneT*6)*1.6},S.armor);
+      if(b.hurt>0){c.fillStyle='#ef8fb055';c.beginPath();c.arc(b.px,b.py-b.pz-100*s,56*s,0,7);c.fill();}}
+    else{const e=a.e,s=arenaScale(e.y);
+      shadow(e.x,e.y,48*s);drawMob(c,e.x,e.y-e.z,1.08*s,e.type,sceneT,e.face);
+      if(e.hurt>0){c.fillStyle='#f2cf6b55';c.beginPath();c.arc(e.x,e.y-e.z-78*s,60*s,0,7);c.fill();}
+      const w=74*s,topY=e.y-e.z-168*s; // small bar over every creature
+      c.fillStyle='#46365366';rr(c,e.x-w/2,topY,w,9,4);c.fill();
+      c.fillStyle='#f2a65a';rr(c,e.x-w/2+1.5,topY+1.5,Math.max(0,(w-3)*clamp(e.hp/e.max,0,1)),6,3);c.fill();}
+  });
   b.particles.forEach(p=>{c.globalAlpha=clamp(p.life*1.6,0,1);c.fillStyle=p.color;c.beginPath();c.arc(p.x,p.y,4,0,7);c.fill();c.globalAlpha=1;});
   c.font='bold 19px system-ui';c.textAlign='center';
   b.floaters.forEach(f=>{c.globalAlpha=clamp(f.life,0,1);c.fillStyle=f.color;c.strokeStyle='#46365388';c.lineWidth=3;
@@ -1805,9 +1898,9 @@ function drawBattle(){
 }
 document.querySelectorAll('#battleBtns button').forEach(btn=>{
   const k=btn.dataset.k;
-  const down=e=>{e.preventDefault();if(k==='left')keys.btnLeft=true;else if(k==='right')keys.btnRight=true;
+  const down=e=>{e.preventDefault();if(k==='left')keys.btnLeft=true;else if(k==='right')keys.btnRight=true;else if(k==='up')keys.btnUp=true;else if(k==='down')keys.btnDown=true;
     else if(k==='jump')keys.btnJump=true;else if(k==='block')keys.btnBlock=true;else battleAction(k);};
-  const up=()=>{keys.btnLeft=keys.btnRight=keys.btnJump=keys.btnBlock=false;};
+  const up=()=>{keys.btnLeft=keys.btnRight=keys.btnUp=keys.btnDown=keys.btnJump=keys.btnBlock=false;};
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);
 });
 window.addEventListener('keydown',e=>{
