@@ -67,6 +67,13 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 #mageMenu{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#463653;color:#fff;padding:12px 18px;border-radius:99px;z-index:50;transition:.3s;max-width:92vw;text-align:center}
 #toast.show{transform:translateX(-50%)}
+#hintOverlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:#46365355;backdrop-filter:blur(2px)}
+#hintCard{position:relative;max-width:560px;width:100%;max-height:88vh;overflow:auto}
+#hintCard h2{margin:2px 42px 10px 0;color:#6b4f8f;font-size:26px}
+#hintCard ul{margin:0 0 16px;padding-left:22px;line-height:1.55}
+#hintCard li{margin:8px 0}
+#hintClose{position:absolute;top:12px;right:12px;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1}
+#hintOk{width:100%}
 @media(max-width:1280px){#layout{grid-template-columns:minmax(0,1fr) 470px}}
 @media(max-width:900px){#layout{grid-template-columns:1fr}.editorGrid{grid-template-columns:1fr}#scene{aspect-ratio:4/3}.bar{width:76px}}
 </style></head><body>
@@ -130,11 +137,9 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
     </div>
   </main>
   <aside class="side">
-    <div class="card"><b>Куда пойти</b><div id="locList"></div>
-      <p class="small">Локации идут ступенчато: дом → город → рынок и лес → пещера и утёс. Дорога занимает время. Дом, город и рынок безопасны, в лесу, пещере и на утёсе интерактивная карта: ходи WASD, стрелками или кликом.</p></div>
+    <div class="card"><b>Куда пойти</b><div id="locList"></div></div>
     <div class="card" id="mapCard"><b>Интерактив локации</b> <span class="small" id="roomInfo"></span>
-      <canvas id="map" width="1600" height="800"></canvas>
-      <p class="small">Собирай цветочки, грибочки и кристаллы: сбор занимает время, крутится кружочек, и мобы могут напасть прямо во время сбора. Редкий цветочек собирается дольше. Обходи мобов или нападай сам кликом по мобу.</p></div>
+      <canvas id="map" width="1600" height="800"></canvas></div>
     <div class="card"><b>Твой всадник</b><canvas id="charCanvas" width="360" height="400" style="display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:9/10"></canvas><div id="charText" class="small" style="text-align:center;color:#463653;font-size:15px"></div></div>
     <div class="card"><b>Квест мага</b><div id="questText" class="small" style="color:#463653;font-size:15px"></div></div>
     <div class="card"><b>Твой дракон</b><div id="dragonText" class="small" style="color:#463653;font-size:15px"></div></div>
@@ -144,11 +149,26 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 </div>
 </div>
 <div id="toast"></div>
+<div id="hintOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+  <div class="card" id="hintCard">
+    <button id="hintClose" type="button" aria-label="Закрыть подсказки" title="Закрыть">✕</button>
+    <h2 id="hintTitle">🐉 Подсказки всаднику</h2>
+    <ul>
+      <li>Локации идут ступенчато: дом → город → рынок и лес → пещера и утёс. Дорога занимает время.</li>
+      <li>Дом, город и рынок безопасны. В лесу, пещере и на утёсе ходи по интерактивной карте: WASD, стрелками или кликом.</li>
+      <li>Собирай цветочки, грибочки и кристаллы: сбор занимает время, крутится кружочек, и мобы могут напасть прямо во время сбора. Редкий цветочек собирается дольше.</li>
+      <li>Обходи мобов или нападай сам кликом по мобу. В бою управляй всадником кнопками или клавишами, дракон действует сам.</li>
+      <li>Квесты бери и сдавай магу в комнате: кликни по магу. Голодный дракон спит дома — покорми его мясом, чтобы взять с собой.</li>
+    </ul>
+    <button class="primary" id="hintOk" type="button">Понятно ✨</button>
+  </div>
+</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
 const SAVE_KEY='dragonTamagotchiSaveV1';
+const HINT_KEY='dragonTamagotchiHintsV1';
 const HAIR_COLORS=['#6b4632','#2e2a33','#e8c37a','#b5523c','#e8a7bf','#7fb6d9','#8fd0a5','#a78bdb','#f2f2f2'];
 const DRAGONS=[
  {id:'red',name:'красный',color:'#e56b6b',dark:'#b54444',belly:'#ffe3c2',island:'вулканического острова',story:'Он греется у огня и фыркает искрами, когда доволен.',habit:'любит тепло и горячую еду'},
@@ -192,6 +212,26 @@ let pos={x:800,y:400}, target=null, keys={}, battle=null, ambushTimer=0, lastSav
 let gatherSuppress=null;const gatheredIds=new Set(); // after one gather ring, never start a second one on the same spot
 let editor={gender:'girl',hair:0,color:0,face:0};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3400);}
+// Hints live in their own closable window. Count shows/closes in localStorage:
+// once the player has closed it twice (read it a couple of times), never show it again.
+let hintShownThisSession=false;
+function hintState(){try{const h=JSON.parse(localStorage.getItem(HINT_KEY))||{};return{shows:+h.shows||0,closes:+h.closes||0};}catch(e){return{shows:0,closes:0};}}
+function saveHintState(h){try{localStorage.setItem(HINT_KEY,JSON.stringify(h));}catch(e){}}
+function maybeShowHints(){
+  if(hintShownThisSession)return;
+  const h=hintState();
+  if(h.closes>=2)return;
+  hintShownThisSession=true;h.shows++;saveHintState(h);
+  $('hintOverlay').classList.remove('hidden');
+}
+function closeHints(){
+  if($('hintOverlay').classList.contains('hidden'))return;
+  $('hintOverlay').classList.add('hidden');
+  const h=hintState();h.closes++;saveHintState(h);
+}
+$('hintClose').onclick=closeHints;
+$('hintOk').onclick=closeHints;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHints();});
 function dragonDef(){return DRAGONS.find(d=>d.id===S.dragon.colorId)||DRAGONS[2];}
 function save(){if(S)localStorage.setItem(SAVE_KEY,JSON.stringify(S));}
 function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){return null;}}
@@ -762,7 +802,7 @@ $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();e.st
 $('nick').addEventListener('keydown',e=>e.stopPropagation());
 $('travelCancel').onclick=()=>{if(!travel)return;travel=null;$('travelOverlay').classList.add('hidden');
   toast('Ты вернулся обратно.');buildLocList();refresh();};
-$('resetBtn').onclick=()=>{if(confirm('Начать заново? Персонаж и дракон в этом браузере пропадут.')){localStorage.removeItem(SAVE_KEY);location.reload();}};
+$('resetBtn').onclick=()=>{if(confirm('Начать заново? Персонаж и дракон в этом браузере пропадут.')){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(HINT_KEY);location.reload();}};
 // ---------- scene overlay + interactive map ----------
 let sceneT=0,lastFrame=performance.now(),posSend=0;
 function drawScene(){
@@ -1146,6 +1186,7 @@ function startGame(fresh){
   if(loc==='cave')S.dragon.accompany=false;
   arriveLoc(loc);connect();refresh();
   if(fresh)say('Маг','Вот ты и очнулся, '+S.nick+'. Твой дракон уже ждёт в гнёздышке, но он голоден и спит. Кликни по мне и возьми первый квест, а список локаций справа. Локации идут ступенчато, дорога занимает время.');
+  maybeShowHints();
 }
 (function init(){
   S=load();
