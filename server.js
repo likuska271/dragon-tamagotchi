@@ -149,16 +149,23 @@ function roomState(room){const fighting=new Set();
   for(const b of battles.values())if(b.roomId===room.id)for(const e of b.enemies.values())if(e.hp>0)fighting.add(e.mobId);
   return{t:'room',room:room.id,loc:room.loc,
   mobs:room.mobs.map(m=>({...m,inBattle:fighting.has(m.id)})),
+  // ongoing battles on this map, each with its big orange circle around
+  // the fighting rider(s) and creatures: everyone in the room sees it
+  battles:[...battles.values()].filter(b=>b.roomId===room.id)
+    .map(b=>battleCircle(b,room)).filter(Boolean),
   resources:room.resources,warnings:room.warnings||[],
   players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level,app:p.app,armor:p.armor,sword:p.sword,inBattle:!!p.battleId}))};}
 function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)send(ws,roomState(room));}
 // ---------- co-op battles ----------
-// A neighbouring rider on the interactive map can fly into the battle
-// just like nearby creatures join it. The server keeps the shared enemy
-// health and every participant's damage. Loot for each creature is
-// rolled randomly (weighted by damage) among participants who dealt at
-// least 30% of the damage to that creature: one poke earns no loot.
-const BATTLE_JOIN_DIST=460,BATTLE_INVITE_DIST=380,LOOT_MIN_SHARE=0.30;
+// Nobody is invited into a battle. A neighbouring rider on the
+// interactive map sees a big orange circle around the fighting rider
+// and the creatures, and decides for themselves: walk into the circle
+// (or click the battle and walk in) to join and help, or pass by.
+// The server keeps the shared enemy health and every participant's
+// damage. Loot for each creature is rolled randomly (weighted by
+// damage) among participants who dealt at least 30% of the damage to
+// that creature: one poke earns no loot.
+const BATTLE_CIRCLE_PAD=110,BATTLE_CIRCLE_MIN_R=200,LOOT_MIN_SHARE=0.30;
 const MOB_REWARDS={rat:{meat:1,coins:4},boar:{meat:2,coins:7},wolf:{meat:2,coins:10},
   bat:{meat:1,coins:8},golem:{meat:0,coins:24},harpy:{meat:2,coins:20}};
 function sendToPlayer(player,obj){for(const [ws,p] of clients)if(p===player){send(ws,obj);return;}}
@@ -166,11 +173,28 @@ function battleSnapshot(b){return{battleId:b.id,loc:b.loc,from:b.initiator.nick,
   enemies:[...b.enemies.values()].map(e=>({mobId:e.mobId,type:e.type,hp:Math.max(0,e.hp),max:e.max})),
   participants:[...b.participants.values()].map(publicPlayer)};}
 function sendBattle(b,obj,exceptId){for(const p of b.participants.values())if(p.id!==exceptId)sendToPlayer(p,obj);}
+// The orange battle circle: centred on the fighting rider(s) and the
+// living creatures, big enough to contain them all with room to step in.
+function battleCircle(b,room){
+  const pts=[...b.participants.values()].map(p=>({x:p.x,y:p.y}));
+  for(const e of b.enemies.values())if(e.hp>0){
+    const m=room.mobs.find(x=>x.id===e.mobId);if(m)pts.push({x:m.x,y:m.y});}
+  if(!pts.length)return null;
+  const cx=(Math.min(...pts.map(p=>p.x))+Math.max(...pts.map(p=>p.x)))/2;
+  const cy=(Math.min(...pts.map(p=>p.y))+Math.max(...pts.map(p=>p.y)))/2;
+  let r=BATTLE_CIRCLE_MIN_R;
+  for(const p of pts)r=Math.max(r,Math.hypot(p.x-cx,p.y-cy)+BATTLE_CIRCLE_PAD);
+  return{id:b.id,x:Math.round(cx),y:Math.round(cy),r:Math.round(r),
+    mobIds:[...b.enemies.values()].filter(e=>e.hp>0).map(e=>e.mobId),
+    playerIds:[...b.participants.keys()]};
+}
+// Joining is the rider's own choice, made with their feet: they must
+// actually be inside the orange circle (small margin for position lag).
 function nearBattle(player,b){
   if(!player.room||player.room!==b.roomId)return false;
-  if(Math.hypot(player.x-b.initiator.x,player.y-b.initiator.y)<=BATTLE_JOIN_DIST)return true;
   const room=rooms.get(b.roomId);if(!room)return false;
-  return room.mobs.some(m=>b.enemies.has(m.id)&&Math.hypot(player.x-m.x,player.y-m.y)<=BATTLE_JOIN_DIST);
+  const c=battleCircle(b,room);if(!c)return false;
+  return Math.hypot(player.x-c.x,player.y-c.y)<=c.r+40;
 }
 function rollBattleLoot(type,luck){
   const strong={rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16}[type]||0;
@@ -243,14 +267,8 @@ function startBattleSession(player,m){
     hp:f.hp,max:f.hp,damageBy:{},dead:false});
   battles.set(b.id,b);player.battleId=b.id;
   sendToPlayer(player,{t:'battleStarted',...battleSnapshot(b)});
-  // neighbouring riders on the interactive map are invited to fly in
-  for(const p of clients.values()){
-    if(p===player||p.room!==room.id||p.battleId)continue;
-    const near=Math.hypot(p.x-player.x,p.y-player.y)<=BATTLE_INVITE_DIST||
-      foes.some(f=>Math.hypot(p.x-f.mob.x,p.y-f.mob.y)<=BATTLE_INVITE_DIST);
-    if(near)sendToPlayer(p,{t:'battleInvite',...battleSnapshot(b),
-      mobIds:foes.map(f=>f.mob.id),x:player.x,y:player.y});
-  }
+  // no invitation is sent to anybody: the room broadcast carries the
+  // orange battle circle, and neighbours decide for themselves
   broadcastRoom(room);
 }
 function battleHit(player,m){
@@ -286,7 +304,12 @@ function battleHit(player,m){
 }
 setInterval(()=>{ // wander mobs, broadcast interactive rooms
   for(const room of rooms.values()){
-    for(const m of room.mobs){m.change-=100;
+    // creatures in a battle stay put, so the orange circle stays around
+    // the fighting rider and the creatures instead of wandering off
+    const fighting=new Set();
+    for(const b of battles.values())if(b.roomId===room.id)
+      for(const e of b.enemies.values())if(e.hp>0)fighting.add(e.mobId);
+    for(const m of room.mobs){if(fighting.has(m.id))continue;m.change-=100;
       const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy)||1,sp=room.loc==='sky'?1.35:1.1; // calm wandering across the bigger world
       if(m.change<=0||d<=6){ // reached the spot (or wandered long enough): pick a new one in the home zone, sometimes just pause
         if(Math.random()<0.25){m.tx=m.x;m.ty=m.y;m.change=2000+Math.random()*2500;}

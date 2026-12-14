@@ -79,8 +79,11 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('ARENA_TOP=205')&&html.includes('return 0.40+')&&
     html.includes('pastel dragon arena')&&html.includes('no code-drawn field markings')&&
     !html.includes('perspective lines converging'));
-  ok('neighbouring rider can fly into battle, loot by 30% damage',html.includes('id="battleInvite"')&&
-    html.includes('Влететь в бой')&&html.includes('function showBattleInvite')&&
+  ok('no battle invitation, orange circle to step into, loot by 30% damage',
+    !html.includes('battleInvite')&&!html.includes('battleJoinBtn')&&
+    html.includes('оранжевый круг')&&html.includes('Приглашений нет')&&
+    html.includes('function checkBattleCircles')&&html.includes('function approachBattleCircle')&&
+    html.includes('roomBattles')&&html.includes('⚔ БОЙ')&&
     html.includes("t:'battleStart'")&&html.includes("t:'battleJoin'")&&
     html.includes("t:'battleHit'")&&html.includes('function applyBattleLoot')&&
     html.includes('хотя бы 30% урона')&&html.includes('одна тычка лута не даёт')&&
@@ -173,8 +176,10 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   const globalMsg=await waitFor(clients[0],m=>m.t==='presence'&&m.players.some(p=>p.nick==='Игрок6'&&p.loc==='city'));
   ok('online list shows riders on any location',!!globalMsg&&globalMsg.players.length>=7&&
     globalMsg.players.every(p=>typeof p.loc==='string'&&typeof p.level==='number'));
-  // co-op battle: a neighbouring rider is invited, flies in, shared
-  // enemy health, loot rolled among participants with at least 30% damage
+  // co-op battle: nobody is invited; a big orange circle around the
+  // fighting rider and creature shows on the map, a neighbour steps
+  // into the circle of their own accord and flies in, shared enemy
+  // health, loot rolled among participants with at least 30% damage
   const idOf=c=>(c.msgs.find(m=>m.t==='welcome')||{}).id;
   const coopRoom=[...clients[0].msgs].reverse().find(m=>m.t==='room');
   const coopMob=coopRoom.mobs[0];
@@ -185,10 +190,20 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   clients[0].ws.send(JSON.stringify({t:'battleStart',enemies:[{mobId:coopMob.id,type:coopMob.type,hp:100}]}));
   const started=await waitFor(clients[0],m=>m.t==='battleStarted');
   ok('battle session started on server',!!started&&started.enemies.length===1&&started.enemies[0].hp===100);
-  const invite=await waitFor(clients[1],m=>m.t==='battleInvite'&&started&&m.battleId===started.battleId);
-  ok('neighbouring rider invited into battle',!!invite&&invite.from==='Игрок0'&&invite.mobIds.includes(coopMob.id));
+  const circleMsg=await waitFor(clients[1],m=>m.t==='room'&&started&&
+    (m.battles||[]).some(b=>b.id===started.battleId));
+  const circle=circleMsg&&circleMsg.battles.find(b=>b.id===started.battleId);
+  ok('orange battle circle on map around rider and creature',!!circle&&circle.r>=200&&
+    circle.mobIds.includes(coopMob.id)&&circle.playerIds.includes(idOf(clients[0]))&&
+    Math.hypot(circle.x-coopMob.x,circle.y-coopMob.y)<=circle.r);
   await wait(300);
-  ok('far rider not invited',!!started&&!clients[3].msgs.some(m=>m.t==='battleInvite'&&m.battleId===started.battleId));
+  ok('no invitation sent to neighbour or far rider',!!started&&
+    !clients[1].msgs.some(m=>m.t==='battleInvite')&&!clients[3].msgs.some(m=>m.t==='battleInvite'));
+  // far rider cannot join from afar: must walk into the orange circle
+  clients[3].ws.send(JSON.stringify({t:'battleJoin',battleId:started.battleId}));
+  const farErr=await waitFor(clients[3],m=>m.t==='battleError');
+  ok('far rider cannot join without entering the circle',!!farErr&&
+    !clients[3].msgs.some(m=>m.t==='battleJoined'&&m.battleId===started.battleId));
   clients[1].ws.send(JSON.stringify({t:'battleJoin',battleId:started.battleId}));
   const joined=await waitFor(clients[1],m=>m.t==='battleJoined'&&m.battleId===started.battleId);
   ok('ally flies into battle with shared enemies',!!joined&&joined.participants.length===2&&
