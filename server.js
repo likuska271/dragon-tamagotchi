@@ -13,6 +13,7 @@ const clients=new Map(); // ws -> player
 // change so it survives moving between locations.
 const worldChat=[];
 const rooms=new Map(); // roomId -> {id,loc,players:Set,mobs:[],resources:[]}
+const battles=new Map(); // battleId -> shared co-op battle session
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.css':'text/css','.json':'application/json','.md':'text/plain; charset=utf-8'};
 const server=http.createServer((req,res)=>{
   let url=decodeURIComponent((req.url||'/').split('?')[0]);
@@ -49,6 +50,7 @@ function cleanProfile(m,player){
     .map(r=>r&&RING_KINDS.includes(r.kind)?{kind:r.kind,tier:clampInt(r.tier||1,1,3)}:null);
   while(player.rings.length<3)player.rings.push(null);
   player.dragonGear=(Array.isArray(m.dragonGear)?m.dragonGear:[]).filter(k=>DRAGON_GEAR.includes(k));
+  player.luck=clampInt(m.luck,0,9);
 }
 function publicPlayer(p){return{id:p.id,nick:p.nick,level:p.level,loc:p.loc,
   dragon:p.dragonColor,dragonLevel:p.dragonLevel,app:p.app,armor:p.armor,
@@ -143,9 +145,145 @@ function assignRoom(player){
   return room;
 }
 function leaveRoom(player){if(player.room&&rooms.has(player.room)){const r=rooms.get(player.room);r.players.delete(player.id);if(r.players.size===0)rooms.delete(r.id);}player.room=null;}
-function roomState(room){return{t:'room',room:room.id,loc:room.loc,mobs:room.mobs,resources:room.resources,warnings:room.warnings||[],
-  players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level,app:p.app,armor:p.armor,sword:p.sword}))};}
+function roomState(room){const fighting=new Set();
+  for(const b of battles.values())if(b.roomId===room.id)for(const e of b.enemies.values())if(e.hp>0)fighting.add(e.mobId);
+  return{t:'room',room:room.id,loc:room.loc,
+  mobs:room.mobs.map(m=>({...m,inBattle:fighting.has(m.id)})),
+  resources:room.resources,warnings:room.warnings||[],
+  players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level,app:p.app,armor:p.armor,sword:p.sword,inBattle:!!p.battleId}))};}
 function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)send(ws,roomState(room));}
+// ---------- co-op battles ----------
+// A neighbouring rider on the interactive map can fly into the battle
+// just like nearby creatures join it. The server keeps the shared enemy
+// health and every participant's damage. Loot for each creature is
+// rolled randomly (weighted by damage) among participants who dealt at
+// least 30% of the damage to that creature: one poke earns no loot.
+const BATTLE_JOIN_DIST=460,BATTLE_INVITE_DIST=380,LOOT_MIN_SHARE=0.30;
+const MOB_REWARDS={rat:{meat:1,coins:4},boar:{meat:2,coins:7},wolf:{meat:2,coins:10},
+  bat:{meat:1,coins:8},golem:{meat:0,coins:24},harpy:{meat:2,coins:20}};
+function sendToPlayer(player,obj){for(const [ws,p] of clients)if(p===player){send(ws,obj);return;}}
+function battleSnapshot(b){return{battleId:b.id,loc:b.loc,from:b.initiator.nick,fromId:b.initiator.id,
+  enemies:[...b.enemies.values()].map(e=>({mobId:e.mobId,type:e.type,hp:Math.max(0,e.hp),max:e.max})),
+  participants:[...b.participants.values()].map(publicPlayer)};}
+function sendBattle(b,obj,exceptId){for(const p of b.participants.values())if(p.id!==exceptId)sendToPlayer(p,obj);}
+function nearBattle(player,b){
+  if(!player.room||player.room!==b.roomId)return false;
+  if(Math.hypot(player.x-b.initiator.x,player.y-b.initiator.y)<=BATTLE_JOIN_DIST)return true;
+  const room=rooms.get(b.roomId);if(!room)return false;
+  return room.mobs.some(m=>b.enemies.has(m.id)&&Math.hypot(player.x-m.x,player.y-m.y)<=BATTLE_JOIN_DIST);
+}
+function rollBattleLoot(type,luck){
+  const strong={rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16}[type]||0;
+  luck=luck||0;
+  if(Math.random()<0.24+strong+luck*0.03){
+    const kind=RING_KINDS[Math.floor(Math.random()*RING_KINDS.length)];
+    const roll=Math.random()+strong+luck*0.02;
+    return{kind:'ring',ring:{kind,tier:roll>0.92?3:roll>0.68?2:1}};
+  }
+  if(Math.random()<0.09+strong*0.5){
+    const roll=Math.random()+strong;
+    return{kind:'shield',shield:{tier:roll>0.94?3:roll>0.72?2:1}};
+  }
+  if(Math.random()<0.30+luck*0.04){
+    const finds=['herb','mushroom','flower','crystal'];
+    return{kind:'find',find:finds[Math.floor(Math.random()*finds.length)]};
+  }
+  return null;
+}
+function pickLootWinner(enemy){
+  const total=Object.values(enemy.damageBy).reduce((a,v)=>a+v,0);
+  const shares={};for(const [id,d] of Object.entries(enemy.damageBy))shares[id]=total?d/total:0;
+  let eligible=Object.keys(shares).filter(id=>shares[id]>=LOOT_MIN_SHARE-1e-9);
+  if(!eligible.length&&total>0) // e.g. four riders at 25% each: best contributor
+    eligible=[Object.keys(shares).sort((a,b)=>shares[b]-shares[a])[0]];
+  if(!eligible.length)return{winnerId:null,shares,eligible};
+  // random among the eligible, weighted by how much damage each dealt
+  let roll=Math.random()*eligible.reduce((a,id)=>a+shares[id],0),winnerId=eligible[eligible.length-1];
+  for(const id of eligible){roll-=shares[id];if(roll<=0){winnerId=id;break;}}
+  return{winnerId,shares,eligible};
+}
+function endBattleSession(b){
+  for(const p of b.participants.values())if(p.battleId===b.id)p.battleId=null;
+  battles.delete(b.id);
+  const room=rooms.get(b.roomId);if(room)broadcastRoom(room);
+}
+function leaveBattle(player){
+  if(!player.battleId)return;
+  const b=battles.get(player.battleId);player.battleId=null;
+  if(!b)return;
+  b.participants.delete(player.id);
+  sendBattle(b,{t:'battleLeft',battleId:b.id,from:player.id,nick:player.nick});
+  if(!b.participants.size)battles.delete(b.id);
+  const room=rooms.get(b.roomId);if(room)broadcastRoom(room);
+}
+function joinBattle(player,b){
+  if(player.battleId&&player.battleId!==b.id){sendToPlayer(player,{t:'battleError'});return false;}
+  if(!b.participants.has(player.id)){
+    if(!nearBattle(player,b)){sendToPlayer(player,{t:'battleError'});return false;}
+    b.participants.set(player.id,player);b.everParticipants.set(player.id,player);player.battleId=b.id;
+    sendBattle(b,{t:'battleParticipant',battleId:b.id,player:publicPlayer(player)},player.id);
+  }
+  sendToPlayer(player,{t:'battleJoined',...battleSnapshot(b)});
+  const room=rooms.get(b.roomId);if(room)broadcastRoom(room);
+  return true;
+}
+function startBattleSession(player,m){
+  if(!player.room||!rooms.has(player.room)||player.battleId)return;
+  const room=rooms.get(player.room);
+  const wanted=(Array.isArray(m.enemies)?m.enemies:[]).slice(0,4);
+  const foes=[];
+  for(const w of wanted){const mob=room.mobs.find(x=>x.id===(w&&w.mobId));
+    if(mob&&!foes.some(f=>f.mob.id===mob.id))foes.push({mob,hp:Math.max(1,Math.min(10000,+w.hp||100))});}
+  if(!foes.length)return;
+  // clicking a creature somebody already fights joins that battle
+  for(const b of battles.values())if(b.roomId===room.id&&foes.some(f=>b.enemies.has(f.mob.id))){joinBattle(player,b);return;}
+  const b={id:'b'+(nextId++),roomId:room.id,loc:room.loc,initiator:player,
+    participants:new Map([[player.id,player]]),everParticipants:new Map([[player.id,player]]),enemies:new Map()};
+  for(const f of foes)b.enemies.set(f.mob.id,{mobId:f.mob.id,type:f.mob.type,
+    hp:f.hp,max:f.hp,damageBy:{},dead:false});
+  battles.set(b.id,b);player.battleId=b.id;
+  sendToPlayer(player,{t:'battleStarted',...battleSnapshot(b)});
+  // neighbouring riders on the interactive map are invited to fly in
+  for(const p of clients.values()){
+    if(p===player||p.room!==room.id||p.battleId)continue;
+    const near=Math.hypot(p.x-player.x,p.y-player.y)<=BATTLE_INVITE_DIST||
+      foes.some(f=>Math.hypot(p.x-f.mob.x,p.y-f.mob.y)<=BATTLE_INVITE_DIST);
+    if(near)sendToPlayer(p,{t:'battleInvite',...battleSnapshot(b),
+      mobIds:foes.map(f=>f.mob.id),x:player.x,y:player.y});
+  }
+  broadcastRoom(room);
+}
+function battleHit(player,m){
+  const b=battles.get(m.battleId);
+  if(!b||player.battleId!==b.id||!b.participants.has(player.id))return;
+  const e=b.enemies.get(m.mobId);if(!e||e.dead||e.hp<=0)return;
+  const dmg=Math.max(0,Math.min(250,+m.dmg||0));
+  const credit=Math.min(dmg,e.hp);if(credit<=0)return;
+  e.hp-=credit;e.damageBy[player.id]=(e.damageBy[player.id]||0)+credit;
+  const dead=e.hp<=0;
+  sendBattle(b,{t:'battleHit',battleId:b.id,mobId:e.mobId,from:player.id,nick:player.nick,
+    dmg:credit,hp:Math.max(0,e.hp),dead},player.id);
+  if(!dead)return;
+  e.dead=true;
+  const room=rooms.get(b.roomId);
+  if(room){const i=room.mobs.findIndex(x=>x.id===e.mobId);
+    if(i>=0){const zone=room.mobs[i].zone||0;room.mobs.splice(i,1);
+      scheduleMobRespawn(room,zone,7000+Math.random()*4000);}}
+  const {winnerId,shares,eligible}=pickLootWinner(e);
+  const winner=winnerId?b.everParticipants.get(winnerId):null; // even if they fell/left
+  const reward=MOB_REWARDS[e.type]||{meat:0,coins:0};
+  const loot=winner?rollBattleLoot(e.type,winner.luck):null;
+  const sharePct={};for(const [id,v] of Object.entries(shares))sharePct[id]=Math.round(v*100);
+  const lootMsg={t:'battleLoot',battleId:b.id,mobId:e.mobId,type:e.type,
+    winnerId,winnerNick:winner?winner.nick:null,eligible,shares:sharePct,
+    meat:reward.meat,coins:reward.coins,loot};
+  sendBattle(b,lootMsg);
+  if(winner&&!b.participants.has(winner.id))sendToPlayer(winner,lootMsg);
+  if([...b.enemies.values()].every(x=>x.dead)){
+    sendBattle(b,{t:'battleEnd',battleId:b.id,win:true});
+    endBattleSession(b);
+  }else if(room)broadcastRoom(room);
+}
 setInterval(()=>{ // wander mobs, broadcast interactive rooms
   for(const room of rooms.values()){
     for(const m of room.mobs){m.change-=100;
@@ -160,13 +298,14 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
 wss.on('connection',ws=>{
   const player={id:'p'+(nextId++),nick:'Всадник',level:1,dragonColor:'green',dragonLevel:1,
     app:{gender:'girl',hair:0,color:0,face:0},armor:{},sword:false,shield:0,
-    rings:[null,null,null],dragonGear:[],loc:'room',room:null,x:800,y:400,lastChat:0};
+    rings:[null,null,null],dragonGear:[],luck:0,loc:'room',room:null,battleId:null,x:800,y:400,lastChat:0};
   clients.set(ws,player);
   send(ws,{t:'welcome',id:player.id});
   ws.on('message',raw=>{
     let m;try{m=JSON.parse(raw);}catch(e){return;}
     if(m.t==='hello'){cleanProfile(m,player);broadcastPresence();}
     else if(m.t==='loc'&&LOCATIONS.includes(m.loc)){
+      leaveBattle(player);
       player.loc=m.loc;player.x=800;player.y=400;
       const room=assignRoom(player);
       send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:worldChat,players:presence()});
@@ -190,11 +329,22 @@ wss.on('connection',ws=>{
           setTimeout(()=>{if(rooms.has(room.id)&&room.resources.length<RES_MAX){
             room.resources.push(spawnRes(room.loc,room.resources));broadcastRoom(room);}},45000+Math.random()*45000);
           send(ws,{t:'collected',kind:r.type,rare:r.rare,n:r.rare?2:1});broadcastRoom(room);}}}
+    else if(m.t==='battleStart')startBattleSession(player,m);
+    else if(m.t==='battleJoin'){let b=battles.get(m.battleId);
+      if(!b&&m.mobId)for(const x of battles.values())
+        if(x.roomId===player.room&&x.enemies.has(m.mobId)){b=x;break;}
+      if(b)joinBattle(player,b);else send(ws,{t:'battleError'});}
+    else if(m.t==='battleHit')battleHit(player,m);
+    else if(m.t==='battlePos'){const b=battles.get(m.battleId);
+      if(b&&player.battleId===b.id)sendBattle(b,{t:'battlePos',battleId:b.id,from:player.id,
+        nick:player.nick,x:Math.max(0,Math.min(960,+m.x||0)),y:Math.max(0,Math.min(540,+m.y||0)),
+        z:Math.max(0,Math.min(160,+m.z||0)),face:(+m.face)<0?-1:1},player.id);}
+    else if(m.t==='battleLeave')leaveBattle(player);
     else if(m.t==='kill'&&player.room&&rooms.has(player.room)){const room=rooms.get(player.room);
       const i=room.mobs.findIndex(x=>x.id===m.id);if(i>=0){const zone=room.mobs[i].zone||0;room.mobs.splice(i,1);
         scheduleMobRespawn(room,zone,7000+Math.random()*4000); // warning sign first, then the mob
         broadcastRoom(room);}}
   });
-  ws.on('close',()=>{leaveRoom(player);clients.delete(ws);broadcastPresence();});
+  ws.on('close',()=>{leaveBattle(player);leaveRoom(player);clients.delete(ws);broadcastPresence();});
 });
 server.listen(PORT,'0.0.0.0',()=>console.log('Dragon Tamagotchi on '+PORT));

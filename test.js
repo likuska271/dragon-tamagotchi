@@ -75,8 +75,16 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('ARENA_JOIN_R=175')&&html.includes('ARENA_JOIN_PLAYER_R=280')&&
     html.includes('ARENA_MAX_FOES=4')&&html.includes('присоединились к бою:')&&
     html.includes('В бою: ')&&html.includes('b.enemies'));
-  ok('battle camera twice as far, wider arena',html.includes('camera twice as far')&&
-    html.includes('ARENA_TOP=235')&&html.includes('return 0.37+'));
+  ok('battle camera twice as far and higher above, dragon arena picture',html.includes('camera twice as far and higher above')&&
+    html.includes('ARENA_TOP=205')&&html.includes('return 0.40+')&&
+    html.includes('pastel dragon arena')&&html.includes('no code-drawn field markings')&&
+    !html.includes('perspective lines converging'));
+  ok('neighbouring rider can fly into battle, loot by 30% damage',html.includes('id="battleInvite"')&&
+    html.includes('Влететь в бой')&&html.includes('function showBattleInvite')&&
+    html.includes("t:'battleStart'")&&html.includes("t:'battleJoin'")&&
+    html.includes("t:'battleHit'")&&html.includes('function applyBattleLoot')&&
+    html.includes('хотя бы 30% урона')&&html.includes('одна тычка лута не даёт')&&
+    html.includes('kind:\'ally\'')&&html.includes('b.myDamage'));
   ok('swords mark rider and foes on interactive map during battle',
     html.includes('crossed swords bounce over the rider')&&html.includes('⚔ В БОЮ')&&
     html.includes('foeIds'));
@@ -165,6 +173,63 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   const globalMsg=await waitFor(clients[0],m=>m.t==='presence'&&m.players.some(p=>p.nick==='Игрок6'&&p.loc==='city'));
   ok('online list shows riders on any location',!!globalMsg&&globalMsg.players.length>=7&&
     globalMsg.players.every(p=>typeof p.loc==='string'&&typeof p.level==='number'));
+  // co-op battle: a neighbouring rider is invited, flies in, shared
+  // enemy health, loot rolled among participants with at least 30% damage
+  const idOf=c=>(c.msgs.find(m=>m.t==='welcome')||{}).id;
+  const coopRoom=[...clients[0].msgs].reverse().find(m=>m.t==='room');
+  const coopMob=coopRoom.mobs[0];
+  clients[0].ws.send(JSON.stringify({t:'pos',x:coopMob.x,y:coopMob.y}));
+  clients[1].ws.send(JSON.stringify({t:'pos',x:coopMob.x+30,y:coopMob.y}));
+  clients[3].ws.send(JSON.stringify({t:'pos',x:coopMob.x<800?1550:50,y:coopMob.y<400?750:50}));
+  await wait(250);
+  clients[0].ws.send(JSON.stringify({t:'battleStart',enemies:[{mobId:coopMob.id,type:coopMob.type,hp:100}]}));
+  const started=await waitFor(clients[0],m=>m.t==='battleStarted');
+  ok('battle session started on server',!!started&&started.enemies.length===1&&started.enemies[0].hp===100);
+  const invite=await waitFor(clients[1],m=>m.t==='battleInvite'&&started&&m.battleId===started.battleId);
+  ok('neighbouring rider invited into battle',!!invite&&invite.from==='Игрок0'&&invite.mobIds.includes(coopMob.id));
+  await wait(300);
+  ok('far rider not invited',!!started&&!clients[3].msgs.some(m=>m.t==='battleInvite'&&m.battleId===started.battleId));
+  clients[1].ws.send(JSON.stringify({t:'battleJoin',battleId:started.battleId}));
+  const joined=await waitFor(clients[1],m=>m.t==='battleJoined'&&m.battleId===started.battleId);
+  ok('ally flies into battle with shared enemies',!!joined&&joined.participants.length===2&&
+    joined.enemies[0].mobId===coopMob.id&&joined.enemies[0].hp===100);
+  const partMsg=await waitFor(clients[0],m=>m.t==='battleParticipant'&&m.battleId===started.battleId);
+  ok('initiator sees ally join',!!partMsg&&partMsg.player.nick==='Игрок1');
+  clients[1].ws.send(JSON.stringify({t:'battlePos',battleId:started.battleId,x:321,y:444,z:0,face:1}));
+  const posMsg=await waitFor(clients[0],m=>m.t==='battlePos'&&m.battleId===started.battleId);
+  ok('ally arena position relayed',!!posMsg&&posMsg.x===321&&posMsg.y===444);
+  clients[0].ws.send(JSON.stringify({t:'battleHit',battleId:started.battleId,mobId:coopMob.id,dmg:60}));
+  const hitMsg=await waitFor(clients[1],m=>m.t==='battleHit'&&m.battleId===started.battleId);
+  ok('shared enemy health after initiator hit',!!hitMsg&&hitMsg.hp===40&&hitMsg.from===idOf(clients[0]));
+  clients[1].ws.send(JSON.stringify({t:'battleHit',battleId:started.battleId,mobId:coopMob.id,dmg:40}));
+  const loot1=await waitFor(clients[0],m=>m.t==='battleLoot'&&m.battleId===started.battleId);
+  const loot1Ally=await waitFor(clients[1],m=>m.t==='battleLoot'&&m.battleId===started.battleId);
+  ok('loot rolled among both 30%+ contributors',!!loot1&&!!loot1Ally&&
+    loot1.shares[idOf(clients[0])]===60&&loot1.shares[idOf(clients[1])]===40&&
+    loot1.eligible.includes(idOf(clients[0]))&&loot1.eligible.includes(idOf(clients[1]))&&
+    [idOf(clients[0]),idOf(clients[1])].includes(loot1.winnerId)&&
+    typeof loot1.meat==='number'&&typeof loot1.coins==='number');
+  const end1=await waitFor(clients[1],m=>m.t==='battleEnd'&&m.battleId===started.battleId);
+  ok('co-op battle ends for ally too',!!end1&&end1.win===true);
+  await wait(400);
+  const afterCoop=[...clients[0].msgs].reverse().find(m=>m.t==='room');
+  ok('defeated creature removed from map by server',!!afterCoop&&!afterCoop.mobs.some(m=>m.id===coopMob.id));
+  // one poke earns no loot: ally deals only 10%, initiator keeps the loot
+  const coopMob2=afterCoop.mobs[0];
+  clients[0].ws.send(JSON.stringify({t:'pos',x:coopMob2.x,y:coopMob2.y}));
+  clients[1].ws.send(JSON.stringify({t:'pos',x:coopMob2.x+30,y:coopMob2.y}));
+  await wait(250);
+  clients[0].ws.send(JSON.stringify({t:'battleStart',enemies:[{mobId:coopMob2.id,type:coopMob2.type,hp:100}]}));
+  const started2=await waitFor(clients[0],m=>m.t==='battleStarted'&&started&&m.battleId!==started.battleId);
+  clients[1].ws.send(JSON.stringify({t:'battleJoin',battleId:started2.battleId}));
+  await waitFor(clients[1],m=>m.t==='battleJoined'&&m.battleId===started2.battleId);
+  clients[0].ws.send(JSON.stringify({t:'battleHit',battleId:started2.battleId,mobId:coopMob2.id,dmg:90}));
+  await wait(200);
+  clients[1].ws.send(JSON.stringify({t:'battleHit',battleId:started2.battleId,mobId:coopMob2.id,dmg:10}));
+  const loot2=await waitFor(clients[1],m=>m.t==='battleLoot'&&m.battleId===started2.battleId);
+  ok('one poke under 30% earns no loot',!!loot2&&loot2.shares[idOf(clients[1])]===10&&
+    !loot2.eligible.includes(idOf(clients[1]))&&loot2.winnerId===idOf(clients[0]));
+  await wait(400);
   // position + collect resource near player
   const c0=clients[0];const rm=[...c0.msgs].reverse().find(m=>m.t==='room');
   const res=rm.resources[0];
