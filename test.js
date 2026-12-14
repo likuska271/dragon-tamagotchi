@@ -33,6 +33,11 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('mage stands on the floor, dragon alive in room',html.includes('drawMage(c,470,525,1.0,t)')&&
     html.includes('lively:true')&&html.includes('wags his tail')&&html.includes('feet planted'));
   ok('creatures named properly in game texts',!/моб/i.test(html));
+  ok('online window with clickable rider profiles',html.includes('id="onlineOverlay"')&&html.includes('id="profileOverlay"')&&
+    html.includes('Всадники онлайн')&&html.includes('function openProfile')&&html.includes('function renderOnlineList')&&
+    html.includes('function renderProfile')&&html.includes("b.className='presenceNick'"));
+  ok('profile shows appearance, dragon, level and worn gear',html.includes('function drawEquipmentWindow')&&
+    html.includes('profileGearChips')&&html.includes('Сейчас:')&&html.includes('Надето:')&&html.includes('function syncProfile'));
   ok('healer sells health jar with target choice',html.includes('function useHealthJar')&&html.includes("openShop('healer')")&&
     html.includes('id="healDragon"')&&html.includes('Банка здоровья')&&!html.includes('не забывай кормить, всадник'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
@@ -69,11 +74,34 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   clients[0].ws.send(JSON.stringify({t:'chat',text:'привет лес'}));
   const chat=await waitFor(clients[1],m=>m.t==='chat'&&m.msg.text==='привет лес');
   ok('location chat broadcast',!!chat);
+  // rider profile page data: appearance, dragon level and worn gear are
+  // shared with everyone online, whoever clicks the rider in the list
+  clients[0].ws.send(JSON.stringify({t:'hello',nick:'Игрок0',level:4,dragonColor:'purple',dragonLevel:3,
+    app:{gender:'boy',hair:2,color:5,face:1},armor:{helmet:true,boots:true,evil:true},sword:true,shield:2,
+    rings:[{kind:'ember',tier:2},null,{kind:'heart',tier:3}],dragonGear:['седло','взлом']}));
+  const profMsg=await waitFor(clients[1],m=>m.t==='presence'&&m.players.some(p=>p.nick==='Игрок0'&&p.shield===2));
+  const prof=profMsg&&profMsg.players.find(p=>p.nick==='Игрок0');
+  ok('presence carries profile: app, dragon level, gear',!!prof&&prof.level===4&&prof.dragon==='purple'&&prof.dragonLevel===3&&
+    prof.app.gender==='boy'&&prof.app.hair===2&&prof.app.color===5&&prof.armor.helmet===true&&prof.armor.boots===true&&
+    prof.sword===true&&prof.rings[0].kind==='ember'&&prof.rings[2].tier===3);
+  ok('profile gear whitelisted on server',!!prof&&!prof.armor.evil&&prof.dragonGear.length===1&&prof.dragonGear[0]==='седло');
+  // absurd profile values are clamped, unknown ring kinds dropped
+  clients[2].ws.send(JSON.stringify({t:'hello',nick:'Игрок2',level:999,dragonColor:'rainbow',dragonLevel:999,
+    app:{gender:'x',hair:99,color:99,face:99},armor:{},sword:false,shield:99,
+    rings:[{kind:'evil',tier:99}],dragonGear:[]}));
+  const badMsg=await waitFor(clients[1],m=>m.t==='presence'&&m.players.some(p=>p.nick==='Игрок2'&&p.level===99));
+  const bad=badMsg&&badMsg.players.find(p=>p.nick==='Игрок2');
+  ok('profile values clamped and sanitised',!!bad&&bad.dragon==='green'&&bad.dragonLevel===99&&bad.shield===3&&
+    bad.app.gender==='girl'&&bad.app.hair===3&&bad.app.color===8&&bad.app.face===2&&bad.rings[0]===null&&bad.rings.length===3);
   // safe location has no interactive room
   clients[6].ws.send(JSON.stringify({t:'loc',loc:'city'}));
   await wait(400);
   const cityLoc=[...clients[6].msgs].reverse().find(m=>m.t==='loc'&&m.loc==='city');
   ok('city is safe, no room',cityLoc&&cityLoc.room===null);
+  // online list is global: a forest rider sees the city rider too, with location
+  const globalMsg=await waitFor(clients[0],m=>m.t==='presence'&&m.players.some(p=>p.nick==='Игрок6'&&p.loc==='city'));
+  ok('online list shows riders on any location',!!globalMsg&&globalMsg.players.length>=7&&
+    globalMsg.players.every(p=>typeof p.loc==='string'&&typeof p.level==='number'));
   // position + collect resource near player
   const c0=clients[0];const rm=[...c0.msgs].reverse().find(m=>m.t==='room');
   const res=rm.resources[0];

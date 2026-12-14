@@ -93,6 +93,24 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 #healCard h2{margin:2px 42px 8px 0;color:#6b4f8f;font-size:25px;text-align:left}
 #healClose{position:absolute;top:12px;right:12px;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1}
 .healChoice{display:block;width:100%;margin:10px 0;padding:14px;font-size:17px}
+#onlineOverlay,#profileOverlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:#46365355;backdrop-filter:blur(2px)}
+#profileOverlay{z-index:65}
+#onlineCard,#profileCard{position:relative;width:100%;max-height:88vh;overflow:auto}
+#onlineCard{max-width:520px}#profileCard{max-width:680px}
+#onlineCard h2,#profileCard h2{margin:2px 42px 6px 0;color:#6b4f8f;font-size:26px}
+#onlineClose,#profileClose{position:absolute;top:12px;right:12px;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1}
+.onlineRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:8px 0;padding:8px 12px}
+.onlineRow canvas{width:52px;height:64px;flex:0 0 auto;border-radius:14px;background:linear-gradient(#dff2f7,#fdeedd);border:2px solid #e6d3ae}
+.onlineRow .who{flex:1;min-width:0}.onlineRow .nick{font-size:17px}
+.onlineRow .meta{font-size:13px;color:#7d6b91;font-weight:400;line-height:1.4}
+.onlineRow .go{font-size:22px;color:#a78bdb}
+.presenceNick{padding:2px 9px;border-radius:99px;font-size:13px;margin:2px 1px}
+#profileGrid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+#profileCanvas{display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:9/10;border-radius:18px}
+#profileDragonImg{display:block;width:170px;max-width:70%;margin:0 auto}
+.profileLine{line-height:1.5;margin:7px 0}
+.gearChip{display:inline-block;background:linear-gradient(#fffdf6,#f6ead2);border:2px solid #e6d3ae;border-radius:99px;padding:4px 11px;margin:3px 2px;font-weight:700;color:#6b4f8f;font-size:14px}
+@media(max-width:620px){#profileGrid{grid-template-columns:1fr}}
 @media(max-width:1280px){#layout{grid-template-columns:minmax(0,1fr) 470px}}
 @media(max-width:900px){#layout{grid-template-columns:1fr}.editorGrid{grid-template-columns:1fr}#scene{aspect-ratio:4/3}.bar{width:76px}}
 </style></head><body>
@@ -131,6 +149,7 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
   <span>🍖<span class="bar food"><i id="foodBar"></i></span></span>
   <span class="hud" id="hudInv"></span>
   <span class="small" id="onlineState">подключение…</span>
+  <button id="onlineBtn" type="button" title="Кто сейчас в онлайне">👥 Онлайн</button>
   <button id="resetBtn" title="Начать заново">↺</button>
 </header>
 <div id="layout">
@@ -184,6 +203,29 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
     <button class="healChoice" id="healCancel" type="button">Пока не надо</button>
   </div>
 </div>
+<div id="onlineOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="onlineTitle">
+  <div class="card" id="onlineCard">
+    <button id="onlineClose" type="button" aria-label="Закрыть список всадников" title="Закрыть">✕</button>
+    <h2 id="onlineTitle">👥 Всадники онлайн</h2>
+    <p class="small">Все, кто сейчас в игре, на любой локации. Кликни по всаднику, чтобы открыть его страничку: внешность, дракон и что надето.</p>
+    <div id="onlineList"></div>
+  </div>
+</div>
+<div id="profileOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <div class="card" id="profileCard">
+    <button id="profileClose" type="button" aria-label="Закрыть страничку всадника" title="Закрыть">✕</button>
+    <h2 id="profileTitle">🧑 Всадник</h2>
+    <div id="profileGrid">
+      <canvas id="profileCanvas" width="360" height="400"></canvas>
+      <div>
+        <img id="profileDragonImg" alt="Дракон всадника">
+        <div id="profileText"></div>
+        <div id="profileGear"></div>
+      </div>
+    </div>
+    <button id="profileBack" type="button" style="margin-top:14px">↩ Все всадники онлайн</button>
+  </div>
+</div>
 <div id="hintOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
   <div class="card" id="hintCard">
     <button id="hintClose" type="button" aria-label="Закрыть подсказки" title="Закрыть">✕</button>
@@ -194,6 +236,7 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
       <li>Собирай цветочки, грибочки и кристаллы: сбор занимает время, крутится кружочек. Напасть во время сбора может только видимый зверь, в чьём красном кольце ты стоишь. Редкий цветочек собирается дольше.</li>
       <li>Красное кольцо вокруг существа — его радиус нападения: зайдёшь внутрь кольца, существо нападёт. Обходи кольца или нападай сам кликом по существу. Новое существо никогда не появляется внезапно или на тебе: сначала там, где оно появится, на карте виден знак ⚠️, шуршат кусты и слышно шуршание. В бою управляй всадником кнопками или клавишами, дракон действует сам.</li>
       <li>С монстров падает лут в сумку, чаще всего кольца, иногда щит. Щит можно и купить в лавке брони: он надевается в своё окошечко у всадника и смягчает удары, защита написана словами. На одну руку надеваются три кольца: открой сумку под окном всадника и кликни по кольцу или щиту. Бонусы написаны словами, без цифр.</li>
+      <li>Кнопка «👥 Онлайн» сверху показывает всех всадников в игре и их уровни. Кликни по всаднику в списке или у чата локации — откроется его страничка с внешностью, драконом и надетым снаряжением.</li>
       <li>Квесты бери и сдавай магу в комнате: кликни по магу. Голодный дракон спит дома — покорми его мясом, чтобы взять с собой. У лекаря в городе продаётся банка здоровья: она лежит в сумке, а при использовании выбираешь, кого лечить — себя или дракона.</li>
     </ul>
     <button class="primary" id="hintOk" type="button">Понятно ✨</button>
@@ -372,7 +415,7 @@ function closeHints(){
 }
 $('hintClose').onclick=closeHints;
 $('hintOk').onclick=closeHints;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHints();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeHints();closeProfile();$('onlineOverlay').classList.add('hidden');}});
 function dragonDef(){return DRAGONS.find(d=>d.id===S.dragon.colorId)||DRAGONS[2];}
 function save(){if(S)localStorage.setItem(SAVE_KEY,JSON.stringify(S));}
 function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){return null;}}
@@ -773,7 +816,7 @@ function refresh(){
     (S.dragon.hunger<35?'🍖 Он голоден и спит дома. Покорми мясом из миски — мясо дорогое, добывай у зверей или покупай на рынке.':
      S.dragon.awake?'Он сыт и бодрствует. Кликни по нему дома, чтобы взять с собой или оставить дома.':'Он отдыхает дома.')+
     '<br><br><b>Наблюдения мага:</b><br>'+talentWords();
-  renderBag();
+  renderBag();syncProfile();
   document.querySelectorAll('.locBtn').forEach(b=>b.classList.toggle('sel',b.dataset.loc===loc));
   save();
 }
@@ -1064,13 +1107,13 @@ function sendWS(obj){if(ws&&ws.readyState===1)ws.send(JSON.stringify(obj));}
 function connect(){
   const proto=location.protocol==='https:'?'wss:':'ws:';
   try{ws=new WebSocket(proto+'//'+location.host);}catch(e){$('onlineState').textContent='офлайн';return;}
-  ws.onopen=()=>{$('onlineState').textContent='🟢 онлайн';sendWS({t:'hello',nick:S.nick,level:S.level,dragonColor:S.dragon.colorId});sendWS({t:'loc',loc});};
+  ws.onopen=()=>{$('onlineState').textContent='🟢 онлайн';syncProfile(true);sendWS({t:'loc',loc});};
   ws.onclose=()=>{$('onlineState').textContent='🔴 нет связи, переподключение…';setTimeout(()=>{if(S)connect();},3000);};
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}
     if(m.t==='welcome')myId=m.id;
     else if(m.t==='loc'){roomId=m.room;if(typeof m.x==='number'&&typeof m.y==='number'){pos={x:m.x,y:m.y};target=null;}
       $('chatLog').innerHTML='';(m.chat||[]).forEach(addChat);presenceList=m.players||[];drawPresence();}
-    else if(m.t==='presence'){if(m.loc===loc){presenceList=m.players;drawPresence();}}
+    else if(m.t==='presence'){presenceList=m.players||[];drawPresence();}
     else if(m.t==='chat')addChat(m.msg);
     else if(m.t==='room'){roomId=m.room;roomPlayers=m.players;roomMobs=m.mobs;roomRes=m.resources;roomWarnings=m.warnings||[];
       // a new spawn warning on the interactive map: bushes rustle there
@@ -1083,7 +1126,122 @@ function connect(){
       if(m.kind==='herb'||m.kind==='flower')questProgress('herb',1);refresh();}
   };
 }
-function drawPresence(){$('presence').textContent=presenceList.length?('· здесь: '+presenceList.map(p=>p.nick+' (ур. '+p.level+')').join(', ')):'';}
+// ---------- who is online + rider profile pages ----------
+// The server sends every online rider (any location) with appearance,
+// dragon and worn gear. The list and the chat header names are clickable:
+// a click opens that rider's page.
+let profileSnapshot=null,profileSig='';
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function myProfile(){
+  ensureRings();ensureShield();
+  return{t:'hello',nick:S.nick,level:S.level,dragonColor:S.dragon.colorId,dragonLevel:S.dragon.level,
+    app:{gender:S.app.gender,hair:S.app.hair,color:S.app.color,face:S.app.face},
+    armor:Object.assign({},S.armor),sword:!!S.sword,shield:S.shield?S.shield.tier:0,
+    rings:S.rings.map(r=>r?{kind:r.kind,tier:r.tier||1}:null),
+    dragonGear:Object.keys(S.dragonGear||{})};
+}
+function syncProfile(force){
+  if(!S||!ws||ws.readyState!==1)return;
+  const p=myProfile(),sig=JSON.stringify(p);
+  if(force||sig!==profileSig){profileSig=sig;sendWS(p);}
+}
+function selfAsPlayer(){
+  const p=myProfile();delete p.t;
+  return Object.assign(p,{id:myId||'me',loc:loc,dragon:p.dragonColor});
+}
+function onlinePlayers(){
+  const list=presenceList.slice();
+  if(S&&!list.some(p=>p.id===myId))list.unshift(selfAsPlayer());
+  return list.sort((a,b)=>(b.id===myId)-(a.id===myId)||(b.level||1)-(a.level||1)||String(a.nick).localeCompare(String(b.nick),'ru'));
+}
+function safeApp(app){
+  app=app||{};
+  return{gender:app.gender==='boy'?'boy':'girl',
+    hair:clamp(app.hair|0,0,3),color:clamp(app.color|0,0,HAIR_COLORS.length-1),face:clamp(app.face|0,0,2)};
+}
+function dragonDefOf(p){return DRAGONS.find(d=>d.id===(p.dragon||p.dragonColor))||DRAGONS[2];}
+function drawPresence(){
+  $('onlineBtn').textContent='👥 Онлайн: '+presenceList.length;
+  const box=$('presence');box.innerHTML='';
+  const here=presenceList.filter(p=>p.loc===loc);
+  box.appendChild(document.createTextNode(here.length?'· здесь: ':'· здесь пока никого видно'));
+  here.forEach(p=>{
+    const b=document.createElement('button');b.type='button';b.className='presenceNick';
+    b.textContent=p.nick+' (ур. '+p.level+')';b.title='Открыть страничку всадника '+p.nick;
+    b.onclick=()=>openProfile(p.id);box.appendChild(b);});
+  renderOnlineList();
+  if(profileSnapshot&&!$('profileOverlay').classList.contains('hidden')){
+    const fresh=presenceList.find(p=>p.id===profileSnapshot.id);
+    if(fresh){profileSnapshot=fresh;renderProfile(fresh,false);}
+    else if(profileSnapshot.id!==myId)renderProfile(profileSnapshot,true);
+  }
+}
+function renderOnlineList(){
+  const box=$('onlineList');if(!box)return;box.innerHTML='';
+  const list=onlinePlayers();
+  if(!list.length){box.innerHTML='<p class="small">Пока никого не видно. Если связь пропала, подожди немного — игра переподключится сама.</p>';return;}
+  list.forEach(p=>{
+    const def=dragonDefOf(p);
+    const b=document.createElement('button');b.type='button';b.className='onlineRow';
+    b.title='Открыть страничку всадника '+p.nick;
+    const cv=document.createElement('canvas');cv.width=104;cv.height=128;
+    const who=document.createElement('span');who.className='who';
+    who.innerHTML='<span class="nick">🧑 '+esc(p.nick)+(p.id===myId?' (ты)':'')+' · ур. '+(p.level||1)+'</span><br>'+
+      '<span class="meta">🐉 '+esc(def.name)+' дракон · ур. '+(p.dragonLevel||1)+'<br>📍 '+esc(LOCS[p.loc]?LOCS[p.loc].name:'где-то в пути')+'</span>';
+    const go=document.createElement('span');go.className='go';go.textContent='›';
+    b.appendChild(cv);b.appendChild(who);b.appendChild(go);
+    b.onclick=()=>openProfile(p.id);
+    box.appendChild(b);
+    const c=cv.getContext('2d');
+    const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,'#dff2f7');g.addColorStop(1,'#fdeedd');
+    c.fillStyle=g;c.fillRect(0,0,104,128);
+    c.fillStyle='#cfe8c8';c.beginPath();c.ellipse(52,128,64,16,0,0,7);c.fill();
+    drawRider(c,52,122,0.52,safeApp(p.app),{weapon:!!p.sword},p.armor||{});
+  });
+}
+function profileGearChips(p){
+  const chips=[];
+  ARMOR.forEach(a=>{if(p.armor&&p.armor[a[0]])chips.push('🛡 '+a[1]);});
+  if(p.sword)chips.push('🗡️ Меч всадника');
+  if(p.shield&&SHIELDS[p.shield])chips.push('🛡️ '+SHIELDS[p.shield].name+' — '+SHIELDS[p.shield].bonus);
+  (p.rings||[]).forEach(r=>{if(r&&RINGS[r.kind])chips.push('💍 '+ringLabel(r)+' — '+RINGS[r.kind].bonus);});
+  (p.dragonGear||[]).forEach(k=>chips.push('🐉 '+k));
+  return chips;
+}
+function renderProfile(p,offline){
+  const def=dragonDefOf(p);
+  $('profileTitle').textContent='🧑 '+p.nick+' · ур. '+(p.level||1)+(p.id===myId?' (ты)':'');
+  const img=$('profileDragonImg');
+  img.src='assets/dragon-'+def.id+'.webp?v=market2';img.alt=def.name+' дракон всадника '+p.nick;
+  $('profileText').innerHTML=
+    '<p class="profileLine"><b>Уровень всадника:</b> '+(p.level||1)+'<br>'+
+    '<b>Сейчас:</b> '+(offline?'вышел из игры':esc(LOCS[p.loc]?LOCS[p.loc].name:'где-то в пути'))+'</p>'+
+    '<p class="profileLine"><b>🐉 '+esc(def.name[0].toUpperCase()+def.name.slice(1))+' дракон</b> · ур. '+(p.dragonLevel||1)+' с '+esc(def.island)+'.<br>'+
+    esc(def.story)+' Он '+esc(def.habit)+'.</p>'+
+    '<p class="profileLine"><b>Надето:</b></p>';
+  const chips=profileGearChips(p);
+  $('profileGear').innerHTML=chips.length?
+    chips.map(ch=>'<span class="gearChip">'+esc(ch)+'</span>').join(''):
+    '<span class="small">Пока ничего не надето — окошечки снаряжения слева пустые.</span>';
+  drawEquipmentWindow($('profileCanvas'),{app:safeApp(p.app),armor:p.armor||{},sword:!!p.sword,
+    shieldTier:p.shield|0,rings:(p.rings||[]).map(r=>r&&RINGS[r.kind]?r:null)});
+}
+function openProfile(id){
+  let p=presenceList.find(x=>x.id===id);
+  if(!p&&S&&(id===myId||id==='me'))p=selfAsPlayer();
+  if(!p){toast('👥 Этот всадник уже вышел из игры.');return;}
+  profileSnapshot=p;
+  $('onlineOverlay').classList.add('hidden');
+  $('profileOverlay').classList.remove('hidden');
+  renderProfile(p,false);
+}
+function closeProfile(){$('profileOverlay').classList.add('hidden');profileSnapshot=null;}
+$('onlineBtn').onclick=()=>{renderOnlineList();$('onlineOverlay').classList.remove('hidden');};
+$('onlineClose').onclick=()=>$('onlineOverlay').classList.add('hidden');
+$('onlineOverlay').addEventListener('click',e=>{if(e.target.id==='onlineOverlay')$('onlineOverlay').classList.add('hidden');});
+$('profileClose').onclick=closeProfile;
+$('profileBack').onclick=()=>{closeProfile();renderOnlineList();$('onlineOverlay').classList.remove('hidden');};
+$('profileOverlay').addEventListener('click',e=>{if(e.target.id==='profileOverlay')closeProfile();});
 function addChat(msg){const d=document.createElement('div');const time=new Date(msg.time);
   d.textContent=time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+msg.nick+': '+msg.text;
   $('chatLog').appendChild(d);$('chatLog').scrollTop=1e9;}
@@ -1225,13 +1383,13 @@ function drawScene(){
   }
   // forest / cave / sky pictures stay clean: you and the dragon are on the map
   c.font='bold 15px system-ui';c.textAlign='center';
-  presenceList.filter(p=>p.id!==myId).slice(0,4).forEach((p,i)=>{
+  presenceList.filter(p=>p.id!==myId&&p.loc===loc).slice(0,4).forEach((p,i)=>{
     const x=120+i*90,y=520;c.fillStyle='#ffffffcc';rr(c,x-42,y-22,84,24,12);c.fill();
     c.fillStyle='#6b4f8f';c.fillText('🧑 '+p.nick.slice(0,10),x,y-5);});
   c.textAlign='left';
 }
-function drawCharWindow(){
-  const cv=$('charCanvas');if(!cv||!S)return;const c=cv.getContext('2d');
+function drawEquipmentWindow(cv,who){
+  if(!cv)return;const c=cv.getContext('2d');
   c.clearRect(0,0,360,400);
   // plain background picture, no objects: soft sky, meadow glow, ground
   const g=c.createLinearGradient(0,0,0,400);
@@ -1241,16 +1399,15 @@ function drawCharWindow(){
   c.fillStyle='#cfe8c8';c.beginPath();c.ellipse(180,398,220,52,0,0,7);c.fill();
   c.fillStyle='#b7dcb0';c.beginPath();c.ellipse(180,404,170,40,0,0,7);c.fill();
   // full body, legs and boots entirely visible, with room below the feet
-  drawRider(c,180,356,1.34,S.app,{bob:Math.sin(sceneT*2)*2,weapon:S.sword},S.armor);
+  drawRider(c,180,356,1.34,who.app,{bob:Math.sin(sceneT*2)*2,weapon:who.sword},who.armor);
   // equipment slots beside the rider: what is worn is lit, empty is pale
-  ensureShield();
   const slots=[
     ['helmet','🪖','Шлем',40,52],['armor','🦺','Броня',40,140],['pants','👖','Штаны',40,228],
     ['shield','🛡️','Щит',40,316],
     ['gloves','🧤','Перчатки',320,52],['bracers','🦾','Наручи',320,140],
     ['boots','🥾','Ботинки',320,228],['sword','🗡️','Оружие',320,316]];
   slots.forEach(sl=>{
-    const worn=sl[0]==='sword'?!!S.sword:sl[0]==='shield'?!!S.shield:!!(S.armor&&S.armor[sl[0]]);
+    const worn=sl[0]==='sword'?!!who.sword:sl[0]==='shield'?!!who.shieldTier:!!(who.armor&&who.armor[sl[0]]);
     c.save();c.translate(sl[3],sl[4]);
     c.fillStyle=worn?'#fff3d6':'#ffffff88';rr(c,-27,-27,54,54,14);c.fill();
     c.strokeStyle=worn?'#c9a13f':'#cbb8d9';c.lineWidth=worn?3:2;
@@ -1261,19 +1418,25 @@ function drawCharWindow(){
     c.fillText(sl[2],0,42);c.textAlign='left';c.restore();
   });
   // three ring slots on one hand
-  ensureRings();
+  const rings=(who.rings||[]).slice(0,3);while(rings.length<3)rings.push(null);
   c.fillStyle='#7d6b91';c.font='bold 11px system-ui';c.textAlign='center';
   c.fillText('кольца на руку',180,372);c.textAlign='left';
-  S.rings.forEach((r,i)=>{
+  rings.forEach((r,i)=>{
     const x=132+i*48,y=388;
     c.fillStyle=r?'#fff3d6':'#ffffff88';c.beginPath();c.arc(x,y,19,0,7);c.fill();
     c.strokeStyle=r?'#c9a13f':'#cbb8d9';c.lineWidth=r?3:2;
     if(!r)c.setLineDash([4,4]);c.beginPath();c.arc(x,y,19,0,7);c.stroke();c.setLineDash([]);
     c.globalAlpha=r?1:0.35;c.font='19px system-ui';c.textAlign='center';
     c.fillText(r?'💍':'○',x,y+7);
-    if(r){c.font='12px system-ui';c.fillText(RINGS[r.kind].gem,x+11,y-8);}
+    if(r&&RINGS[r.kind]){c.font='12px system-ui';c.fillText(RINGS[r.kind].gem,x+11,y-8);}
     c.globalAlpha=1;c.textAlign='left';
   });
+}
+function drawCharWindow(){
+  const cv=$('charCanvas');if(!cv||!S)return;
+  ensureShield();ensureRings();
+  drawEquipmentWindow(cv,{app:S.app,armor:S.armor,sword:S.sword,
+    shieldTier:S.shield?S.shield.tier:0,rings:S.rings});
   $('charText').textContent='🧑 '+S.nick+' · ур. '+S.level;
 }
 // ---------- interactive map: picture background + organic shapes ----------
@@ -1447,7 +1610,7 @@ function drawMap(){
   roomPlayers.filter(p=>p.id!==myId).forEach((p,idx)=>{
     const def=DRAGONS.find(d=>d.id===p.dragon);
     if(def)drawDragon(c,p.x+46,p.y+30,0.42,def,{t:t+idx,face:-1});
-    drawSprite(c,loadSprite(idx%2?'rider-boy-3':'rider-girl-3'),p.x,p.y+30,118,false);
+    drawRider(c,p.x,p.y+30,0.55,safeApp(p.app),{weapon:!!p.sword},p.armor||{});
     namePill(c,p.nick,p.x,p.y+52,false);});
   // me + dragon, bigger and highlighted
   c.fillStyle='#fff3b055';c.beginPath();c.ellipse(pos.x,pos.y+20,52,18,0,0,7);c.fill();
@@ -1655,6 +1818,10 @@ function frame(now){
   const dt=Math.min(0.05,(now-lastFrame)/1000);lastFrame=now;sceneT+=dt;
   if(S&&!$('game').classList.contains('hidden')){
     updateTravel(dt);updateGather(dt);if(!travel)updateInteractive(dt);updateBattle(dt);drawScene();drawMap();drawBattle();drawCharWindow();
+    if(profileSnapshot&&!$('profileOverlay').classList.contains('hidden'))
+      drawEquipmentWindow($('profileCanvas'),{app:safeApp(profileSnapshot.app),armor:profileSnapshot.armor||{},
+        sword:!!profileSnapshot.sword,shieldTier:profileSnapshot.shield|0,
+        rings:(profileSnapshot.rings||[]).map(r=>r&&RINGS[r.kind]?r:null)});
     hungerTick+=dt;
     if(hungerTick>20){hungerTick=0;
       if(S.dragon.accompany){S.dragon.hunger=clamp(S.dragon.hunger-2.2,0,100);

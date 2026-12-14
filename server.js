@@ -23,9 +23,38 @@ const server=http.createServer((req,res)=>{
 const wss=new WebSocketServer({server});
 function send(ws,obj){if(ws.readyState===1)ws.send(JSON.stringify(obj));}
 function clean(s,n){return String(s||'').replace(/[<>&"]/g,'').trim().slice(0,n);}
-function presence(loc){return [...clients.values()].filter(p=>p.loc===loc).map(p=>({id:p.id,nick:p.nick,level:p.level,dragon:p.dragonColor}));}
+// Rider profile pages: appearance, dragon and worn gear are shared with
+// everyone online, strictly whitelisted/clamped so a client cannot inject
+// markup or absurd values into other players' profile windows.
+const DRAGON_IDS=['red','blue','green','yellow','purple','brown','white','black','gold','silver'];
+const ARMOR_KEYS=['helmet','armor','pants','gloves','boots','bracers'];
+const RING_KINDS=['ember','leaf','stone','wind','luck','heart'];
+const DRAGON_GEAR=['ленты на крылья','нагрудник','седло'];
+function clampInt(v,a,b){v=v|0;return Math.max(a,Math.min(b,v));}
+function cleanProfile(m,player){
+  player.nick=clean(m.nick,24)||'Всадник';
+  player.level=clampInt(m.level||1,1,99);
+  player.dragonColor=DRAGON_IDS.includes(m.dragonColor)?m.dragonColor:'green';
+  player.dragonLevel=clampInt(m.dragonLevel||1,1,99);
+  const app=m.app||{};
+  player.app={gender:app.gender==='boy'?'boy':'girl',hair:clampInt(app.hair,0,3),
+    color:clampInt(app.color,0,8),face:clampInt(app.face,0,2)};
+  player.armor={};ARMOR_KEYS.forEach(k=>{if(m.armor&&m.armor[k])player.armor[k]=true;});
+  player.sword=!!m.sword;
+  player.shield=clampInt(m.shield,0,3);
+  player.rings=(Array.isArray(m.rings)?m.rings:[]).slice(0,3)
+    .map(r=>r&&RING_KINDS.includes(r.kind)?{kind:r.kind,tier:clampInt(r.tier||1,1,3)}:null);
+  while(player.rings.length<3)player.rings.push(null);
+  player.dragonGear=(Array.isArray(m.dragonGear)?m.dragonGear:[]).filter(k=>DRAGON_GEAR.includes(k));
+}
+function publicPlayer(p){return{id:p.id,nick:p.nick,level:p.level,loc:p.loc,
+  dragon:p.dragonColor,dragonLevel:p.dragonLevel,app:p.app,armor:p.armor,
+  sword:p.sword,shield:p.shield,rings:p.rings,dragonGear:p.dragonGear};}
+// who is online at all, on any location, for the online window
+function presence(){return [...clients.values()].map(publicPlayer);}
 function broadcastLoc(loc,obj){for(const [ws,p] of clients)if(p.loc===loc)send(ws,obj);}
-function broadcastPresence(loc){broadcastLoc(loc,{t:'presence',loc,players:presence(loc)});}
+function broadcastPresence(){const obj={t:'presence',players:presence()};
+  for(const ws of clients.keys())send(ws,obj);}
 // The interactive world is 1600x800, split into a 4x2 grid of home zones.
 // Each mob lives and wanders in its own zone, so mobs stay spread over the
 // whole map instead of drifting together into the middle.
@@ -112,7 +141,7 @@ function assignRoom(player){
 }
 function leaveRoom(player){if(player.room&&rooms.has(player.room)){const r=rooms.get(player.room);r.players.delete(player.id);if(r.players.size===0)rooms.delete(r.id);}player.room=null;}
 function roomState(room){return{t:'room',room:room.id,loc:room.loc,mobs:room.mobs,resources:room.resources,warnings:room.warnings||[],
-  players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level}))};}
+  players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level,app:p.app,armor:p.armor,sword:p.sword}))};}
 function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)send(ws,roomState(room));}
 setInterval(()=>{ // wander mobs, broadcast interactive rooms
   for(const room of rooms.values()){
@@ -126,18 +155,20 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
   }
 },100);
 wss.on('connection',ws=>{
-  const player={id:'p'+(nextId++),nick:'Всадник',level:1,dragonColor:'green',loc:'room',room:null,x:800,y:400,lastChat:0};
+  const player={id:'p'+(nextId++),nick:'Всадник',level:1,dragonColor:'green',dragonLevel:1,
+    app:{gender:'girl',hair:0,color:0,face:0},armor:{},sword:false,shield:0,
+    rings:[null,null,null],dragonGear:[],loc:'room',room:null,x:800,y:400,lastChat:0};
   clients.set(ws,player);
   send(ws,{t:'welcome',id:player.id});
   ws.on('message',raw=>{
     let m;try{m=JSON.parse(raw);}catch(e){return;}
-    if(m.t==='hello'){player.nick=clean(m.nick,24)||'Всадник';player.level=Math.max(1,Math.min(99,m.level|0||1));player.dragonColor=clean(m.dragonColor,20)||'green';}
+    if(m.t==='hello'){cleanProfile(m,player);broadcastPresence();}
     else if(m.t==='loc'&&LOCATIONS.includes(m.loc)){
-      const old=player.loc;player.loc=m.loc;player.x=800;player.y=400;
+      player.loc=m.loc;player.x=800;player.y=400;
       const room=assignRoom(player);
-      send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:chats[player.loc],players:presence(player.loc)});
+      send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:chats[player.loc],players:presence()});
       if(room)send(ws,roomState(room));
-      broadcastPresence(old);broadcastPresence(player.loc);
+      broadcastPresence();
     }
     else if(m.t==='chat'){const now=Date.now();if(now-player.lastChat<400)return;player.lastChat=now;
       const text=clean(m.text,240);if(!text)return;
@@ -161,6 +192,6 @@ wss.on('connection',ws=>{
         scheduleMobRespawn(room,zone,7000+Math.random()*4000); // warning sign first, then the mob
         broadcastRoom(room);}}
   });
-  ws.on('close',()=>{const loc=player.loc;leaveRoom(player);clients.delete(ws);broadcastPresence(loc);});
+  ws.on('close',()=>{leaveRoom(player);clients.delete(ws);broadcastPresence();});
 });
 server.listen(PORT,'0.0.0.0',()=>console.log('Dragon Tamagotchi on '+PORT));
