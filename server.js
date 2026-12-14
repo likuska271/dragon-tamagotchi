@@ -26,32 +26,102 @@ function clean(s,n){return String(s||'').replace(/[<>&"]/g,'').trim().slice(0,n)
 function presence(loc){return [...clients.values()].filter(p=>p.loc===loc).map(p=>({id:p.id,nick:p.nick,level:p.level,dragon:p.dragonColor}));}
 function broadcastLoc(loc,obj){for(const [ws,p] of clients)if(p.loc===loc)send(ws,obj);}
 function broadcastPresence(loc){broadcastLoc(loc,{t:'presence',loc,players:presence(loc)});}
-function spawnMob(loc){const types=MOB_TYPES[loc];return{id:'m'+(nextId++),type:types[Math.floor(Math.random()*types.length)],x:80+Math.random()*1440,y:70+Math.random()*660,vx:0,vy:0,tx:0,ty:0,change:0};}
+// The interactive world is 1600x800, split into a 4x2 grid of home zones.
+// Each mob lives and wanders in its own zone, so mobs stay spread over the
+// whole map instead of drifting together into the middle.
+function zonePoint(zone){const col=zone%4,row=Math.floor(zone/4);
+  return{x:col*400+50+Math.random()*300,y:row*400+50+Math.random()*300};}
+const MOB_SPAWN_MIN_DIST=260; // a mob never appears on or right next to a rider
+const MOB_SPAWN_WARN_MS=3500; // warning sign/circle on the map before the mob appears
+function minDistTo(p,points){return points&&points.length?Math.min(...points.map(q=>Math.hypot(q.x-p.x,q.y-p.y))):1e9;}
+// Pick a spawn spot in the mob's home zone, always at least MOB_SPAWN_MIN_DIST
+// from every rider. Usually far away; rarely (15%) just past the minimum, so
+// it can appear nearby-but-not-point-blank, visible on the map with its ring.
+// Returns null when no spot in the zone is far enough right now.
+function chooseSpawnPoint(zone,avoid){
+  const allowed=[];
+  for(let i=0;i<80;i++){const p=zonePoint(zone);const d=minDistTo(p,avoid);
+    if(d>=MOB_SPAWN_MIN_DIST)allowed.push({p,d});}
+  if(!allowed.length)return null;
+  allowed.sort((a,b)=>a.d-b.d);
+  if(Math.random()<0.15){const near=allowed.filter(a=>a.d<MOB_SPAWN_MIN_DIST+140);
+    if(near.length)return near[Math.floor(Math.random()*near.length)].p;}
+  const far=allowed.slice(Math.floor(allowed.length/2));
+  return far[Math.floor(Math.random()*far.length)].p;
+}
+function spawnMob(loc,zone,avoid,point,type){const types=MOB_TYPES[loc];
+  const p=point||chooseSpawnPoint(zone,avoid);if(!p)return null;
+  const t=zonePoint(zone);
+  return{id:'m'+(nextId++),type:type||types[Math.floor(Math.random()*types.length)],zone,x:p.x,y:p.y,vx:0,vy:0,tx:t.x,ty:t.y,change:12000+Math.random()*8000,spawnAt:Date.now()};}
+function roomPlayerPoints(room){return [...clients.values()].filter(p=>p.room===room.id).map(p=>({x:p.x,y:p.y}));}
+// Respawn is never sudden: first a warning sign/circle shows on the map for a
+// few seconds at the exact spot, then the mob appears there with an effect.
+// If a rider walks close to the warning spot meanwhile, it is postponed and
+// a new far spot is chosen instead of spawning on the rider.
+function scheduleMobRespawn(room,zone,delay){
+  setTimeout(()=>{
+    if(!rooms.has(room.id))return;
+    const types=MOB_TYPES[room.loc];
+    const type=types[Math.floor(Math.random()*types.length)];
+    const point=chooseSpawnPoint(zone,roomPlayerPoints(room));
+    if(!point){scheduleMobRespawn(room,zone,3000);return;} // riders everywhere in the zone: wait
+    const warn={id:'w'+(nextId++),zone,type,x:point.x,y:point.y,at:Date.now(),inMs:MOB_SPAWN_WARN_MS};
+    room.warnings.push(warn);broadcastRoom(room);
+    setTimeout(()=>{
+      if(!rooms.has(room.id))return;
+      room.warnings=room.warnings.filter(w=>w.id!==warn.id);
+      if(minDistTo(point,roomPlayerPoints(room))<MOB_SPAWN_MIN_DIST){
+        broadcastRoom(room);scheduleMobRespawn(room,zone,2000);return;}
+      const mob=spawnMob(room.loc,zone,null,point,type);
+      if(mob)room.mobs.push(mob);
+      broadcastRoom(room);
+    },MOB_SPAWN_WARN_MS);
+  },delay);
+}
 const GATHER_TIME={herb:3,mushroom:4,flower:5,crystal:7};
-function spawnRes(loc){const types=RES_TYPES[loc];const type=types[Math.floor(Math.random()*types.length)];
+const RES_MAX=5; // mushrooms and flowers are scarce now, not a carpet
+function spawnRes(loc,existing){const types=RES_TYPES[loc];const type=types[Math.floor(Math.random()*types.length)];
   const rare=Math.random()<0.16; // a really cool flower: rarer and much slower to gather
-  return{id:'r'+(nextId++),type,rare,x:60+Math.random()*1480,y:60+Math.random()*680};}
-function makeRoom(loc){const room={id:loc+'-'+(nextRoom++),loc,players:new Set(),mobs:[],resources:[]};
-  for(let i=0;i<8;i++)room.mobs.push(spawnMob(loc)); // bigger world, more life in it
-  for(let i=0;i<14;i++)room.resources.push(spawnRes(loc));
+  // spread resources out too: of several random spots keep the one farthest
+  // from the resources already on the map
+  let best=null,bestDist=-1;
+  for(let i=0;i<24;i++){const p={x:60+Math.random()*1480,y:60+Math.random()*680};
+    const d=existing&&existing.length?Math.min(...existing.map(r=>Math.hypot(r.x-p.x,r.y-p.y))):1e9;
+    if(d>bestDist){bestDist=d;best=p;}}
+  return{id:'r'+(nextId++),type,rare,x:best.x,y:best.y};}
+function makeRoom(loc,avoid){const room={id:loc+'-'+(nextRoom++),loc,players:new Set(),mobs:[],resources:[],warnings:[]};
+  for(let i=0;i<8;i++){const mob=spawnMob(loc,i,avoid);if(mob)room.mobs.push(mob);} // one mob per home zone, all over the map, never on the entering rider
+  for(let i=0;i<RES_MAX;i++)room.resources.push(spawnRes(loc,room.resources));
   rooms.set(room.id,room);return room;}
+// Entering a dangerous location also never drops you on top of a mob:
+// pick an entry spot far from every mob (and its ring) when possible.
+function chooseEntryPoint(room){
+  let best={x:800,y:400},bestDist=minDistTo(best,room.mobs);
+  for(let i=0;i<80;i++){const p={x:80+Math.random()*1440,y:80+Math.random()*640};
+    const d=minDistTo(p,room.mobs);if(d>bestDist){bestDist=d;best=p;}}
+  return best;
+}
 function assignRoom(player){
   leaveRoom(player);
   if(!DANGEROUS.has(player.loc)){player.room=null;return null;}
   let open=[...rooms.values()].filter(r=>r.loc===player.loc&&r.players.size<5);
-  let room=open.length?open[Math.floor(Math.random()*open.length)]:makeRoom(player.loc);
-  room.players.add(player.id);player.room=room.id;return room;
+  let room=open.length?open[Math.floor(Math.random()*open.length)]:makeRoom(player.loc,[{x:player.x,y:player.y}]);
+  room.players.add(player.id);player.room=room.id;
+  const entry=chooseEntryPoint(room);player.x=entry.x;player.y=entry.y;
+  return room;
 }
 function leaveRoom(player){if(player.room&&rooms.has(player.room)){const r=rooms.get(player.room);r.players.delete(player.id);if(r.players.size===0)rooms.delete(r.id);}player.room=null;}
-function roomState(room){return{t:'room',room:room.id,loc:room.loc,mobs:room.mobs,resources:room.resources,
+function roomState(room){return{t:'room',room:room.id,loc:room.loc,mobs:room.mobs,resources:room.resources,warnings:room.warnings||[],
   players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level}))};}
 function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)send(ws,roomState(room));}
 setInterval(()=>{ // wander mobs, broadcast interactive rooms
   for(const room of rooms.values()){
     for(const m of room.mobs){m.change-=100;
-      if(m.change<=0){m.tx=60+Math.random()*1480;m.ty=60+Math.random()*680;m.change=2000+Math.random()*3000;}
       const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy)||1,sp=room.loc==='sky'?1.35:1.1; // calm wandering across the bigger world
-      if(d>4){m.x+=dx/d*sp*2.2;m.y+=dy/d*sp*2.2;}}
+      if(m.change<=0||d<=6){ // reached the spot (or wandered long enough): pick a new one in the home zone, sometimes just pause
+        if(Math.random()<0.25){m.tx=m.x;m.ty=m.y;m.change=2000+Math.random()*2500;}
+        else{const t=zonePoint(m.zone||0);m.tx=t.x;m.ty=t.y;m.change=12000+Math.random()*8000;}}
+      else{m.x+=dx/d*sp*2.2;m.y+=dy/d*sp*2.2;}}
     if(room.players.size)broadcastRoom(room);
   }
 },100);
@@ -65,7 +135,7 @@ wss.on('connection',ws=>{
     else if(m.t==='loc'&&LOCATIONS.includes(m.loc)){
       const old=player.loc;player.loc=m.loc;player.x=800;player.y=400;
       const room=assignRoom(player);
-      send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,chat:chats[player.loc],players:presence(player.loc)});
+      send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:chats[player.loc],players:presence(player.loc)});
       if(room)send(ws,roomState(room));
       broadcastPresence(old);broadcastPresence(player.loc);
     }
@@ -81,11 +151,14 @@ wss.on('connection',ws=>{
         const need=(GATHER_TIME[r.type]||4)*(r.rare?2.6:1)*1000;
         const waited=player.gather&&player.gather.id===r.id?Date.now()-player.gather.at:0;
         if(Math.hypot(r.x-player.x,r.y-player.y)<95&&waited>=need*0.88){
-          room.resources.splice(i,1);room.resources.push(spawnRes(room.loc));player.gather=null;
+          room.resources.splice(i,1);player.gather=null;
+          // no instant replacement: a new mushroom/flower grows back slowly
+          setTimeout(()=>{if(rooms.has(room.id)&&room.resources.length<RES_MAX){
+            room.resources.push(spawnRes(room.loc,room.resources));broadcastRoom(room);}},45000+Math.random()*45000);
           send(ws,{t:'collected',kind:r.type,rare:r.rare,n:r.rare?2:1});broadcastRoom(room);}}}
     else if(m.t==='kill'&&player.room&&rooms.has(player.room)){const room=rooms.get(player.room);
-      const i=room.mobs.findIndex(x=>x.id===m.id);if(i>=0){room.mobs.splice(i,1);
-        setTimeout(()=>{if(rooms.has(room.id)){room.mobs.push(spawnMob(room.loc));broadcastRoom(room);}},4000);
+      const i=room.mobs.findIndex(x=>x.id===m.id);if(i>=0){const zone=room.mobs[i].zone||0;room.mobs.splice(i,1);
+        scheduleMobRespawn(room,zone,7000+Math.random()*4000); // warning sign first, then the mob
         broadcastRoom(room);}}
   });
   ws.on('close',()=>{const loc=player.loc;leaveRoom(player);clients.delete(ws);broadcastPresence(loc);});

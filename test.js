@@ -13,6 +13,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('health ok',health==='ok');
   const html=await (await fetch('http://127.0.0.1:'+PORT+'/')).text();
   ok('index served',html.includes('Тамагочи-дракон'));
+  ok('no invisible ambush in client',!html.includes('maybeAmbush')&&!html.includes('ambushTimer')&&html.includes('visibleAggroMob'));
+  ok('danger ring is true aggro radius',html.includes('MOB_AGGRO_R=82')&&html.includes('c.arc(m.x,m.y,MOB_AGGRO_R'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
   ok('room image served',img.status===200);
   for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','map-forest.webp','map-cave.webp','map-sky.webp']){
@@ -30,9 +32,14 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('7 players split into 2+ rooms',Object.keys(counts).length>=2);
   const roomMsg=await waitFor(clients[0],m=>m.t==='room');
   ok('room has mobs',roomMsg&&roomMsg.mobs.length>=3);
-  ok('room has resources',roomMsg&&roomMsg.resources.length>=5);
-  ok('world is 1600x800, mobs/resources spread over it',roomMsg&&roomMsg.mobs.length>=8&&roomMsg.resources.length>=14&&
+  ok('resources are scarce, at most 5',roomMsg&&roomMsg.resources.length>=3&&roomMsg.resources.length<=5);
+  ok('world is 1600x800, mobs/resources inside it',roomMsg&&roomMsg.mobs.length>=8&&
     roomMsg.mobs.every(m=>m.x>=0&&m.x<=1600&&m.y>=0&&m.y<=800)&&roomMsg.resources.every(r=>r.x>=0&&r.x<=1600&&r.y>=0&&r.y<=800));
+  // mobs spread over the whole map: one per 400x400 home zone, not clustered in the middle
+  const mobZones=roomMsg?roomMsg.mobs.map(m=>Math.floor(m.x/400)+Math.floor(m.y/400)*4):[];
+  ok('mobs spread over all 8 map zones',new Set(mobZones).size===8);
+  ok('mobs not concentrated in the middle',roomMsg&&roomMsg.mobs.filter(m=>m.x>600&&m.x<1000&&m.y>300&&m.y<500).length<=2);
+  ok('entry point not on a mob',roomMsg&&roomMsg.players.every(p=>roomMsg.mobs.every(m=>Math.hypot(m.x-p.x,m.y-p.y)>=200)));
   for(const a of ['rider-girl-0.webp','rider-girl-1.webp','rider-girl-2.webp','rider-girl-3.webp','rider-boy-0.webp','rider-boy-1.webp','rider-boy-2.webp','rider-boy-3.webp']){
     const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+a);
     ok('rider sprite served '+a,r.status===200);}
@@ -58,7 +65,25 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   c0.ws.send(JSON.stringify({t:'collect',id:res.id}));
   const col=await waitFor(c0,m=>m.t==='collected');
   ok('collect after gather timer',!!col);
+  await wait(400);
+  const afterCollect=[...c0.msgs].reverse().find(m=>m.t==='room');
+  ok('no instant resource respawn, count drops',afterCollect&&afterCollect.resources.length===rm.resources.length-1);
   ok('resources have rare flag',rm.resources.every(r=>typeof r.rare==='boolean'));
+  // mob respawn: warning sign first, far from every rider, then the mob appears there
+  const beforeKill=[...c0.msgs].reverse().find(m=>m.t==='room');
+  const victim=beforeKill.mobs[0];const mark=c0.msgs.length;
+  c0.ws.send(JSON.stringify({t:'kill',id:victim.id}));
+  let warnMsg=null;
+  for(let i=0;i<400&&!warnMsg;i++){warnMsg=c0.msgs.slice(mark).find(m=>m.t==='room'&&m.warnings&&m.warnings.length);if(!warnMsg)await wait(50);}
+  ok('spawn warning appears before mob',!!warnMsg);
+  const warn=warnMsg&&warnMsg.warnings[0];
+  ok('warning spot at least 260 from every rider',!!warn&&warnMsg.players.every(p=>Math.hypot(warn.x-p.x,warn.y-p.y)>=260));
+  ok('mob not back yet during warning',!!warnMsg&&warnMsg.mobs.length===beforeKill.mobs.length-1);
+  let backMsg=null;
+  for(let i=0;i<200&&!backMsg;i++){backMsg=c0.msgs.slice(mark).find(m=>m.t==='room'&&m.mobs.length===beforeKill.mobs.length&&(!m.warnings||!m.warnings.length));if(!backMsg)await wait(50);}
+  const newMob=backMsg&&backMsg.mobs.find(m=>!beforeKill.mobs.some(o=>o.id===m.id));
+  ok('mob appears after warning at warned spot',!!newMob&&!!warn&&Math.hypot(newMob.x-warn.x,newMob.y-warn.y)<30);
+  ok('spawned mob far from every rider, with spawn effect time',!!newMob&&backMsg.players.every(p=>Math.hypot(newMob.x-p.x,newMob.y-p.y)>=200)&&typeof newMob.spawnAt==='number');
   clients.forEach(c=>c.ws.close());srv.kill();
   console.log(pass+'/'+(pass+fail)+' PASS');
   process.exit(fail?1:0);
