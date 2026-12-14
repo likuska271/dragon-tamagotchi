@@ -80,7 +80,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('pastel dragon arena')&&html.includes('no code-drawn field markings')&&
     !html.includes('perspective lines converging'));
   ok('no battle invitation, orange circle to step into, loot by 30% damage',
-    !html.includes('battleInvite')&&!html.includes('battleJoinBtn')&&
+    !html.includes('battleInvite')&&!html.includes('BattleInvite')&&!html.includes('battleJoinBtn')&&
+    html.includes('connect();arriveLoc(loc)')&&
     html.includes('оранжевый круг')&&html.includes('Приглашений нет')&&
     html.includes('function checkBattleCircles')&&html.includes('function approachBattleCircle')&&
     html.includes('roomBattles')&&html.includes('⚔ БОЙ')&&

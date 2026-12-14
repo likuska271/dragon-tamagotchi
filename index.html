@@ -1110,7 +1110,6 @@ function arriveLoc(id){
   if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');say('Маг','На утёс только на драконе. Накорми его очень хорошо дома и возьми с собой.');return;}
   if(id==='cave'&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
   if(id!=='room'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
-  hideBattleInvite();
   loc=id;S.loc=id;pos={x:WORLD_W/2,y:WORLD_H/2};target=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;
   $('sceneImg').src=LOCS[id].img+'?v=arena2';$('sceneImg').style.filter=LOCS[id].dark?'brightness(.55) saturate(.8)':'';
   $('locTitle').textContent=LOCS[id].name;
@@ -1280,6 +1279,7 @@ function connect(){
   const proto=location.protocol==='https:'?'wss:':'ws:';
   try{ws=new WebSocket(proto+'//'+location.host);}catch(e){$('onlineState').textContent='офлайн';return;}
   ws.onopen=()=>{$('onlineState').textContent='🟢 онлайн';syncProfile(true);sendWS({t:'loc',loc});};
+  ws.onerror=()=>{$('onlineState').textContent='🔴 нет связи, переподключение…';};
   ws.onclose=()=>{$('onlineState').textContent='🔴 нет связи, переподключение…';setTimeout(()=>{if(S)connect();},3000);};
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}
     if(m.t==='welcome')myId=m.id;
@@ -2327,7 +2327,7 @@ function startGame(fresh){ensureRings();if(S.app)S.app.face=0; // face variants 
   loc=S.loc&&LOCS[S.loc]?S.loc:'room';
   if(loc==='sky'&&!S.dragon.accompany)loc='room';
   if(loc==='cave')S.dragon.accompany=false;
-  arriveLoc(loc);connect();refresh();
+  connect();arriveLoc(loc);refresh(); // online first: a scene error must never block the socket
   if(fresh)say('Маг','Вот ты и очнулся, '+S.nick+'. Твой дракон уже ждёт в гнёздышке, но он голоден и спит. Кликни по мне и возьми первый квест, а список локаций справа. Локации идут ступенчато, дорога занимает время.');
   updateHint(true);
 }
