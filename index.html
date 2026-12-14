@@ -185,7 +185,7 @@ const TALENTS={dodge:'кажется, он очень ловкий и часто
 const LOCS={
  room:{name:'🏠 Комната мага',img:'assets/room.webp',safe:true},
  city:{name:'🏘 Город',img:'assets/city.webp',safe:true},
- market:{name:'🛒 Рынок',img:'assets/market.webp',safe:true},
+ market:{name:'🛒 Рынок',img:'assets/market-street.webp',safe:true},
  forest:{name:'🌲 Лес',img:'assets/forest.webp'},
  cave:{name:'🕳 Пещера без дракона',img:'assets/forest.webp',dark:true},
  sky:{name:'☁️ Небесный утёс',img:'assets/sky.webp'}};
@@ -405,6 +405,8 @@ DRAGONS.forEach(d=>loadSprite('dragon-'+d.id));
 Object.keys(MOBS).forEach(m=>loadSprite('mob-'+m));
 ['girl','boy'].forEach(g=>{for(let i=0;i<4;i++)loadSprite('rider-'+g+'-'+i);});
 ['npc-healer','npc-guard','npc-rider-girl','npc-rider-boy'].forEach(loadSprite);
+// market is three picture layers: street (sceneImg) -> moving merchants -> stalls in front
+['smith','armor','food','dragon'].forEach(k=>{loadSprite('market-merchant-'+k);loadSprite('market-stall-'+k);});
 function spriteReady(im){return im&&((im.complete&&im.naturalWidth>0)||im.width>0&&im.tagName==='CANVAS');}
 function drawSprite(c,im,x,y,h,flip){
   if(!spriteReady(im))return false;
@@ -613,7 +615,7 @@ const HOTSPOTS={
  city:[['💗 Лекарь',18,66,()=>healer()],['🛡 Страж',78,66,()=>say('Страж','За городом лес. Там цветочки, грибочки и мобы. На интерактивной карте видно, где они бродят: обходи или нападай сам. В пещеру дракона не пускают — там всадник качается сам.')],
        ['👵 Старейшина',50,72,()=>say('Старейшина','Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Сила и таланты у каждого свои, и цифр мы не пишем: дракон не таблица.')],
        ['⛲ Фонтан',50,52,()=>{S.hp=clamp(S.hp+12,0,maxHp());say('Фонтан','Вода пахнет дождём и мятой. Немного легче.');refresh();}]],
- market:[['🗡 Оружейник',14,58,()=>openShop('smith')],['🛡 Броня',36,58,()=>openShop('armor')],['🍖 Мясо и еда',60,58,()=>openShop('food')],['🐉 Для дракона',84,58,()=>openShop('dragonGear')]],
+ market:[['🗡 Оружейник',14,88,()=>openShop('smith')],['🛡 Броня',36,88,()=>openShop('armor')],['🍖 Мясо и еда',60,88,()=>openShop('food')],['🐉 Для дракона',84,88,()=>openShop('dragonGear')]],
  forest:[['🌸 Цветочки',22,80,()=>gatherPicture('flower')],['🍄 Грибочки',76,80,()=>gatherPicture('mushroom')],['🕳 Пещера',82,42,()=>goLoc('cave')],['🌿 Тропинка глубже',48,70,()=>explore()]],
  cave:[['💎 Кристаллы',24,76,()=>gatherPicture('crystal')],['🍄 Грибы',72,80,()=>gatherPicture('mushroom')],['🌑 Глубже в пещеру',52,62,()=>explore()]],
  sky:[['💎 Кристаллы',20,78,()=>gatherPicture('crystal')],['🌸 Небесные цветы',78,72,()=>gatherPicture('flower')],['☁️ Край утёса',54,58,()=>explore()]]
@@ -857,6 +859,48 @@ $('travelCancel').onclick=()=>{if(!travel)return;travel=null;$('travelOverlay').
 $('resetBtn').onclick=()=>{if(confirm('Начать заново? Персонаж и дракон в этом браузере пропадут.')){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(HINT_KEY);location.reload();}};
 // ---------- scene overlay + interactive map ----------
 let sceneT=0,lastFrame=performance.now(),posSend=0;
+// Three-layer market, exactly as asked: 1) street picture (sceneImg),
+// 2) a moving merchant in each stall, 3) the stall picture drawn over him,
+// so the counter and awning hide his lower body and he lives behind it.
+const MARKET_STALLS=[
+ {kind:'smith',x:134,phase:0.0},
+ {kind:'armor',x:346,phase:1.7},
+ {kind:'food',x:576,phase:3.1},
+ {kind:'dragon',x:806,phase:4.6}];
+function drawLayerSprite(c,im,cx,bottom,h){
+  if(!spriteReady(im))return false;
+  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=h*iw/ih;
+  c.drawImage(im,cx-w/2,bottom-h,w,h);return true;
+}
+function drawMarketLayers(c,t){
+  MARKET_STALLS.forEach((st,i)=>{
+    const merchant=loadSprite('market-merchant-'+st.kind);
+    const stall=loadSprite('market-stall-'+st.kind);
+    // layer 2: the merchant shuffles side to side, bobs and sways;
+    // now and then he leans forward as if showing goods
+    const shuffle=Math.sin(t*0.55+st.phase)*9;
+    const bob=Math.abs(Math.sin(t*1.9+st.phase))*3.5;
+    const lean=Math.max(0,Math.sin(t*0.42+st.phase*1.3))**6*7;
+    const sway=Math.sin(t*1.25+st.phase)*0.028;
+    c.save();
+    c.translate(st.x+shuffle,496-bob+lean*0.35);
+    c.rotate(sway);
+    c.scale(1,1+Math.sin(t*1.9+st.phase)*0.012); // breathing
+    if(!drawLayerSprite(c,merchant,0,0,205))drawNPC(c,0,0,0.95,st.kind==='dragon'?'dragonGear':st.kind,t);
+    c.restore();
+    // soft shadow where the stall meets the street
+    c.fillStyle='#46365330';c.beginPath();c.ellipse(st.x,526,112,15,0,0,7);c.fill();
+    // layer 3: stall with awning, counter and goods over the merchant
+    if(!drawLayerSprite(c,stall,st.x,532,342)){
+      // picture not loaded yet: keep the merchant visible, no flat placeholder
+    }
+    // warm lantern glow breathing over each stall
+    const glow=0.10+0.05*Math.sin(t*2.2+st.phase*2);
+    const g=c.createRadialGradient(st.x,238,8,st.x,238,150);
+    g.addColorStop(0,'rgba(255,214,140,'+glow+')');g.addColorStop(1,'rgba(255,214,140,0)');
+    c.fillStyle=g;c.beginPath();c.arc(st.x,238,150,0,7);c.fill();
+  });
+}
 function drawScene(){
   const c=$('sceneCanvas').getContext('2d');c.clearRect(0,0,960,540);if(!S||battle)return;
   const t=sceneT,def=dragonDef();
@@ -869,7 +913,7 @@ function drawScene(){
   }else if(loc==='city'){
     drawNPC(c,175,455,1.0,'healer',t);drawNPC(c,750,455,1.0,'guard',t);drawNPC(c,480,485,0.95,'elder',t);
   }else if(loc==='market'){
-    drawNPC(c,135,455,0.95,'smith',t);drawNPC(c,345,455,0.95,'armor',t);drawNPC(c,575,455,0.95,'food',t);drawNPC(c,805,455,0.95,'dragonGear',t);
+    drawMarketLayers(c,t);
   }
   // forest / cave / sky pictures stay clean: you and the dragon are on the map
   c.font='bold 15px system-ui';c.textAlign='center';
