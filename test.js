@@ -15,6 +15,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('index served',html.includes('Тамагочи-дракон'));
   ok('no invisible ambush in client',!html.includes('maybeAmbush')&&!html.includes('ambushTimer')&&html.includes('visibleAggroMob'));
   ok('danger ring is true aggro radius',html.includes('MOB_AGGRO_R=82')&&html.includes('c.arc(m.x,m.y,MOB_AGGRO_R'));
+  ok('no spawn text label on the map',!html.includes('скоро '+'моб'));
+  ok('rustle sound before mob appears',html.includes('function playRustle')&&html.includes('seenWarnings')&&html.includes('createBufferSource'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
   ok('room image served',img.status===200);
   for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','map-forest.webp','map-cave.webp','map-sky.webp']){

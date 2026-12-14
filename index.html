@@ -157,7 +157,7 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
       <li>Локации идут ступенчато: дом → город → рынок и лес → пещера и утёс. Дорога занимает время.</li>
       <li>Дом, город и рынок безопасны. В лесу, пещере и на утёсе ходи по интерактивной карте: WASD, стрелками или кликом.</li>
       <li>Собирай цветочки, грибочки и кристаллы: сбор занимает время, крутится кружочек. Напасть во время сбора может только видимый моб, в чьём красном кольце ты стоишь. Редкий цветочек собирается дольше.</li>
-      <li>Красное кольцо вокруг моба — его радиус нападения: зайдёшь внутрь кольца, моб нападёт. Обходи кольца или нападай сам кликом по мобу. Новый моб никогда не появляется внезапно или на тебе: сначала на карте за несколько секунд виден знак ⚠️ и круг «скоро моб…» там, где он появится. В бою управляй всадником кнопками или клавишами, дракон действует сам.</li>
+      <li>Красное кольцо вокруг моба — его радиус нападения: зайдёшь внутрь кольца, моб нападёт. Обходи кольца или нападай сам кликом по мобу. Новый моб никогда не появляется внезапно или на тебе: сначала там, где он появится, на карте виден знак ⚠️, шуршат кусты и слышно шуршание. В бою управляй всадником кнопками или клавишами, дракон действует сам.</li>
       <li>Квесты бери и сдавай магу в комнате: кликни по магу. Голодный дракон спит дома — покорми его мясом, чтобы взять с собой.</li>
     </ul>
     <button class="primary" id="hintOk" type="button">Понятно ✨</button>
@@ -780,6 +780,45 @@ function openShop(kind){
     item('🪶 Удобное седло',110,()=>{S.dragonGear['седло']=true;toast('🪶 Летать на утёс легче.');},S.dragonGear['седло']);}
   card.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+// ---------- rustle sound before a mob appears ----------
+// No label on the map: instead the bushes rustle (synthesized filtered
+// noise, no audio files) where a mob is about to step out. Louder and
+// panned toward the spot when it is closer to you.
+let audioCtx=null,noiseBuf=null;const seenWarnings=new Set();
+function ensureAudio(){try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+}catch(e){}}
+window.addEventListener('pointerdown',ensureAudio);
+window.addEventListener('keydown',ensureAudio);
+function playRustle(w){
+  if(!audioCtx||audioCtx.state!=='running')return; // unlocked by first click/key
+  const t0=audioCtx.currentTime+0.02,dur=2.4;
+  if(!noiseBuf){noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+    const d=noiseBuf.getChannelData(0);let last=0;
+    for(let i=0;i<d.length;i++){const white=Math.random()*2-1;
+      last=(last+0.03*white)/1.03;d[i]=white*0.55+last*1.6;}}
+  const src=audioCtx.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+  src.playbackRate.value=0.9+Math.random()*0.35;
+  const bp=audioCtx.createBiquadFilter();bp.type='bandpass';bp.Q.value=0.6;
+  bp.frequency.setValueAtTime(1300,t0);
+  bp.frequency.linearRampToValueAtTime(2700,t0+dur*0.45);
+  bp.frequency.linearRampToValueAtTime(1600,t0+dur);
+  const hp=audioCtx.createBiquadFilter();hp.type='highpass';hp.frequency.value=450;
+  const dist=Math.hypot(w.x-pos.x,w.y-pos.y);
+  const vol=clamp(0.34-dist/4200,0.07,0.3);
+  const g=audioCtx.createGain();g.gain.setValueAtTime(0.0001,t0);
+  // fluttering envelope, like leaves being pushed aside in bursts
+  for(let s=0;s<=24;s++){const tt=t0+dur*s/24;
+    const env=Math.sin(Math.PI*s/24);
+    g.gain.linearRampToValueAtTime(Math.max(0.0001,vol*env*(0.35+Math.random()*0.65)),tt);}
+  g.gain.linearRampToValueAtTime(0.0001,t0+dur+0.1);
+  let out=g;
+  if(audioCtx.createStereoPanner){const pan=audioCtx.createStereoPanner();
+    pan.pan.value=clamp((w.x-pos.x)/800,-0.8,0.8);g.connect(pan);out=pan;}
+  src.connect(bp);bp.connect(hp);hp.connect(g);out.connect(audioCtx.destination);
+  src.start(t0);src.stop(t0+dur+0.15);
+}
 // ---------- online ----------
 function sendWS(obj){if(ws&&ws.readyState===1)ws.send(JSON.stringify(obj));}
 function connect(){
@@ -794,6 +833,11 @@ function connect(){
     else if(m.t==='presence'){if(m.loc===loc){presenceList=m.players;drawPresence();}}
     else if(m.t==='chat')addChat(m.msg);
     else if(m.t==='room'){roomId=m.room;roomPlayers=m.players;roomMobs=m.mobs;roomRes=m.resources;roomWarnings=m.warnings||[];
+      // a new spawn warning on the interactive map: bushes rustle there
+      roomWarnings.forEach(w=>{if(seenWarnings.has(w.id))return;seenWarnings.add(w.id);
+        if(!LOCS[loc].safe&&(w.at+(w.inMs||3500))-Date.now()>800)playRustle(w);});
+      if(seenWarnings.size>80){const keep=new Set(roomWarnings.map(w=>w.id));
+        seenWarnings.forEach(id=>{if(!keep.has(id))seenWarnings.delete(id);});}
       $('roomInfo').textContent='· комната до пяти: вас '+roomPlayers.length;}
     else if(m.t==='collected'){S[m.kind]+=m.n||1;toast('Находка: '+({herb:'🌿 трава',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'})[m.kind]+(m.rare?' ×2, редкая!':''));
       if(m.kind==='herb'||m.kind==='flower')questProgress('herb',1);refresh();}
@@ -964,8 +1008,9 @@ function drawMap(){
     c.fillText({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎'}[r.type]||'✦',r.x,r.y+14+bob);
     if(r.rare){c.font='17px system-ui';c.fillText('✨',r.x+17,r.y-16+bob);}
     c.textAlign='left';});
-  // spawn warnings: a sign and a shrinking circle show for a few seconds
-  // exactly where a mob is about to appear, so it never pops in suddenly
+  // spawn warnings: a sign, a shrinking circle and rustling bushes show
+  // for a few seconds exactly where a mob is about to appear (no text
+  // label), so it never pops in suddenly; a rustle sound plays too
   roomWarnings.forEach((w,idx)=>{
     const left=clamp(1-(Date.now()-w.at)/(w.inMs||3500),0,1);
     const pu=MOB_AGGRO_R*(0.55+0.45*left)+Math.sin(t*7+idx)*4;
@@ -976,10 +1021,15 @@ function drawMap(){
     c.beginPath();c.arc(w.x,w.y,pu,0,7);c.stroke();c.setLineDash([]);
     c.strokeStyle='rgba(192,57,75,0.9)';c.lineWidth=5;
     c.beginPath();c.arc(w.x,w.y,34,-Math.PI/2,-Math.PI/2+Math.PI*2*left);c.stroke();
-    c.font='34px system-ui';c.textAlign='center';
+    // bushes rustle and shake where the mob is about to step out
+    c.textAlign='center';
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2+idx;
+      const jx=Math.sin(t*17+i*2.3+idx)*4,jy=Math.cos(t*15+i*1.7)*3;
+      c.font=(26+(i%2)*8)+'px system-ui';
+      c.fillText(i%2?'🍃':'🌿',w.x+Math.cos(a)*44+jx,w.y+Math.sin(a)*30+12+jy);}
+    c.font='34px system-ui';
     c.fillText('⚠️',w.x,w.y+2+Math.sin(t*6+idx)*3);
-    c.font='bold 17px system-ui';c.fillStyle='#8a4b08';
-    c.fillText('скоро моб…',w.x,w.y+58);c.textAlign='left';});
+    c.textAlign='left';});
   // danger rings: the red circle is the mob's true attack radius (MOB_AGGRO_R).
   // Step inside it and the mob attacks, so the ring is big and clear, and it
   // flares up when you are close to the edge.
