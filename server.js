@@ -41,7 +41,7 @@ function cleanProfile(m,player){
   player.dragonLevel=clampInt(m.dragonLevel||1,1,99);
   const app=m.app||{};
   player.app={gender:app.gender==='boy'?'boy':'girl',hair:clampInt(app.hair,0,3),
-    color:clampInt(app.color,0,8),face:clampInt(app.face,0,2)};
+    color:clampInt(app.color,0,8),face:0};
   player.armor={};ARMOR_KEYS.forEach(k=>{if(m.armor&&m.armor[k])player.armor[k]=true;});
   player.sword=!!m.sword;
   player.shield=clampInt(m.shield,0,3);

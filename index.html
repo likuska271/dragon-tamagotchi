@@ -67,13 +67,9 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 #mageMenu{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#463653;color:#fff;padding:12px 18px;border-radius:99px;z-index:50;transition:.3s;max-width:92vw;text-align:center}
 #toast.show{transform:translateX(-50%)}
-#hintOverlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:#46365355;backdrop-filter:blur(2px)}
-#hintCard{position:relative;max-width:560px;width:100%;max-height:88vh;overflow:auto}
-#hintCard h2{margin:2px 42px 10px 0;color:#6b4f8f;font-size:26px}
-#hintCard ul{margin:0 0 16px;padding-left:22px;line-height:1.55}
-#hintCard li{margin:8px 0}
-#hintClose{position:absolute;top:12px;right:12px;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1}
-#hintOk{width:100%}
+#hintBar{display:flex;align-items:flex-start;gap:10px;background:url('assets/ui-texture.webp') center/cover,#fffdf8;border:2px solid #e6d3ae;border-radius:18px;box-shadow:0 8px 22px #5b477030;padding:11px 12px 11px 15px;line-height:1.45;color:#5b4770}
+#hintText{flex:1}
+#hintClose{flex:0 0 auto;width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;line-height:1}
 #bagBtn{display:flex;align-items:center;gap:9px;margin:10px auto 2px;font-size:17px;padding:10px 22px}
 .bagIco{width:26px;height:26px;flex:0 0 auto}
 #bagCard h2{display:flex;align-items:center;gap:10px}
@@ -125,7 +121,6 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
       <div style="height:14px"></div><label>Пол</label><div class="optRow" id="genderRow"></div>
       <label>Причёска</label><div class="optRow" id="hairRow"></div>
       <label>Цвет волос</label><div class="optRow" id="colorRow"></div>
-      <label>Лицо</label><div class="optRow" id="faceRow"></div>
       <button class="primary" id="createBtn" style="width:100%;font-size:19px;padding:15px">Начать путь всадника ✨</button>
       <p class="small">Персонаж сохранится в этом браузере. Регистрация и база будут позже.</p>
     </div>
@@ -178,6 +173,7 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
     <div class="card"><b>Куда пойти</b><div id="locList"></div></div>
     <div class="card" id="mapCard"><b>Интерактив локации</b> <span class="small" id="roomInfo"></span>
       <canvas id="map" width="1600" height="800"></canvas></div>
+    <div id="hintBar" class="hidden" role="status"><span id="hintText"></span><button id="hintClose" type="button" aria-label="Закрыть подсказку" title="Закрыть">✕</button></div>
     <div class="card"><b>Твой всадник</b><canvas id="charCanvas" width="360" height="400" style="display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:9/10"></canvas><div id="charText" class="small" style="text-align:center;color:#463653;font-size:15px"></div><button id="bagBtn" type="button" title="Открыть сумку"><svg class="bagIco" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 8c2 4 12 4 14 0l-2 8c7 3 11 9 11 17 0 8-7 11-16 11S8 41 8 33c0-8 4-14 11-17z" fill="#b08968" stroke="#7f5a3d" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 17c5 3 11 3 16 0" fill="none" stroke="#7f5a3d" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="31" r="4" fill="#e8c37a" stroke="#a97c2f" stroke-width="2"/></svg>Сумка</button></div>
     <div class="card"><b>Квест мага</b><div id="questText" class="small" style="color:#463653;font-size:15px"></div></div>
     <div class="card"><b>Твой дракон</b><div id="dragonText" class="small" style="color:#463653;font-size:15px"></div></div>
@@ -226,28 +222,12 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
     <button id="profileBack" type="button" style="margin-top:14px">↩ Все всадники онлайн</button>
   </div>
 </div>
-<div id="hintOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
-  <div class="card" id="hintCard">
-    <button id="hintClose" type="button" aria-label="Закрыть подсказки" title="Закрыть">✕</button>
-    <h2 id="hintTitle">🐉 Подсказки всаднику</h2>
-    <ul>
-      <li>Локации идут ступенчато: дом → город → рынок и лес → пещера и утёс. Дорога занимает время.</li>
-      <li>Дом, город и рынок безопасны. В лесу, пещере и на утёсе ходи по интерактивной карте: WASD, стрелками или кликом. На карте есть входы-выходы в конце тропинок с указателями: подойдёшь к выходу — уйдёшь в соседнюю локацию, дорога займёт то же время, что и через меню «Куда пойти».</li>
-      <li>Цветочки, грибочки и кристаллы растут только на интерактивной карте, на картинке локации их нет. Сбор занимает время, крутится кружочек. Редкий цветочек собирается дольше.</li>
-      <li>Красное кольцо вокруг существа — его радиус нападения: зайдёшь внутрь кольца, начнётся отсчёт, и через две секунды существо нападёт. Выйдешь из кольца раньше — нападения не будет. Дальнее существо не нападает. Обходи кольца или нападай сам кликом по существу. Новое существо никогда не появляется внезапно или на тебе: сначала там, где оно появится, на карте виден знак ⚠️, шуршат кусты и слышно шуршание. Бой идёт на косоугольной арене: бегай вверх, вниз, влево и вправо (WASD или стрелки), оббегай соперников слева и справа, прыгай на пробел через удары, блок — Shift, удары — J, K, L. Существа рядом на интерактивной карте присоединяются к бою, не всегда один на один. Дракон действует сам.</li>
-      <li>С монстров падает лут в сумку, чаще всего кольца, иногда щит. Щит можно и купить в лавке брони: он надевается в своё окошечко у всадника и смягчает удары, защита написана словами. На одну руку надеваются три кольца: открой сумку под окном всадника и кликни по кольцу или щиту. Бонусы написаны словами, без цифр.</li>
-      <li>Кнопка «👥 Онлайн» сверху показывает всех всадников в игре и их уровни. Чат один на весь мир: рядом с ником видно, где автор сейчас, история при переходах между локациями не стирается. Кликни по всаднику в списке или у чата — откроется его страничка с внешностью, драконом и надетым снаряжением.</li>
-      <li>Квесты бери и сдавай магу в комнате: кликни по магу. Голодный дракон спит дома — покорми его мясом, чтобы взять с собой. У лекаря в городе продаётся банка здоровья: она лежит в сумке, а при использовании выбираешь, кого лечить — себя или дракона.</li>
-    </ul>
-    <button class="primary" id="hintOk" type="button">Понятно ✨</button>
-  </div>
-</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
 const SAVE_KEY='dragonTamagotchiSaveV1';
-const HINT_KEY='dragonTamagotchiHintsV1';
+const HINT_KEY='dragonTamagotchiHintsV2';
 const HAIR_COLORS=['#6b4632','#2e2a33','#e8c37a','#b5523c','#e8a7bf','#7fb6d9','#8fd0a5','#a78bdb','#f2f2f2'];
 const DRAGONS=[
  {id:'red',name:'красный',color:'#e56b6b',dark:'#b54444',belly:'#ffe3c2',island:'вулканического острова',story:'Он греется у огня и фыркает искрами, когда доволен.',habit:'любит тепло и горячую еду'},
@@ -436,26 +416,79 @@ let pos={x:800,y:400}, target=null, keys={}, battle=null, lastSave=0, locEnterAt
 let gatherSuppress=null;const gatheredIds=new Set(); // after one gather ring, never start a second one on the same spot
 let editor={gender:'girl',hair:0,color:0,face:0};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3400);}
-// Hints live in their own closable window. Count shows/closes in localStorage:
-// once the player has closed it twice (read it a couple of times), never show it again.
-let hintShownThisSession=false;
-function hintState(){try{const h=JSON.parse(localStorage.getItem(HINT_KEY))||{};return{shows:+h.shows||0,closes:+h.closes||0};}catch(e){return{shows:0,closes:0};}}
-function saveHintState(h){try{localStorage.setItem(HINT_KEY,JSON.stringify(h));}catch(e){}}
-function maybeShowHints(){
-  if(hintShownThisSession)return;
-  const h=hintState();
-  if(h.closes>=2)return;
-  hintShownThisSession=true;h.shows++;saveHintState(h);
-  $('hintOverlay').classList.remove('hidden');
+// Hints are NOT one giant window with everything at once. One small
+// situational hint at a time, in a strip under the map, closable with
+// the cross. Closing marks that hint as read forever; the next one
+// only comes a little later or in a new situation, never a dump.
+const HINT_COOLDOWN_MS=15000;
+const HINTS=[
+ {id:'battle',urgent:true,when:()=>!!battle,
+  text:'⚔ Бой: бегай WASD во все стороны, оббегай соперников слева и справа, прыгай на пробел через удары. Блок — Shift, удары — J, K, L. Дракон действует сам.'},
+ {id:'questReady',when:()=>S.questState==='ready'&&loc!=='room',
+  text:'📜 Квест выполнен. Вернись домой к магу и сдай его: сам он не засчитается, маг похвалит и даст следующий.'},
+ {id:'dragonHungry',when:()=>loc==='room'&&S.dragon.hunger<35,
+  text:'🍖 Голодный дракон спит дома и с собой не пойдёт. Покорми его мясом из миски.'},
+ {id:'bagLoot',when:()=>((S.bagRings||[]).length||(S.bagShields||[]).length||S.healthJar>0),
+  text:'🧺 В сумке под окном всадника лежит добыча: на одну руку три кольца на руку, щит надевается кликом оттуда же, а банка здоровья лечит тебя или дракона — кого выберешь.'},
+ {id:'forestRing',when:()=>loc==='forest',
+  text:'🔴 Красное кольцо вокруг зверя — радиус нападения. Простоишь внутри две секунды — нападёт, выйдешь раньше — нет. Дальний зверь не нападает.'},
+ {id:'cave',when:()=>loc==='cave',
+  text:'🕳 В пещеру дракона не пускают: здесь качается сам всадник. Выход в лес — в конце тропинки слева.'},
+ {id:'sky',when:()=>loc==='sky',
+  text:'☁️ На Небесном утёсе растёт дракон. Сюда пешком не попасть, только на сытом драконе.'},
+ {id:'gather',when:()=>!LOCS[loc].safe,
+  text:'🌸 Цветы, грибы и кристаллы растут только на интерактивной карте. Сбор занимает время, крутится кружочек, редкая находка собирается дольше.'},
+ {id:'exits',when:()=>!LOCS[loc].safe,
+  text:'🪧 В конце тропинок на карте выходы с указателями. Подойдёшь к выходу — уйдёшь в соседнюю локацию, можно и через меню «Куда пойти», дорога та же.'},
+ {id:'rustle',when:()=>!LOCS[loc].safe,
+  text:'🌿 Новое существо не появляется внезапно: сначала знак ⚠️ на карте и шуршание кустов там, где оно выйдет. На тебе оно никогда не появится.'},
+ {id:'mageQuest',when:()=>loc==='room'&&S.questState==='none',
+  text:'🧙 Кликни по магу, чтобы взять квест. Сдавать квесты тоже ему, лично.'},
+ {id:'dragonHome',when:()=>loc==='room'&&S.dragon.hunger>=35,
+  text:'🐉 Кнопка у гнёздышка: взять дракона с собой или оставить дома спать. С собой он бодрый и подпрыгивает, дома свернётся и уснёт.'},
+ {id:'city',when:()=>loc==='city',
+  text:'🏘 Город безопасен. У лекаря банка здоровья, страж и старейшина расскажут про лес и драконов — кликай по ним.'},
+ {id:'market',when:()=>loc==='market',
+  text:'🛒 На рынке меч, броня по частям и щит, дорогое мясо и снаряжение дракона. Травы, грибы и кристаллы продавай в лавке еды.'},
+ {id:'roads',when:()=>loc==='room'||loc==='city',
+  text:'🚶 Локации идут ступенчато: дом → город → рынок и лес → пещера и утёс. Дорога занимает время.'},
+ {id:'worldChat',when:()=>presenceList.length>1||loc==='city'||loc==='market',
+  text:'🌍 Чат один на весь мир: рядом с ником видно, где автор сейчас, история при переходах не стирается.'},
+ {id:'online',when:()=>presenceList.length>1,
+  text:'👥 Кнопка «Онлайн» сверху — все всадники в игре. Кликни по всаднику, чтобы посмотреть его страничку: внешность, дракона и надетое.'}];
+let currentHintId=null,hintCooldownUntil=0,hintTimer=null;
+function seenHints(){try{const h=JSON.parse(localStorage.getItem(HINT_KEY));return Array.isArray(h)?h:[];}catch(e){return[];}}
+function markHintSeen(id){const seen=seenHints();if(!seen.includes(id)){seen.push(id);
+  try{localStorage.setItem(HINT_KEY,JSON.stringify(seen));}catch(e){}}}
+function relevantHint(){const seen=seenHints();
+  return HINTS.find(h=>!seen.includes(h.id)&&h.when())||null;}
+function hideHint(){currentHintId=null;const bar=$('hintBar');if(bar)bar.classList.add('hidden');}
+function updateHint(force){
+  if(!S||$('game').classList.contains('hidden'))return;
+  const cand=relevantHint();
+  if(currentHintId){
+    const cur=HINTS.find(h=>h.id===currentHintId);
+    // keep the hint being read while it still fits the situation,
+    // unless an urgent one (battle) has to take its place
+    if(cur&&cur.when()&&!(cand&&cand.urgent&&cand.id!==currentHintId))return;
+    hideHint(); // situation changed: the old hint is not marked read
+  }
+  if(!cand)return;
+  if(!force&&!cand.urgent&&Date.now()<hintCooldownUntil){
+    clearTimeout(hintTimer);hintTimer=setTimeout(()=>updateHint(),hintCooldownUntil-Date.now()+60);
+    return;}
+  currentHintId=cand.id;
+  $('hintText').textContent='💡 '+cand.text;
+  $('hintBar').classList.remove('hidden');
 }
-function closeHints(){
-  if($('hintOverlay').classList.contains('hidden'))return;
-  $('hintOverlay').classList.add('hidden');
-  const h=hintState();h.closes++;saveHintState(h);
+function closeHint(){
+  if(!currentHintId)return;
+  markHintSeen(currentHintId);hideHint();
+  hintCooldownUntil=Date.now()+HINT_COOLDOWN_MS; // next hint only a little later
+  clearTimeout(hintTimer);hintTimer=setTimeout(()=>updateHint(),HINT_COOLDOWN_MS+60);
 }
-$('hintClose').onclick=closeHints;
-$('hintOk').onclick=closeHints;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeHints();closeProfile();$('onlineOverlay').classList.add('hidden');}});
+$('hintClose').onclick=closeHint;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeProfile();$('onlineOverlay').classList.add('hidden');}});
 function dragonDef(){return DRAGONS.find(d=>d.id===S.dragon.colorId)||DRAGONS[2];}
 function save(){if(S)localStorage.setItem(SAVE_KEY,JSON.stringify(S));}
 function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){return null;}}
@@ -489,12 +522,10 @@ function drawRiderCode(c,x,y,s,app,pose,armor){
   if(armor&&armor.helmet){c.fillStyle='#aebbd2';c.beginPath();c.arc(2,-158,34,Math.PI,0);c.lineTo(36,-148);c.lineTo(-32,-148);c.fill();c.fillStyle='#7d8aa5';c.fillRect(-4,-196,10,18);}
   // face
   c.fillStyle='#463653';
-  if(app.face===2){c.strokeStyle='#463653';c.lineWidth=3;c.beginPath();c.arc(-8,-148,5,Math.PI,0);c.arc(15,-148,5,Math.PI,0);c.stroke();}
-  else{c.beginPath();c.ellipse(-8,-148,4,6,0,0,7);c.ellipse(15,-148,4,6,0,0,7);c.fill();
-    c.fillStyle='#fff';c.beginPath();c.arc(-9,-150,1.6,0,7);c.arc(14,-150,1.6,0,7);c.fill();}
+  c.beginPath();c.ellipse(-8,-148,4,6,0,0,7);c.ellipse(15,-148,4,6,0,0,7);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.arc(-9,-150,1.6,0,7);c.arc(14,-150,1.6,0,7);c.fill();
   c.fillStyle='#f5a9b8aa';c.beginPath();c.ellipse(-19,-136,7,4,0,0,7);c.ellipse(25,-136,7,4,0,0,7);c.fill();
   c.strokeStyle='#a35d6b';c.lineWidth=3;c.beginPath();c.arc(4,-136,7,0.15*Math.PI,0.85*Math.PI);c.stroke();
-  if(app.face===1){c.fillStyle='#c98a5a';[[-16,-140],[-12,-134],[22,-140]].forEach(p=>{c.beginPath();c.arc(p[0],p[1],1.5,0,7);c.fill();});}
   // front arm: punch / sword / block / idle
   const ax=22,ay=-108;let hx=38,hy=-72;
   if(punch>0){hx=38+punch*46;hy=-104;}
@@ -656,10 +687,8 @@ function drawRider(c,x,y,s,app,pose,armor){
   const ok=drawSprite(c,riderSprite(app),0,0,h,face<0);
   c.restore();
   if(!ok){drawRiderCode(c,x,y,s,app,pose,armor);return;}
-  // face variants + armor hints over the picture
+  // armor hints over the picture; the face is the sprite's own, no dots
   const headY=y-h*0.82,headX=x;
-  if(app.face===1){c.fillStyle='#c98a5a';[[-13,-2],[-8,3],[12,-2]].forEach(p=>{c.beginPath();c.arc(headX+p[0]*s,headY+p[1]*s,1.8*s,0,7);c.fill();});}
-  if(app.face===2){c.strokeStyle='#463653';c.lineWidth=2.4*s;c.beginPath();c.arc(headX-11*s,headY,5*s,Math.PI,0);c.arc(headX+11*s,headY,5*s,Math.PI,0);c.stroke();}
   if(armor&&armor.helmet){c.fillStyle='#aebbd2';c.beginPath();c.arc(headX,headY-8*s,30*s,Math.PI,0);c.lineTo(headX+30*s,headY-2*s);c.lineTo(headX-30*s,headY-2*s);c.fill();
     c.fillStyle='#7d8aa5';c.fillRect(headX-3*s,headY-46*s,7*s,16*s);}
   if(armor&&armor.armor){c.strokeStyle='#8fa0b8';c.lineWidth=3*s;rr(c,x-27*s,y-h*0.58,54*s,h*0.30,12*s);c.stroke();}
@@ -670,24 +699,36 @@ function drawRider(c,x,y,s,app,pose,armor){
   if(pose.block>0){c.fillStyle='#b9c9dedd';rr(c,x+face*30*s-9*s,y-h*0.72,18*s,h*0.42,9*s);c.fill();c.strokeStyle='#7d8aa5';c.stroke();}
 }
 function drawDragon(c,x,y,s,def,pose){
-  pose=pose||{};const h=150*s,face=pose.face||1,bob=pose.sleep?0:Math.sin(pose.t||0)*4*s;
+  pose=pose||{};const h=150*s,face=pose.face||1,
+    bob=pose.sleep?0:pose.ready?-Math.abs(Math.sin((pose.t||0)*5.2))*11*s:Math.sin(pose.t||0)*4*s;
   // picture dragon faces left, flip when it should face right
   const im=loadSprite('dragon-'+def.id);
   if(pose.lively&&spriteReady(im)){
-    // alive in his room: breathes, shuffles from foot to foot, sways and
-    // wags his tail (the tail part of the picture turns around its base)
+    // alive in his room. Left at home he sleeps curled up in the nest
+    // (squashed down, tail wrapped round, slow breathing, Zzz rising).
+    // Taken with you he is awake and ready: hopping up and down,
+    // rocking, tail wagging, little notes floating — la-la-la.
     const t=pose.t||0,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=h*iw/ih;
     const awake=!pose.sleep;
     const breath=Math.sin(t*(awake?2.1:1.1));
-    const shuffle=awake?Math.sin(t*0.9)*7*s:0;
-    const step=awake?Math.abs(Math.sin(t*2.6))*3.5*s:0;
+    const hop=awake?Math.abs(Math.sin(t*5.2))*17*s:0;
+    const shuffle=awake?Math.sin(t*2.6)*5*s:0;
     c.save();c.translate(x+shuffle,y);
     c.fillStyle='#00000026';c.beginPath();c.ellipse(0,3,w*0.34,Math.max(4,h*0.035),0,0,7);c.fill();
-    c.translate(0,-step);c.rotate(awake?Math.sin(t*1.7)*0.022:Math.sin(t*1.1)*0.008);
-    c.scale(1+breath*0.012,1+breath*0.02); // breathing, feet stay on the floor
+    if(!awake){ // nest cushion under the curled-up dragon
+      c.fillStyle='#e8d3ac';c.beginPath();c.ellipse(0,2,w*0.42,h*0.075,0,0,7);c.fill();
+      c.fillStyle='#d9bd8a';c.beginPath();c.ellipse(0,4,w*0.36,h*0.055,0,0,7);c.fill();
+      c.strokeStyle='#b99a68';c.lineWidth=2*s;
+      for(let i=-2;i<=2;i++){c.beginPath();c.arc(i*w*0.13,3,w*0.10,0.15*Math.PI,0.85*Math.PI);c.stroke();}}
+    c.translate(0,-hop);
+    c.rotate(awake?Math.sin(t*5.2)*0.045:0.055+Math.sin(t*1.1)*0.01);
+    if(awake)c.scale(1+Math.sin(t*5.2)*0.02,1-Math.sin(t*5.2)*0.025+breath*0.008);
+    else c.scale(1.15+breath*0.015,0.77+breath*0.02); // curled up low, breathing slowly
     const bx=w*0.08,by=-h*0.24; // tail base
-    // tail first, wagging around its base
-    c.save();c.translate(bx,by);c.rotate(Math.sin(t*(awake?3.2:1.2))*(awake?0.13:0.04));c.translate(-bx,-by);
+    // tail first: he wags his tail when ready, wraps it round him asleep
+    c.save();c.translate(bx,by);
+    c.rotate(awake?Math.sin(t*3.2)*0.16:0.38+Math.sin(t*1.1)*0.04);
+    c.translate(-bx,-by);
     c.beginPath();c.moveTo(w*0.02,-h*0.46);c.lineTo(w/2,-h*0.52);c.lineTo(w/2,0);c.lineTo(w*0.10,0);
     c.quadraticCurveTo(w*0.02,-h*0.20,w*0.02,-h*0.46);c.closePath();c.clip();
     c.drawImage(im,-w/2,-h,w,h);c.restore();
@@ -697,16 +738,28 @@ function drawDragon(c,x,y,s,def,pose){
     c.quadraticCurveTo(w*0.04,-h*0.14,w*0.10,0);c.lineTo(-w/2,0);c.closePath();c.clip();
     c.drawImage(im,-w/2,-h,w,h);c.restore();
     c.restore();
-    if(awake){ // little breath puffs from the snout
+    if(awake){ // breath puffs and floating notes: ready, la-la-la
       const ph=(t*0.55)%1;
       if(ph<0.45){c.save();c.globalAlpha=0.35*(1-ph/0.45);c.fillStyle='#ffffff';
-        c.beginPath();c.arc(x+shuffle-w*0.50-ph*16*s,y-h*0.66-ph*7*s,(3+ph*7)*s,0,7);c.fill();c.restore();}}
+        c.beginPath();c.arc(x+shuffle-w*0.50-ph*16*s,y-hop-h*0.66-ph*7*s,(3+ph*7)*s,0,7);c.fill();c.restore();}
+      c.save();c.textAlign='center';
+      for(let i=0;i<3;i++){const np=(t*0.45+i/3)%1;
+        c.globalAlpha=Math.sin(Math.PI*np)*0.9;
+        c.fillStyle=i%2?'#e99bb4':'#7a5a9a';
+        c.font='bold '+Math.round((17+np*9)*s)+'px Georgia';
+        c.fillText(i%2?'♫':'♪',x+shuffle+(-52+i*46+Math.sin(t*2+i*2)*7)*s,y-hop-h*0.98-np*44*s);}
+      c.restore();c.textAlign='left';}
   }else{
     const ok=drawSprite(c,im,x,y+bob,h,face>0);
     if(!ok){drawDragonCode(c,x,y,s,def,pose);return;}
   }
-  if(pose.sleep){c.fillStyle='#7a5a9a';c.font='bold '+Math.round(24*s)+'px Georgia';c.fillText('z',x+52*s,y-h*0.92);
-    c.font='bold '+Math.round(17*s)+'px Georgia';c.fillText('z',x+70*s,y-h*1.04);}
+  if(pose.sleep){ // Zzz rising one after another over his head
+    const t=pose.t||0;c.save();c.textAlign='center';
+    for(let i=0;i<3;i++){const ph=(t*0.32+i/3)%1;
+      c.globalAlpha=Math.sin(Math.PI*ph)*0.95;c.fillStyle='#7a5a9a';
+      c.font='bold '+Math.round((15+ph*17)*s)+'px Georgia';
+      c.fillText('Z',x+(-54+ph*30)*s,y-h*0.80-ph*52*s);}
+    c.restore();c.textAlign='left';}
   if(pose.fire>0){const mx=x+face*h*0.62,my=y-h*0.72;
     const g=c.createRadialGradient(mx,my,2,mx+face*70*s,my,80*s*pose.fire);
     g.addColorStop(0,'#fff3b0');g.addColorStop(.45,'#f6a24b');g.addColorStop(1,'#e56b6b00');
@@ -736,7 +789,6 @@ function optButtons(el,items,get,set){el.innerHTML='';items.forEach((it,i)=>{con
 function refreshEditor(){
   optButtons($('genderRow'),['♀ Девочка','♂ Мальчик'],()=>editor.gender==='girl'?0:1,i=>editor.gender=i?'boy':'girl');
   optButtons($('hairRow'),['Хвостик','Длинные','Два пучка','Короткие'],()=>editor.hair,i=>editor.hair=i);
-  optButtons($('faceRow'),['😊 Милое','🌸 Веснушки','😌 Сонное'],()=>editor.face,i=>editor.face=i);
   const cr=$('colorRow');cr.innerHTML='';HAIR_COLORS.forEach((col,i)=>{const b=document.createElement('button');b.className='swatch'+(editor.color===i?' sel':'');b.style.background=col;b.title='цвет волос';
     b.onclick=()=>{editor.color=i;refreshEditor();};cr.appendChild(b);});
   const c=$('preview').getContext('2d');c.clearRect(0,0,600,600);
@@ -853,10 +905,13 @@ function refresh(){
     S.questState==='ready'?'<b>✅ Квест выполнен!</b><br>'+q.text+'<br>Вернись домой к магу и сдай квест, чтобы получить награду и следующий.':
     ('<b>'+q.text+'</b>'+(q.need<999?'<br>Прогресс: '+Math.min(S.questCount,q.need)+' / '+q.need:'')+'<br>Награда: '+q.reward+'<br><span class="small">Сделаешь — сдай квест магу в комнате.</span>');
   $('dragonText').innerHTML='<b>'+def.name[0].toUpperCase()+def.name.slice(1)+' дракон</b> с '+def.island+'.<br>'+def.story+'<br>Он '+def.habit+'.<br>'+
-    (S.dragon.hunger<35?'🍖 Он голоден и спит дома. Покорми мясом из миски — мясо дорогое, добывай у зверей или покупай на рынке.':
-     S.dragon.awake?'Он сыт и бодрствует. Кликни по нему дома, чтобы взять с собой или оставить дома.':'Он отдыхает дома.')+
+    (S.dragon.hunger<35?'🍖 Он голоден, свернулся дома и спит. Zzz… Покорми мясом из миски — мясо дорогое, добывай у зверей или покупай на рынке.':
+     S.dragon.accompany?'Он с тобой: бодрый, подпрыгивает, ля-ля-ля. Дома кнопкой у гнёздышка можно оставить его спать.':
+     S.dragon.awake?'Он сыт, бодрый и подпрыгивает дома: ля-ля-ля, готов! Кнопка «Взять дракона с собой» у гнёздышка.':
+     'Он свернулся дома и спит. Zzz… Кнопка «Взять дракона с собой» у гнёздышка его разбудит.')+
     '<br><br><b>Наблюдения мага:</b><br>'+talentWords();
-  renderBag();syncProfile();
+  renderBag();syncProfile();updateHint();
+  if(!$('game').classList.contains('hidden'))buildHotspots(); // dragon button label follows his state
   document.querySelectorAll('.locBtn').forEach(b=>b.classList.toggle('sel',b.dataset.loc===loc));
   save();
 }
@@ -921,12 +976,12 @@ $('healOverlay').addEventListener('click',e=>{if(e.target.id==='healOverlay')$('
 // No flowers/mushrooms/crystals on the location picture: resources grow
 // only on the interactive map, where you walk up to them and gather.
 const HOTSPOTS={
- room:[['🧙 Маг',49,66,()=>talkMage()],['🍖 Миска',64,78,()=>feedDragon()],['🛏 Кровать',18,72,()=>rest()],['🪺 Гнёздышко',84,82,()=>dragonHome()],['🚪 Дверь в город',57,40,()=>goLoc('city')]],
+ room:[['🧙 Маг',49,66,()=>talkMage()],['🍖 Миска',64,78,()=>feedDragon()],['🛏 Кровать',18,72,()=>rest()],['__dragonHome__',80,82,()=>dragonHome()],['🚪 Дверь в город',57,40,()=>goLoc('city')]],
  city:[['💗 Лекарь',18,66,()=>healer()],['🛡 Страж',78,66,()=>say('Страж','За городом лес. Там цветочки, грибочки и звери. На интерактивной карте видно, где они бродят: обходи или нападай сам. В пещеру дракона не пускают — там всадник качается сам.')],
        ['👵 Старейшина',50,72,()=>say('Старейшина','Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Сила и таланты у каждого свои, и цифр мы не пишем: дракон не таблица.')],
        ['⛲ Фонтан',50,52,()=>{S.hp=clamp(S.hp+12,0,maxHp());say('Фонтан','Вода пахнет дождём и мятой. Немного легче.');refresh();}]],
  market:[['🗡 Оружейник',14,88,()=>openShop('smith')],['🛡 Броня',36,88,()=>openShop('armor')],['🍖 Мясо и еда',60,88,()=>openShop('food')],['🐉 Для дракона',84,88,()=>openShop('dragonGear')]],
- forest:[['🕳 Пещера',82,42,()=>goLoc('cave')],['🌿 Тропинка глубже',48,70,()=>explore()]],
+ forest:[['🕳 Пещера',82,42,()=>goLoc('cave')]],
  cave:[['🌑 Глубже в пещеру',52,62,()=>explore()]],
  sky:[['☁️ Край утёса',54,58,()=>explore()]]
 };
@@ -965,9 +1020,13 @@ function updateTravel(dt){
   $('travelText').textContent=(travel.to==='sky'?'🐉 Летишь на драконе: ':'🚶 Идёшь: ')+LOCS[travel.to].name+' · ещё '+Math.max(0,Math.ceil(travel.left))+' сек';
   if(travel.left<=0){const to=travel.to;travel=null;$('travelOverlay').classList.add('hidden');arriveLoc(to);}
 }
+function dragonHomeLabel(){
+  if(!S||S.dragon.hunger<35)return'🪺 Спит · покорми';
+  return S.dragon.accompany?'🏠 Оставить дракона дома':'🐉 Взять дракона с собой';}
 function buildHotspots(){
   const el=$('hotspots');el.innerHTML='';
-  (HOTSPOTS[loc]||[]).forEach(h=>{const b=document.createElement('button');b.className='hotspot';b.textContent=h[0];
+  (HOTSPOTS[loc]||[]).forEach(h=>{const b=document.createElement('button');b.className='hotspot';
+    b.textContent=h[0]==='__dragonHome__'?dragonHomeLabel():h[0];
     b.style.left=h[1]+'%';b.style.top=h[2]+'%';b.style.transform='translate(-50%,-50%)';
     b.onclick=()=>{if(!battle)h[3]();};el.appendChild(b);});
 }
@@ -982,7 +1041,7 @@ function arriveLoc(id){
   $('mapCard').classList.toggle('hidden',!!LOCS[id].safe);
   $('shopCard').classList.add('hidden');
   buildHotspots();buildLocList();$('mageMenu').classList.add('hidden');
-  const greet={room:'Ты дома. Маг ждёт у стола, кликни по нему за квестом. Миска, кровать и гнёздышко тоже кликаются.',
+  const greet={room:'Ты дома. Маг ждёт у стола, кликни по нему за квестом. У гнёздышка кнопка: взять дракона с собой или оставить дома спать.',
     city:'Город безопасен. Здесь лекарь, страж и старейшина — кликай по ним.',
     market:'Рынок: мечи, броня по частям, дорогое мясо и снаряжение для дракона. Кликай по лавкам.',
     forest:'Лес. Цветочки и грибочки растут только на интерактивной карте сбоку, на картинке их нет. На карте в конце тропинок выходы с указателями: в город, в пещеру и на утёс. Зайдёшь в красное кольцо зверя — через две секунды он нападёт, выйдешь раньше — нет.',
@@ -1004,20 +1063,25 @@ function feedDragon(){
   if(S.meat<1){say('Миска','Мяса нет. Добывай у лесных зверей или покупай на рынке — оно дорогое, дракон ест хорошо.');return;}
   if(S.dragon.hunger>=92){say('Дракон','Он сыт, доволен и мурлычет. Больше не надо.');return;}
   S.meat--;S.dragon.hunger=clamp(S.dragon.hunger+38,0,100);S.dragon.bond+=0.7;S.dragon.hp=clamp(S.dragon.hp+18,0,dragonMaxHp());
-  if(S.dragon.hunger>=35){S.dragon.awake=true;say('Дракон','Ням-ням! Дракон проснулся, потянулся крыльями и смотрит на тебя. Кликни по гнёздышку или по нему, чтобы взять с собой.');}
+  if(S.dragon.hunger>=35){S.dragon.awake=true;say('Дракон',S.dragon.accompany?'Ням-ням! Дракон сыт, бодрый и подпрыгивает рядом: ля-ля-ля!':'Ням-ням! Дракон проснулся, потянулся крыльями и подпрыгивает: ля-ля-ля, готов! Кнопка «Взять дракона с собой» у гнёздышка.');}
   else say('Дракон','Он поел, но ещё голоден и сонный. Нужно ещё мяса.');
   questProgress('feed',1);refresh();
 }
 function dragonHome(){
   const def=dragonDef();
-  if(S.dragon.hunger<35){S.dragon.awake=false;S.dragon.accompany=false;say('Дракон','Голодный '+def.name+' дракон спит в гнёздышке. Его нельзя взять с собой, пока не накормишь мясом.');}
-  else{S.dragon.awake=true;S.dragon.accompany=!S.dragon.accompany;S.dragon.bond+=0.15;
-    say('Дракон',S.dragon.accompany?'Дракон радостно топает за тобой. В бою он сам решит, как помочь.':'Дракон остаётся дома отдыхать.');}
+  if(S.dragon.hunger<35){S.dragon.awake=false;S.dragon.accompany=false;
+    say('Дракон','Голодный '+def.name+' дракон свернулся в гнёздышке и спит. Zzz… Его нельзя взять с собой, пока не накормишь мясом.');}
+  else if(S.dragon.accompany){ // leave him at home: curled up, asleep, Zzz
+    S.dragon.accompany=false;S.dragon.awake=false;
+    say('Дракон','Дракон свернулся в гнёздышке, укрылся хвостом и уснул. Zzz… Дома он будет спать, пока не возьмёшь его с собой.');}
+  else{ // take him with you: awake, ready, hopping, la-la-la
+    S.dragon.awake=true;S.dragon.accompany=true;S.dragon.bond+=0.15;
+    say('Дракон','Дракон бодрый, подпрыгивает от радости: ля-ля-ля! Готов идти с тобой. В бою он сам решит, как помочь.');}
   refresh();
 }
 function rest(){S.hp=maxHp();S.dragon.hp=clamp(S.dragon.hp+25,0,dragonMaxHp());S.dragon.hunger=clamp(S.dragon.hunger-6,0,100);
-  if(S.dragon.hunger<35){S.dragon.awake=false;S.dragon.accompany=false;}
-  say('Кровать','Ты отдохнул. Дракон свернулся рядом и сопит.');refresh();}
+  S.dragon.awake=false;S.dragon.accompany=false; // he curls up at home and sleeps too
+  say('Кровать','Ты отдохнул. Дракон свернулся в гнёздышке и сопит. Zzz…');refresh();}
 function healer(){
   say('Лекарь','Здравствуй, '+S.nick+'. У меня есть банки здоровья: одна банка полностью лечит либо тебя, либо твоего дракона — кого именно, выберешь сам, когда будешь её использовать. Банка ляжет в твою сумку.');
   openShop('healer');
@@ -1167,7 +1231,7 @@ function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,ch=>({'&':'&amp;'
 function myProfile(){
   ensureRings();ensureShield();
   return{t:'hello',nick:S.nick,level:S.level,dragonColor:S.dragon.colorId,dragonLevel:S.dragon.level,
-    app:{gender:S.app.gender,hair:S.app.hair,color:S.app.color,face:S.app.face},
+    app:{gender:S.app.gender,hair:S.app.hair,color:S.app.color,face:0},
     armor:Object.assign({},S.armor),sword:!!S.sword,shield:S.shield?S.shield.tier:0,
     rings:S.rings.map(r=>r?{kind:r.kind,tier:r.tier||1}:null),
     dragonGear:Object.keys(S.dragonGear||{})};
@@ -1189,7 +1253,7 @@ function onlinePlayers(){
 function safeApp(app){
   app=app||{};
   return{gender:app.gender==='boy'?'boy':'girl',
-    hair:clamp(app.hair|0,0,3),color:clamp(app.color|0,0,HAIR_COLORS.length-1),face:clamp(app.face|0,0,2)};
+    hair:clamp(app.hair|0,0,3),color:clamp(app.color|0,0,HAIR_COLORS.length-1),face:0};
 }
 function dragonDefOf(p){return DRAGONS.find(d=>d.id===(p.dragon||p.dragonColor))||DRAGONS[2];}
 function drawPresence(){
@@ -1289,7 +1353,7 @@ $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();e.st
 $('nick').addEventListener('keydown',e=>e.stopPropagation());
 $('travelCancel').onclick=()=>{if(!travel)return;travel=null;$('travelOverlay').classList.add('hidden');
   toast('Ты вернулся обратно.');buildLocList();refresh();};
-$('resetBtn').onclick=()=>{if(confirm('Начать заново? Персонаж и дракон в этом браузере пропадут.')){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(HINT_KEY);location.reload();}};
+$('resetBtn').onclick=()=>{if(confirm('Начать заново? Персонаж и дракон в этом браузере пропадут.')){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(HINT_KEY);localStorage.removeItem('dragonTamagotchiHintsV1');location.reload();}};
 // ---------- scene overlay + interactive map ----------
 let sceneT=0,lastFrame=performance.now(),posSend=0;
 // Three-layer market, exactly as asked: 1) street picture (sceneImg),
@@ -1412,7 +1476,7 @@ function drawScene(){
   // The dragon is visible on the picture only in his own room.
   if(loc==='room'){
     drawMage(c,470,525,1.0,t);
-    drawDragon(c,725,522,0.78,def,{t,lively:true,sleep:!S.dragon.awake||S.dragon.hunger<35});
+    drawDragon(c,725,522,0.78,def,{t,lively:true,ready:S.dragon.awake,sleep:!S.dragon.awake||S.dragon.hunger<35});
   }else if(loc==='city'){
     drawCityLayers(c,t);
   }else if(loc==='market'){
@@ -1703,7 +1767,7 @@ function drawMap(){
   // me + dragon, bigger and highlighted
   c.fillStyle='#fff3b055';c.beginPath();c.ellipse(pos.x,pos.y+20,52,18,0,0,7);c.fill();
   c.strokeStyle='#ffffffcc';c.lineWidth=2.5;c.beginPath();c.ellipse(pos.x,pos.y+20,52,18,0,0,7);c.stroke();
-  if(S.dragon.accompany)drawDragon(c,pos.x+56,pos.y+34,0.55,dragonDef(),{t,face:-1});
+  if(S.dragon.accompany)drawDragon(c,pos.x+56,pos.y+34,0.55,dragonDef(),{t,face:-1,ready:true});
   drawRider(c,pos.x,pos.y+32,0.55,S.app,{},S.armor);
   if(gather&&!gather.picture){
     c.strokeStyle='#ffffffaa';c.lineWidth=7;c.beginPath();c.arc(pos.x,pos.y,44,0,7);c.stroke();
@@ -1785,6 +1849,7 @@ function startBattle(type,mobId,ambush){
     (foes.length>1?'Существ рядом оказалось несколько — они присоединились к бою! ':'На тебя нападает '+base.name+'. ')+
     'Арена косоугольная: бегай вверх, вниз, влево и вправо (WASD или стрелки), оббегай соперников слева и справа, прыгай на пробел через удары, блок — Shift, удары — J, K, L.'+
     (battle.dragon?' Дракон рядом и сам решит, как помочь.':' Дракона рядом нет — справляйся сам.'));
+  updateHint(true);
 }
 function endBattle(){
   const b=battle;battle=null;
@@ -2015,7 +2080,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-function startGame(fresh){ensureRings();
+function startGame(fresh){ensureRings();if(S.app)S.app.face=0; // face variants removed
   if(!S.questState){const q=QUESTS[S.quest];S.questState=(q&&S.questCount>=q.need)?'ready':'active';}
   $('game').classList.remove('hidden');buildLocList();
   loc=S.loc&&LOCS[S.loc]?S.loc:'room';
@@ -2023,7 +2088,7 @@ function startGame(fresh){ensureRings();
   if(loc==='cave')S.dragon.accompany=false;
   arriveLoc(loc);connect();refresh();
   if(fresh)say('Маг','Вот ты и очнулся, '+S.nick+'. Твой дракон уже ждёт в гнёздышке, но он голоден и спит. Кликни по мне и возьми первый квест, а список локаций справа. Локации идут ступенчато, дорога занимает время.');
-  maybeShowHints();
+  updateHint(true);
 }
 (function init(){
   S=load();

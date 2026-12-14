@@ -21,6 +21,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('no resources on location picture, map only',!html.includes('gatherPicture')&&
     !html.includes('🌸 Цветочки')&&!html.includes('🍄 Грибочки')&&!html.includes('💎 Кристаллы')&&
     html.includes('resources grow'));
+  ok('no useless deeper-path button in forest',!html.includes('Тропинка глубже'));
   ok('map exits at path ends with signposts',html.includes('const MAP_EXITS=')&&
     html.includes("label:'🏘 В город'")&&html.includes("label:'🕳 В пещеру'")&&
     html.includes('function drawMapExits')&&html.includes('function checkMapExits')&&
@@ -55,6 +56,18 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('data-k="up"')&&html.includes('Прыгнул над ударом'));
   ok('nearby creatures join the battle',html.includes('function battleJoiners')&&html.includes('ARENA_JOIN_R=360')&&
     html.includes('ARENA_MAX_FOES=4')&&html.includes('присоединились к бою')&&html.includes('b.enemies'));
+  ok('no face variants in editor, sprite face only',!html.includes('faceRow')&&
+    !html.includes('Милое')&&!html.includes('Веснушки')&&!html.includes('Сонное')&&
+    !html.includes('app.face===1')&&!html.includes('app.face===2')&&html.includes('face:0'));
+  ok('hints one situational strip under map, no giant window',!html.includes('hintOverlay')&&
+    !html.includes('Подсказки всаднику')&&html.includes('id="hintBar"')&&
+    html.indexOf('id="hintBar"')>html.indexOf('id="map"')&&html.includes('const HINTS=[')&&
+    html.includes('function updateHint')&&html.includes('function closeHint')&&
+    html.includes('HINT_COOLDOWN_MS=15000')&&html.includes('markHintSeen'));
+  ok('dragon home button, curled sleep Zzz, ready hopping',html.includes('function dragonHomeLabel')&&
+    html.includes('Оставить дракона дома')&&html.includes('Взять дракона с собой')&&
+    html.includes('curled up')&&html.includes('Zzz rising')&&html.includes('ля-ля-ля')&&
+    html.includes('ready:S.dragon.awake'));
   ok('healer sells health jar with target choice',html.includes('function useHealthJar')&&html.includes("openShop('healer')")&&
     html.includes('id="healDragon"')&&html.includes('Банка здоровья')&&!html.includes('не забывай кормить, всадник'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
@@ -108,7 +121,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   const profMsg=await waitFor(clients[1],m=>m.t==='presence'&&m.players.some(p=>p.nick==='Игрок0'&&p.shield===2));
   const prof=profMsg&&profMsg.players.find(p=>p.nick==='Игрок0');
   ok('presence carries profile: app, dragon level, gear',!!prof&&prof.level===4&&prof.dragon==='purple'&&prof.dragonLevel===3&&
-    prof.app.gender==='boy'&&prof.app.hair===2&&prof.app.color===5&&prof.armor.helmet===true&&prof.armor.boots===true&&
+    prof.app.gender==='boy'&&prof.app.hair===2&&prof.app.color===5&&prof.app.face===0&&prof.armor.helmet===true&&prof.armor.boots===true&&
     prof.sword===true&&prof.rings[0].kind==='ember'&&prof.rings[2].tier===3);
   ok('profile gear whitelisted on server',!!prof&&!prof.armor.evil&&prof.dragonGear.length===1&&prof.dragonGear[0]==='седло');
   // absurd profile values are clamped, unknown ring kinds dropped
@@ -118,7 +131,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   const badMsg=await waitFor(clients[1],m=>m.t==='presence'&&m.players.some(p=>p.nick==='Игрок2'&&p.level===99));
   const bad=badMsg&&badMsg.players.find(p=>p.nick==='Игрок2');
   ok('profile values clamped and sanitised',!!bad&&bad.dragon==='green'&&bad.dragonLevel===99&&bad.shield===3&&
-    bad.app.gender==='girl'&&bad.app.hair===3&&bad.app.color===8&&bad.app.face===2&&bad.rings[0]===null&&bad.rings.length===3);
+    bad.app.gender==='girl'&&bad.app.hair===3&&bad.app.color===8&&bad.app.face===0&&bad.rings[0]===null&&bad.rings.length===3);
   // safe location has no interactive room
   clients[6].ws.send(JSON.stringify({t:'loc',loc:'city'}));
   await wait(400);
