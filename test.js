@@ -26,6 +26,15 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('bag window cells, no bag text card',html.includes('id="bagOverlay"')&&html.includes('function renderBag')&&!html.includes('Сумка и броня'));
   ok('three ring slots on one hand',html.includes('rings:[null,null,null]')&&html.includes('кольца на руку')&&html.includes('три кольца'));
   ok('loot rings drop and equip from bag',html.includes('function rollLoot')&&html.includes('function equipRing')&&html.includes('Выпало кольцо'));
+  ok('shield slot, shop, loot and equip',html.includes("['shield','🛡️','Щит'")&&html.includes('function equipShield')&&
+    html.includes('Крепкий щит — удары заметно смягчаются')&&html.includes('Выпал щит')&&html.includes('S.shield.tier*0.06'));
+  ok('bag icon is a neutral pouch, no pink backpack',!html.includes('🎒')&&html.includes('class="bagIco"'));
+  ok('bag shows only owned items, no zeroes',html.includes('return items.filter(it=>it[2]>0)'));
+  ok('mage stands on the floor, dragon alive in room',html.includes('drawMage(c,470,525,1.0,t)')&&
+    html.includes('lively:true')&&html.includes('wags his tail')&&html.includes('feet planted'));
+  ok('creatures named properly in game texts',!/моб/i.test(html));
+  ok('healer sells health jar with target choice',html.includes('function useHealthJar')&&html.includes("openShop('healer')")&&
+    html.includes('id="healDragon"')&&html.includes('Банка здоровья')&&!html.includes('не забывай кормить, всадник'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
   ok('room image served',img.status===200);
   for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','map-forest.webp','map-cave.webp','map-sky.webp',
