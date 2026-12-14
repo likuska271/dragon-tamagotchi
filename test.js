@@ -21,6 +21,11 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('market-merchant-'+st.kind)")&&html.includes("loadSprite('market-stall-'+st.kind)"));
   ok('market stalls still open shops',html.includes("openShop('smith')")&&html.includes("openShop('armor')")&&
     html.includes("openShop('food')")&&html.includes("openShop('dragonGear')"));
+  ok('city is three layers with stall fronts',html.includes('function drawCityLayers')&&html.includes('function drawStallFront'));
+  ok('rider window plain bg with equipment slots',html.includes('plain background picture, no objects')&&html.includes("'Шлем'")&&html.includes("'Наручи'")&&html.includes("'Оружие'"));
+  ok('bag window cells, no bag text card',html.includes('id="bagOverlay"')&&html.includes('function renderBag')&&!html.includes('Сумка и броня'));
+  ok('three ring slots on one hand',html.includes('rings:[null,null,null]')&&html.includes('кольца на руку')&&html.includes('три кольца'));
+  ok('loot rings drop and equip from bag',html.includes('function rollLoot')&&html.includes('function equipRing')&&html.includes('Выпало кольцо'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
   ok('room image served',img.status===200);
   for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','map-forest.webp','map-cave.webp','map-sky.webp',
