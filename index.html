@@ -15,7 +15,7 @@ input,select{font:inherit;padding:11px 13px;border:2px solid #e3d5f2;border-radi
 h1{margin:6px 0 4px;font-size:clamp(28px,5vw,46px);color:#6b4f8f;text-align:center}
 .sub{text-align:center;color:#7d6b91;margin:0 0 16px}
 .editorGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-#preview{width:100%;aspect-ratio:1;border-radius:20px;background:linear-gradient(#dff2f7,#fdeedd)}
+#preview{display:block;width:100%;aspect-ratio:1;border-radius:20px;background:linear-gradient(#dff2f7,#fdeedd)}
 .optRow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}.optRow button.sel{background:#a78bdb;color:#fff}
 .swatch{width:42px;height:42px;border-radius:50%;padding:0;border:3px solid #fff}.swatch.sel{outline:3px solid #7a5a9a}
 label{font-weight:750;color:#6b4f8f}
@@ -75,8 +75,7 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
   <h1>🐉 Тамагочи-дракон</h1>
   <p class="sub">Сначала создай всадника. Дракона не выбирают — он выберет тебя сам.</p>
   <div class="editorGrid">
-    <div class="card"><canvas id="preview" width="600" height="600"></canvas>
-      <p class="small" style="text-align:center">Одежду не меняем: потом купишь броню по частям — шлем, броню, штаны, перчатки, ботинки и наручи.</p></div>
+    <div class="card"><canvas id="preview" width="600" height="600"></canvas></div>
     <div class="card">
       <label>Никнейм</label><input id="nick" maxlength="24" placeholder="Как тебя зовут, всадник?">
       <div style="height:14px"></div><label>Пол</label><div class="optRow" id="genderRow"></div>
@@ -352,7 +351,7 @@ function drawMobCode(c,x,y,s,type,t,face){
 
 // ---------- generated picture sprites (pastel anime textures) ----------
 const SPRITES={};
-function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp';SPRITES[name]=im;}return SPRITES[name];}
+function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=editor2';SPRITES[name]=im;}return SPRITES[name];}
 ['mage','battle-bg','room','ui-texture','map-forest','map-cave','map-sky'].forEach(loadSprite);
 DRAGONS.forEach(d=>loadSprite('dragon-'+d.id));
 Object.keys(MOBS).forEach(m=>loadSprite('mob-'+m));
@@ -438,11 +437,15 @@ function refreshEditor(){
   const cr=$('colorRow');cr.innerHTML='';HAIR_COLORS.forEach((col,i)=>{const b=document.createElement('button');b.className='swatch'+(editor.color===i?' sel':'');b.style.background=col;b.title='цвет волос';
     b.onclick=()=>{editor.color=i;refreshEditor();};cr.appendChild(b);});
   const c=$('preview').getContext('2d');c.clearRect(0,0,600,600);
-  const bg=loadSprite('room');
-  if(spriteReady(bg))c.drawImage(bg,0,0,600,600);
-  else{const g=c.createLinearGradient(0,0,0,600);g.addColorStop(0,'#dff2f7');g.addColorStop(1,'#fdeedd');c.fillStyle=g;c.fillRect(0,0,600,600);}
-  c.fillStyle='#fff6e833';c.fillRect(0,0,600,600);
-  drawRider(c,300,572,2.3,editor,{bob:Math.sin(Date.now()/500)*3},null);
+  // clean pastel backdrop only: no room picture, no second character,
+  // one rider centred in full height with margin on every side
+  const g=c.createLinearGradient(0,0,0,600);g.addColorStop(0,'#e8f4f8');g.addColorStop(.62,'#fdeedd');g.addColorStop(1,'#f3e3ee');
+  c.fillStyle=g;c.fillRect(0,0,600,600);
+  c.fillStyle='#ffffff66';c.beginPath();c.ellipse(300,292,176,252,0,0,7);c.fill();
+  c.strokeStyle='#e6d3ae';c.lineWidth=3;c.beginPath();c.ellipse(300,292,176,252,0,0,7);c.stroke();
+  c.fillStyle='#e9dcc8';c.beginPath();c.ellipse(300,556,132,24,0,0,7);c.fill();
+  c.fillStyle='#d9c6a8';c.beginPath();c.ellipse(300,552,104,17,0,0,7);c.fill();
+  drawRider(c,300,552,2.05,editor,{bob:Math.sin(Date.now()/500)*2},null);
 }
 setInterval(()=>{if(!$('editorWrap').classList.contains('hidden'))refreshEditor();},900);
 function newSave(nick,app){
