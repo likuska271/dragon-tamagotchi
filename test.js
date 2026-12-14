@@ -15,7 +15,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('index served',html.includes('Тамагочи-дракон'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
   ok('room image served',img.status===200);
-  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp']){
+  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','map-forest.webp','map-cave.webp','map-sky.webp']){
     const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+a);
     ok('sprite served '+a,r.status===200);}
   const clients=[];
