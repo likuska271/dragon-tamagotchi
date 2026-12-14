@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Тамагочи-дракон</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#f7e8f3,#e6f2fb 55%,#eaf7e9);color:#463653;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:10px 14px;background:#fff;color:#5b4770;box-shadow:0 2px 8px #7a5a9a22;font-weight:650}
+button:hover{transform:translateY(-1px)}button:disabled{opacity:.45;cursor:default;transform:none}
+.primary{background:linear-gradient(135deg,#a78bdb,#7fb6d9);color:#fff}.gold{background:linear-gradient(135deg,#f2c879,#e99bb4);color:#5c3a20}
+input,select{font:inherit;padding:11px 13px;border:2px solid #e3d5f2;border-radius:14px;background:#fff;width:100%}
+.card{background:#fffdf8e8;border:2px solid #fff;border-radius:24px;box-shadow:0 10px 35px #7a5a9a26;padding:18px}
+.hidden{display:none!important}
+#editorWrap{max-width:1050px;margin:0 auto;padding:18px}
+h1{margin:6px 0 4px;font-size:clamp(28px,5vw,46px);color:#6b4f8f;text-align:center}
+.sub{text-align:center;color:#7d6b91;margin:0 0 16px}
+.editorGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#preview{width:100%;aspect-ratio:1;border-radius:20px;background:linear-gradient(#dff2f7,#fdeedd)}
+.optRow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}.optRow button.sel{background:#a78bdb;color:#fff}
+.swatch{width:42px;height:42px;border-radius:50%;padding:0;border:3px solid #fff}.swatch.sel{outline:3px solid #7a5a9a}
+label{font-weight:750;color:#6b4f8f}
+#intro{max-width:760px;margin:40px auto;padding:18px;text-align:center}
+#intro p{font-size:20px;line-height:1.55}
+#revealCanvas{width:min(420px,90vw);aspect-ratio:1.2}
+header{position:sticky;top:0;z-index:20;background:#fffaf4ee;backdrop-filter:blur(8px);border-bottom:2px solid #f0e2f5;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hud{font-weight:750}.bar{width:110px;height:12px;background:#eadff2;border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:5px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}.hp i{background:linear-gradient(90deg,#ef8fb0,#f6b26b)}.food i{background:linear-gradient(90deg,#8fd0a5,#f2d38a)}.dhp i{background:linear-gradient(90deg,#9db8ef,#c3a6e8)}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;max-width:1400px;margin:0 auto;padding:14px}
+#scene{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 12px 35px #7a5a9a33;aspect-ratio:16/9;background:#dfeef5;min-height:300px}
+#sceneImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#sceneCanvas{position:absolute;inset:0;width:100%;height:100%}
+#battleCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hotspot{position:absolute;background:#ffffffb8;border:2px solid #fff;border-radius:99px;padding:6px 10px;font-size:14px;box-shadow:0 3px 12px #0002}
+.hotspot:hover{background:#fff}
+#locTitle{position:absolute;left:14px;top:12px;background:#fffdf8dd;padding:8px 13px;border-radius:99px;font-weight:850;color:#6b4f8f;z-index:3}
+#dialogue{margin-top:12px;min-height:92px}
+#dialogueName{font-weight:850;color:#7a5a9a}#dialogueText{line-height:1.45;margin-top:4px;white-space:pre-line}
+#chatBox{margin-top:12px}
+#chatLog{height:150px;overflow:auto;background:#fff;border-radius:16px;padding:10px;border:2px solid #f0e6f7;line-height:1.4}
+.chatRow{display:flex;gap:8px;margin-top:8px}.chatRow button{flex:0 0 auto}
+.side{display:flex;flex-direction:column;gap:14px}
+.locBtn{display:block;width:100%;text-align:left;margin:6px 0}.locBtn.sel{background:#a78bdb;color:#fff}
+#map{width:100%;aspect-ratio:2;border-radius:16px;background:#dff0dc;touch-action:none}
+.small{font-size:14px;color:#7d6b91;line-height:1.45}
+.shopItem{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #eadff2}
+#battleBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+#battleBtns button{min-width:58px;padding:13px 10px;font-size:18px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#463653;color:#fff;padding:12px 18px;border-radius:99px;z-index:50;transition:.3s;max-width:92vw;text-align:center}
+#toast.show{transform:translateX(-50%)}
+@media(max-width:900px){#layout{grid-template-columns:1fr}.editorGrid{grid-template-columns:1fr}#scene{aspect-ratio:4/3}.bar{width:76px}}
+</style></head><body>
+
+<section id="editorWrap" class="hidden">
+  <h1>🐉 Тамагочи-дракон</h1>
+  <p class="sub">Сначала создай всадника. Дракона не выбирают — он выберет тебя сам.</p>
+  <div class="editorGrid">
+    <div class="card"><canvas id="preview" width="600" height="600"></canvas>
+      <p class="small" style="text-align:center">Одежду не меняем: потом купишь броню по частям — шлем, броню, штаны, перчатки, ботинки и наручи.</p></div>
+    <div class="card">
+      <label>Никнейм</label><input id="nick" maxlength="24" placeholder="Как тебя зовут, всадник?">
+      <div style="height:14px"></div><label>Пол</label><div class="optRow" id="genderRow"></div>
+      <label>Причёска</label><div class="optRow" id="hairRow"></div>
+      <label>Цвет волос</label><div class="optRow" id="colorRow"></div>
+      <label>Лицо</label><div class="optRow" id="faceRow"></div>
+      <button class="primary" id="createBtn" style="width:100%;font-size:19px;padding:15px">Начать путь всадника ✨</button>
+      <p class="small">Персонаж сохранится в этом браузере. Регистрация и база будут позже.</p>
+    </div>
+  </div>
+</section>
+
+<section id="intro" class="hidden"><div class="card">
+  <h1>Честь всадника</h1>
+  <p>Быть всадником дракона — большая честь.<br>Если дракон выбрал тебя, уважай его выбор.<br>Люби его, корми его и расти вместе с ним.</p>
+  <canvas id="revealCanvas" width="640" height="520"></canvas>
+  <p id="revealText"></p>
+  <button class="primary" id="enterBtn" style="font-size:19px;padding:15px 26px">Войти в комнату</button>
+</div></section>
+
+<div id="game" class="hidden">
+<header>
+  <span class="hud" id="hudNick"></span><span class="hud" id="hudLevel"></span>
+  <span>❤️<span class="bar hp"><i id="hpBar"></i></span></span>
+  <span class="hud" id="hudDragon"></span>
+  <span>🐉❤️<span class="bar dhp"><i id="dhpBar"></i></span></span>
+  <span>🍖<span class="bar food"><i id="foodBar"></i></span></span>
+  <span class="hud" id="hudInv"></span>
+  <span class="small" id="onlineState">подключение…</span>
+  <button id="resetBtn" title="Начать заново">↺</button>
+</header>
+<div id="layout">
+  <main>
+    <div id="scene">
+      <img id="sceneImg" alt="">
+      <canvas id="sceneCanvas" width="960" height="540"></canvas>
+      <canvas id="battleCanvas" class="hidden" width="960" height="540"></canvas>
+      <div id="locTitle"></div><div id="hotspots"></div>
+    </div>
+    <div id="battleBtns" class="hidden">
+      <button data-k="left">◀</button><button data-k="right">▶</button><button data-k="jump">⤒</button>
+      <button data-k="block">🛡</button><button data-k="punch">👊</button><button data-k="sword">🗡</button><button data-k="special">✨</button>
+    </div>
+    <div class="card" id="dialogue"><div id="dialogueName">Маг</div><div id="dialogueText"></div></div>
+    <div class="card" id="chatBox">
+      <b id="chatTitle">Чат локации</b> <span class="small" id="presence"></span>
+      <div id="chatLog"></div>
+      <div class="chatRow"><input id="chatInput" maxlength="240" placeholder="Написать всем на этой локации…"><button class="primary" id="chatSend">➤</button></div>
+    </div>
+  </main>
+  <aside class="side">
+    <div class="card"><b>Куда пойти</b><div id="locList"></div>
+      <p class="small">Дом, город и рынок безопасны. В лесу, пещере и на утёсе есть интерактивная карта: ходи WASD, стрелками или кликом. Мобы бродят сами.</p></div>
+    <div class="card" id="mapCard"><b>Интерактив локации</b> <span class="small" id="roomInfo"></span>
+      <canvas id="map" width="800" height="400"></canvas>
+      <p class="small">Собирай цветочки, грибочки и кристаллы, обходи мобов или нападай сам кликом по мобу.</p></div>
+    <div class="card"><b>Квест мага</b><div id="questText" class="small" style="color:#463653;font-size:15px"></div></div>
+    <div class="card"><b>Твой дракон</b><div id="dragonText" class="small" style="color:#463653;font-size:15px"></div></div>
+    <div class="card hidden" id="shopCard"><b id="shopTitle">Лавка</b><div id="shopItems"></div></div>
+    <div class="card"><b>Сумка и броня</b><div id="bagText" class="small" style="color:#463653;font-size:15px"></div></div>
+  </aside>
+</div>
+</div>
+<div id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const SAVE_KEY='dragonTamagotchiSaveV1';
+const HAIR_COLORS=['#6b4632','#2e2a33','#e8c37a','#b5523c','#e8a7bf','#7fb6d9','#8fd0a5','#a78bdb','#f2f2f2'];
+const DRAGONS=[
+ {id:'red',name:'красный',color:'#e56b6b',dark:'#b54444',belly:'#ffe3c2',island:'вулканического острова',story:'Он греется у огня и фыркает искрами, когда доволен.',habit:'любит тепло и горячую еду'},
+ {id:'blue',name:'синий',color:'#6ba8e5',dark:'#4378b5',belly:'#dff3ff',island:'острова приливов',story:'Он слушает воду и обожает плескаться в миске.',habit:'любит воду'},
+ {id:'green',name:'зелёный',color:'#7fc98f',dark:'#4f9a63',belly:'#fff3c9',island:'лесного острова',story:'Он пахнет травами и прячется в цветах.',habit:'любит цветочки'},
+ {id:'yellow',name:'жёлтый',color:'#f2cf6b',dark:'#c9a13f',belly:'#fff7d6',island:'песчаного острова',story:'Он солнечный, тёплый и вечно сонный на солнышке.',habit:'любит греться на солнце'},
+ {id:'purple',name:'фиолетовый',color:'#a78bdb',dark:'#7a5a9a',belly:'#f0e6ff',island:'сумеречного острова',story:'Он просыпается к вечеру и смотрит на звёзды.',habit:'любит сумерки'},
+ {id:'brown',name:'коричневый',color:'#b08968',dark:'#7f5a3d',belly:'#f3e2c7',island:'земляного острова',story:'Он тащит домой камушки и складывает их у гнёздышка.',habit:'собирает камушки'},
+ {id:'white',name:'белый',color:'#f4f6f8',dark:'#b9c6d3',belly:'#ffffff',island:'снежного острова',story:'Он тихий, чистый и любит холодный воздух из окна.',habit:'любит прохладу'},
+ {id:'black',name:'чёрный',color:'#4a4557',dark:'#2e2a38',belly:'#cfc4e8',island:'пещерного острова',story:'Он тихий, осторожный и долго смотрит, прежде чем довериться.',habit:'любит тишину'},
+ {id:'gold',name:'золотой',color:'#f0bd5a',dark:'#c78f2e',belly:'#fff0c2',island:'острова рассвета',story:'Он собирает всё блестящее и гордо показывает тебе находки.',habit:'собирает блестящее'},
+ {id:'silver',name:'серебряный',color:'#c7d0da',dark:'#8fa0b3',belly:'#f4f8ff',island:'лунного острова',story:'Он мурлычет ночью, когда луна смотрит в окно.',habit:'мурлычет ночью'}];
+const TALENTS={dodge:'кажется, он очень ловкий и часто уворачивается',travel:'кажется, дорога с ним короче',damage:'кажется, он бьёт сильнее, чем выглядит',guard:'кажется, он бережёт тебя и прикрывает в бою',heal:'кажется, рядом с ним раны затягиваются быстрее',find:'кажется, он чует полезные находки',stamina:'кажется, он реже устаёт и дольше держится'};
+const LOCS={
+ room:{name:'🏠 Комната мага',img:'assets/room.webp',safe:true},
+ city:{name:'🏘 Город',img:'assets/city.webp',safe:true},
+ market:{name:'🛒 Рынок',img:'assets/market.webp',safe:true},
+ forest:{name:'🌲 Лес',img:'assets/forest.webp'},
+ cave:{name:'🕳 Пещера без дракона',img:'assets/forest.webp',dark:true},
+ sky:{name:'☁️ Небесный утёс',img:'assets/sky.webp'}};
+const MOBS={rat:{name:'крыса',hp:42,dmg:6,meat:1,coins:4,xp:8},boar:{name:'кабанчик',hp:70,dmg:10,meat:2,coins:7,xp:14},wolf:{name:'волк',hp:86,dmg:13,meat:2,coins:10,xp:20},bat:{name:'летучая мышь',hp:48,dmg:8,meat:1,coins:8,xp:14},golem:{name:'каменный голем',hp:140,dmg:16,meat:0,coins:24,xp:32},harpy:{name:'гарпия',hp:95,dmg:15,meat:2,coins:20,xp:30}};
+const ARMOR=[['helmet','Шлем',35],['armor','Броня',70],['pants','Штаны',45],['gloves','Перчатки',25],['boots','Ботинки',30],['bracers','Наручи',28]];
+const QUESTS=[
+ {text:'Покорми дракона мясом из миски в комнате. Голодный дракон спит дома и с собой не пойдёт.',goal:'feed',need:1,reward:'монеты и мясо'},
+ {text:'Собери в лесу 3 травы или цветочка. Ходи по интерактивной карте и обходи мобов.',goal:'herb',need:3,reward:'монеты'},
+ {text:'Победи 2 лесных мобов. Можно самому, а можно с сытым драконом — он сам решит, как помочь.',goal:'forestWin',need:2,reward:'мясо и монеты'},
+ {text:'Купи на рынке любую часть брони: шлем, броню, штаны, перчатки, ботинки или наручи.',goal:'armor',need:1,reward:'монеты'},
+ {text:'Спустись в пещеру без дракона и победи там моба. Там качается сам всадник.',goal:'caveWin',need:1,reward:'монеты и мясо'},
+ {text:'Накорми дракона очень хорошо и пролети с ним на Небесный утёс. Туда пешком не попасть.',goal:'sky',need:1,reward:'кристалл и монеты'},
+ {text:'Победи моба на Небесном утёсе вместе с драконом. Там растёт уже дракон.',goal:'skyWin',need:1,reward:'много монет и мяса'},
+ {text:'Ты и дракон — настоящая пара. Продолжайте приключения, корми дракона и береги его.',goal:'none',need:999,reward:'—'}];
+let S=null, loc='room', ws=null, myId=null, roomId=null, roomPlayers=[], roomMobs=[], roomRes=[], presenceList=[];
+let pos={x:400,y:200}, target=null, keys={}, battle=null, ambushTimer=0, lastSave=0, locEnterAt=0;
+let editor={gender:'girl',hair:0,color:0,face:0};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3400);}
+function dragonDef(){return DRAGONS.find(d=>d.id===S.dragon.colorId)||DRAGONS[2];}
+function save(){if(S)localStorage.setItem(SAVE_KEY,JSON.stringify(S));}
+function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){return null;}}
+// ---------- drawing characters (code, pastel anime) ----------
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function drawRider(c,x,y,s,app,pose,armor){
+  pose=pose||{};const bob=pose.bob||0,face=pose.face||1,punch=pose.punch||0,sword=pose.sword||0,block=pose.block||0;
+  c.save();c.translate(x,y+bob);c.scale(s*face,s);
+  c.fillStyle='#00000022';c.beginPath();c.ellipse(0,4,34,8,0,0,7);c.fill();
+  // legs / boots / pants
+  c.strokeStyle=armor&&armor.pants?'#7d8aa5':'#8a7a68';c.lineWidth=13;c.lineCap='round';
+  c.beginPath();c.moveTo(-8,-58);c.lineTo(-14,-8);c.moveTo(10,-58);c.lineTo(18,-8);c.stroke();
+  c.fillStyle=armor&&armor.boots?'#5d6b85':'#6b4a35';rr(c,-26,-14,26,11,5);c.fill();rr(c,8,-14,28,11,5);c.fill();
+  // cloak + body / armor
+  c.fillStyle='#7fae8b';c.beginPath();c.moveTo(-24,-118);c.quadraticCurveTo(-48,-60,-38,-8);c.lineTo(-8,-16);c.quadraticCurveTo(-16,-70,-8,-112);c.fill();
+  c.fillStyle=armor&&armor.armor?'#aebbd2':'#f3e6d2';rr(c,-24,-122,50,70,16);c.fill();
+  if(armor&&armor.armor){c.strokeStyle='#7d8aa5';c.lineWidth=3;rr(c,-24,-122,50,70,16);c.stroke();c.beginPath();c.moveTo(1,-122);c.lineTo(1,-54);c.stroke();}
+  c.fillStyle='#8a6a4a';c.fillRect(-24,-62,50,9);
+  // back arm
+  c.strokeStyle='#f3e6d2';c.lineWidth=12;c.beginPath();c.moveTo(-18,-108);c.lineTo(-34,-70);c.stroke();
+  c.fillStyle='#ffd9bd';c.beginPath();c.arc(-35,-66,8,0,7);c.fill();
+  // head
+  c.fillStyle='#ffe0c7';c.beginPath();c.arc(2,-148,30,0,7);c.fill();
+  // hair styles
+  const hc=HAIR_COLORS[app.color];c.fillStyle=hc;
+  c.beginPath();c.arc(0,-158,32,Math.PI,0);c.quadraticCurveTo(34,-132,24,-124);c.quadraticCurveTo(12,-140,0,-138);c.quadraticCurveTo(-16,-140,-24,-122);c.quadraticCurveTo(-34,-136,-32,-158);c.fill();
+  if(app.hair===1){rr(c,-36,-166,16,72,8);c.fill();rr(c,20,-166,16,72,8);c.fill();}
+  if(app.hair===2){c.beginPath();c.arc(-28,-178,15,0,7);c.arc(28,-178,15,0,7);c.fill();}
+  if(app.hair===3){c.beginPath();c.moveTo(-24,-176);c.quadraticCurveTo(-58,-150,-48,-104);c.quadraticCurveTo(-30,-126,-18,-150);c.fill();}
+  if(app.gender==='girl'&&app.hair===0){c.beginPath();c.moveTo(24,-176);c.quadraticCurveTo(58,-150,46,-104);c.quadraticCurveTo(30,-128,18,-152);c.fill();}
+  if(armor&&armor.helmet){c.fillStyle='#aebbd2';c.beginPath();c.arc(2,-158,34,Math.PI,0);c.lineTo(36,-148);c.lineTo(-32,-148);c.fill();c.fillStyle='#7d8aa5';c.fillRect(-4,-196,10,18);}
+  // face
+  c.fillStyle='#463653';
+  if(app.face===2){c.strokeStyle='#463653';c.lineWidth=3;c.beginPath();c.arc(-8,-148,5,Math.PI,0);c.arc(15,-148,5,Math.PI,0);c.stroke();}
+  else{c.beginPath();c.ellipse(-8,-148,4,6,0,0,7);c.ellipse(15,-148,4,6,0,0,7);c.fill();
+    c.fillStyle='#fff';c.beginPath();c.arc(-9,-150,1.6,0,7);c.arc(14,-150,1.6,0,7);c.fill();}
+  c.fillStyle='#f5a9b8aa';c.beginPath();c.ellipse(-19,-136,7,4,0,0,7);c.ellipse(25,-136,7,4,0,0,7);c.fill();
+  c.strokeStyle='#a35d6b';c.lineWidth=3;c.beginPath();c.arc(4,-136,7,0.15*Math.PI,0.85*Math.PI);c.stroke();
+  if(app.face===1){c.fillStyle='#c98a5a';[[-16,-140],[-12,-134],[22,-140]].forEach(p=>{c.beginPath();c.arc(p[0],p[1],1.5,0,7);c.fill();});}
+  // front arm: punch / sword / block / idle
+  const ax=22,ay=-108;let hx=38,hy=-72;
+  if(punch>0){hx=38+punch*46;hy=-104;}
+  if(block>0){hx=34;hy=-112;}
+  c.strokeStyle=armor&&armor.bracers?'#aebbd2':'#f3e6d2';c.lineWidth=12;c.beginPath();c.moveTo(ax,ay);c.lineTo(hx,hy);c.stroke();
+  c.fillStyle=armor&&armor.gloves?'#7d8aa5':'#ffd9bd';c.beginPath();c.arc(hx,hy,9,0,7);c.fill();
+  if(sword>0||pose.weapon){const ang=sword>0?-0.4-sword*1.7:-0.7;c.save();c.translate(hx,hy);c.rotate(ang);
+    c.fillStyle='#dfe8f2';c.beginPath();c.moveTo(0,-4);c.lineTo(62,-2);c.lineTo(74,0);c.lineTo(62,3);c.lineTo(0,4);c.fill();
+    c.fillStyle='#8a6a4a';c.fillRect(-12,-3,14,6);c.fillStyle='#c9a13f';c.fillRect(-2,-10,5,20);c.restore();}
+  if(block>0){c.fillStyle='#b9c9decc';rr(c,34,-138,16,76,8);c.fill();}
+  c.restore();
+}
+function drawDragon(c,x,y,s,def,pose){
+  pose=pose||{};const flap=Math.sin(pose.t||0)*0.25,face=pose.face||1,sleep=pose.sleep,fire=pose.fire||0;
+  c.save();c.translate(x,y);c.scale(s*face,s);
+  c.fillStyle='#00000022';c.beginPath();c.ellipse(0,4,42,8,0,0,7);c.fill();
+  // tail: smooth tapered curve with spade tip (not circles)
+  c.strokeStyle=def.color;c.lineCap='round';c.lineWidth=13;
+  c.beginPath();c.moveTo(-30,-34);c.quadraticCurveTo(-72,-28,-84,-58-Math.sin((pose.t||0)*1.3)*5);c.stroke();
+  c.fillStyle=def.dark;c.beginPath();c.moveTo(-84,-76);c.lineTo(-70,-54);c.lineTo(-96,-52);c.fill();
+  // far wing
+  c.fillStyle=def.dark;c.save();c.translate(-6,-76);c.rotate(-0.5-flap);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-42,-44,-74,-34);c.quadraticCurveTo(-48,-12,-40,8);c.quadraticCurveTo(-18,-4,0,10);c.fill();c.restore();
+  // body
+  c.fillStyle=def.color;c.beginPath();c.ellipse(0,-42,40,34,0,0,7);c.fill();
+  c.fillStyle=def.belly;c.beginPath();c.ellipse(12,-34,22,25,0,0,7);c.fill();
+  c.strokeStyle=def.dark;c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.arc(14,-46+i*13,15,0.2,2.6);c.stroke();}
+  // legs elephant-like columns with toes
+  c.fillStyle=def.color;rr(c,-30,-30,20,28,9);c.fill();rr(c,16,-30,20,28,9);c.fill();
+  c.fillStyle=def.dark;[-24,-15,-6,22,31].forEach(tx=>{c.beginPath();c.arc(tx,-3,3.4,0,7);c.fill();});
+  // near wing with membrane fingers
+  c.fillStyle=def.color;c.save();c.translate(2,-80);c.rotate(-0.25-flap);
+  c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-30,-58,-78,-62);c.quadraticCurveTo(-58,-34,-62,-8);c.quadraticCurveTo(-38,-22,-30,6);c.quadraticCurveTo(-14,-8,4,12);c.fill();
+  c.strokeStyle=def.dark;c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-34,-44,-76,-60);c.moveTo(-8,-4);c.quadraticCurveTo(-36,-24,-60,-10);c.stroke();c.restore();
+  // neck + head
+  c.fillStyle=def.color;c.beginPath();c.ellipse(34,-82,24,28,-0.4,0,7);c.fill();
+  c.beginPath();c.ellipse(56,-104,27,22,0,0,7);c.fill();
+  c.beginPath();c.ellipse(76,-96,17,12,0,0,7);c.fill(); // snout
+  c.fillStyle=def.dark;c.beginPath();c.arc(84,-100,2.6,0,7);c.fill();
+  // horns + ear fins
+  c.fillStyle='#fff3d6';c.beginPath();c.moveTo(42,-122);c.lineTo(34,-146);c.lineTo(54,-128);c.fill();
+  c.beginPath();c.moveTo(62,-124);c.lineTo(62,-148);c.lineTo(74,-126);c.fill();
+  c.fillStyle=def.dark;c.beginPath();c.moveTo(34,-108);c.lineTo(14,-118);c.lineTo(28,-94);c.fill();
+  // eye
+  if(sleep){c.strokeStyle='#463653';c.lineWidth=3;c.beginPath();c.arc(58,-106,6,0.1*Math.PI,0.9*Math.PI);c.stroke();
+    c.fillStyle='#7a5a9a';c.font='bold 22px system-ui';c.fillText('z',86,-128);c.font='bold 16px system-ui';c.fillText('z',100,-144);}
+  else{c.fillStyle='#463653';c.beginPath();c.ellipse(58,-106,5,7,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(56,-109,2,0,7);c.fill();
+    c.fillStyle='#f5a9b8aa';c.beginPath();c.ellipse(46,-94,7,4,0,0,7);c.fill();}
+  c.strokeStyle='#8a5a6b';c.lineWidth=2.5;c.beginPath();c.arc(74,-90,8,0.1*Math.PI,0.75*Math.PI);c.stroke();
+  if(fire>0){const g=c.createRadialGradient(96,-96,2,130,-96,58*fire);g.addColorStop(0,'#fff3b0');g.addColorStop(.45,'#f6a24b');g.addColorStop(1,'#e56b6b00');
+    c.fillStyle=g;c.beginPath();c.moveTo(90,-104);c.quadraticCurveTo(150,-116,176,-96);c.quadraticCurveTo(150,-76,90,-88);c.fill();}
+  c.restore();
+}
+function drawMage(c,x,y,s,t){
+  c.save();c.translate(x,y+Math.sin(t*1.4)*2);c.scale(s,s);
+  c.fillStyle='#00000022';c.beginPath();c.ellipse(0,4,36,8,0,0,7);c.fill();
+  c.fillStyle='#5b4a7a';c.beginPath();c.moveTo(-28,-120);c.quadraticCurveTo(-40,-50,-34,0);c.lineTo(34,0);c.quadraticCurveTo(40,-50,28,-120);c.fill();
+  c.fillStyle='#7a639e';c.beginPath();c.moveTo(-28,-120);c.lineTo(0,-70);c.lineTo(28,-120);c.lineTo(14,-128);c.lineTo(-14,-128);c.fill();
+  c.fillStyle='#ffe0c7';c.beginPath();c.arc(0,-146,27,0,7);c.fill();
+  c.fillStyle='#463653';c.beginPath();c.moveTo(-36,-158);c.quadraticCurveTo(0,-196,10,-224);c.quadraticCurveTo(24,-190,36,-158);c.quadraticCurveTo(0,-146,-36,-158);c.fill();
+  c.fillStyle='#f2cf6b';c.font='16px system-ui';c.fillText('✦',-6,-176);
+  c.fillStyle='#463653';c.beginPath();c.ellipse(-9,-146,3.6,5.5,0,0,7);c.ellipse(10,-146,3.6,5.5,0,0,7);c.fill();
+  c.strokeStyle='#a35d6b';c.lineWidth=3;c.beginPath();c.arc(1,-134,7,0.15*Math.PI,0.85*Math.PI);c.stroke();
+  c.strokeStyle='#5b4a7a';c.lineWidth=12;c.lineCap='round';c.beginPath();c.moveTo(24,-104);c.lineTo(44,-66);c.stroke();
+  c.strokeStyle='#8a6a4a';c.lineWidth=5;c.beginPath();c.moveTo(46,-128);c.lineTo(46,-6);c.stroke();
+  c.fillStyle='#c3a6e8';c.beginPath();c.arc(46,-136,10,0,7);c.fill();c.fillStyle='#ffffffcc';c.beginPath();c.arc(42,-140,3.5,0,7);c.fill();
+  c.restore();
+}
+function drawNPC(c,x,y,s,kind,t){
+  const cols={healer:['#f2b8c6','#fff'],guard:['#8fa8c8','#5d6b85'],elder:['#c9b8a3','#8a7a68'],smith:['#b08968','#6b4a35'],armor:['#a78bdb','#7a5a9a'],food:['#e8a37a','#b5523c'],dragonGear:['#8fd0a5','#4f9a63']};
+  const col=cols[kind]||cols.elder;
+  c.save();c.translate(x,y+Math.sin(t*1.6+x)*1.6);c.scale(s,s);
+  c.fillStyle='#00000022';c.beginPath();c.ellipse(0,4,30,7,0,0,7);c.fill();
+  c.fillStyle=col[0];rr(c,-23,-112,46,104,18);c.fill();c.fillStyle=col[1];c.fillRect(-23,-52,46,8);
+  c.fillStyle='#ffe0c7';c.beginPath();c.arc(0,-134,25,0,7);c.fill();
+  c.fillStyle=kind==='elder'?'#e8e8e8':'#6b4632';c.beginPath();c.arc(0,-144,26,Math.PI,0);c.quadraticCurveTo(24,-126,14,-122);c.quadraticCurveTo(0,-134,-16,-122);c.quadraticCurveTo(-26,-128,-26,-144);c.fill();
+  if(kind==='guard'){c.fillStyle='#aebbd2';c.beginPath();c.arc(0,-144,28,Math.PI,0);c.lineTo(28,-136);c.lineTo(-28,-136);c.fill();}
+  if(kind==='healer'){c.fillStyle='#fff';rr(c,-5,-168,10,22,3);c.fill();rr(c,-11,-162,22,10,3);c.fill();c.fillStyle='#ef8fb0';c.font='bold 15px system-ui';c.fillText('+',-5,-150);}
+  c.fillStyle='#463653';c.beginPath();c.ellipse(-8,-134,3.4,5,0,0,7);c.ellipse(9,-134,3.4,5,0,0,7);c.fill();
+  c.strokeStyle='#a35d6b';c.lineWidth=2.5;c.beginPath();c.arc(1,-124,6,0.15*Math.PI,0.85*Math.PI);c.stroke();
+  c.restore();
+}
+function drawMob(c,x,y,s,type,t,face){
+  c.save();c.translate(x,y);c.scale(s*(face||1),s);
+  c.fillStyle='#00000022';c.beginPath();c.ellipse(0,4,38,8,0,0,7);c.fill();
+  const hop=Math.abs(Math.sin(t*5))*4;c.translate(0,-hop);
+  if(type==='rat'||type==='boar'||type==='wolf'){
+    const col=type==='rat'?'#9a8fa8':type==='boar'?'#a97a5a':'#7d8aa5',dark=type==='rat'?'#6f6480':type==='boar'?'#7f5638':'#55637c';
+    c.strokeStyle=col;c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(-42,-34);c.quadraticCurveTo(-72,-30,-80,-52);c.stroke();
+    c.fillStyle=col;c.beginPath();c.ellipse(0,-40,48,30,0,0,7);c.fill();
+    c.beginPath();c.ellipse(44,-56,26,21,0,0,7);c.fill();
+    c.fillStyle=dark;c.beginPath();c.moveTo(28,-72);c.lineTo(24,-94);c.lineTo(42,-76);c.fill();c.beginPath();c.moveTo(50,-74);c.lineTo(54,-96);c.lineTo(64,-72);c.fill();
+    c.fillStyle=col;[-30,22].forEach(lx=>{rr(c,lx,-26,15,24,7);c.fill();});
+    if(type==='boar'){c.fillStyle='#f2cf6b';c.beginPath();c.moveTo(62,-44);c.quadraticCurveTo(78,-52,74,-66);c.quadraticCurveTo(64,-58,58,-52);c.fill();
+      c.fillStyle='#c98a7a';c.beginPath();c.ellipse(66,-54,10,9,0,0,7);c.fill();}
+    if(type==='wolf'){c.fillStyle=dark;c.beginPath();c.ellipse(66,-50,16,10,0,0,7);c.fill();}
+    c.fillStyle='#fff';c.beginPath();c.arc(50,-62,7,0,7);c.fill();c.fillStyle='#463653';c.beginPath();c.arc(52,-62,3.4,0,7);c.fill();
+    c.fillStyle='#463653';c.beginPath();c.arc(68,-56,3.4,0,7);c.fill();
+  }else if(type==='bat'||type==='harpy'){
+    const flap=Math.sin(t*10)*18;c.translate(0,-46);
+    c.fillStyle=type==='bat'?'#7a639e':'#e8a7bf';
+    c.beginPath();c.moveTo(-8,-30);c.quadraticCurveTo(-70,-64-flap,-92,-24-flap);c.quadraticCurveTo(-58,-26,-48,-4);c.quadraticCurveTo(-26,-18,-8,-6);c.fill();
+    c.beginPath();c.moveTo(8,-30);c.quadraticCurveTo(70,-64-flap,92,-24-flap);c.quadraticCurveTo(58,-26,48,-4);c.quadraticCurveTo(26,-18,8,-6);c.fill();
+    c.fillStyle=type==='bat'?'#9a84bd':'#f2c6d3';c.beginPath();c.ellipse(0,-28,24,30,0,0,7);c.fill();
+    c.beginPath();c.arc(0,-66,20,0,7);c.fill();
+    c.fillStyle=type==='bat'?'#7a639e':'#e8a7bf';c.beginPath();c.moveTo(-16,-80);c.lineTo(-20,-102);c.lineTo(-4,-84);c.fill();c.beginPath();c.moveTo(16,-80);c.lineTo(20,-102);c.lineTo(4,-84);c.fill();
+    c.fillStyle='#463653';c.beginPath();c.ellipse(-7,-68,3.4,5,0,0,7);c.ellipse(8,-68,3.4,5,0,0,7);c.fill();
+    c.fillStyle='#f2cf6b';c.beginPath();c.moveTo(-5,-58);c.lineTo(6,-58);c.lineTo(0,-48);c.fill();
+  }else{ // golem
+    c.fillStyle='#9aa7b5';rr(c,-38,-118,76,92,20);c.fill();rr(c,-24,-158,48,46,14);c.fill();
+    c.fillStyle='#7d8aa5';rr(c,-66,-112,26,78,13);c.fill();rr(c,42,-112,26,78,13);c.fill();rr(c,-32,-34,24,32,9);c.fill();rr(c,10,-34,24,32,9);c.fill();
+    c.fillStyle='#8fd0e8';c.beginPath();c.moveTo(0,-196);c.lineTo(16,-160);c.lineTo(-16,-160);c.fill();
+    c.fillStyle='#463653';c.beginPath();c.ellipse(-11,-138,4,6,0,0,7);c.ellipse(12,-138,4,6,0,0,7);c.fill();
+    c.strokeStyle='#6b7a8d';c.lineWidth=4;c.beginPath();c.moveTo(-14,-120);c.lineTo(14,-120);c.stroke();
+    c.fillStyle='#a8d8a8';c.beginPath();c.ellipse(-26,-112,16,8,-0.5,0,7);c.fill();
+  }
+  c.restore();
+}
+// ---------- editor ----------
+function optButtons(el,items,get,set){el.innerHTML='';items.forEach((it,i)=>{const b=document.createElement('button');b.textContent=it;if(get()===i)b.classList.add('sel');
+  b.onclick=()=>{set(i);refreshEditor();};el.appendChild(b);});}
+function refreshEditor(){
+  optButtons($('genderRow'),['♀ Девочка','♂ Мальчик'],()=>editor.gender==='girl'?0:1,i=>editor.gender=i?'boy':'girl');
+  optButtons($('hairRow'),['Хвостик','Длинные','Два пучка','Короткие'],()=>editor.hair,i=>editor.hair=i);
+  optButtons($('faceRow'),['😊 Милое','🌸 Веснушки','😌 Сонное'],()=>editor.face,i=>editor.face=i);
+  const cr=$('colorRow');cr.innerHTML='';HAIR_COLORS.forEach((col,i)=>{const b=document.createElement('button');b.className='swatch'+(editor.color===i?' sel':'');b.style.background=col;b.title='цвет волос';
+    b.onclick=()=>{editor.color=i;refreshEditor();};cr.appendChild(b);});
+  const c=$('preview').getContext('2d');c.clearRect(0,0,600,600);
+  const g=c.createLinearGradient(0,0,0,600);g.addColorStop(0,'#dff2f7');g.addColorStop(1,'#fdeedd');c.fillStyle=g;c.fillRect(0,0,600,600);
+  c.fillStyle='#ffffffaa';[[110,110,60],[470,90,46],[390,150,36]].forEach(cl=>{c.beginPath();c.ellipse(cl[0],cl[1],cl[2],cl[2]*0.42,0,0,7);c.fill();});
+  c.fillStyle='#bfe3c0';c.beginPath();c.ellipse(300,640,420,150,0,0,7);c.fill();
+  for(let i=0;i<26;i++){c.fillStyle=['#f5a9b8','#f2cf6b','#c3a6e8','#fff'][i%4];c.beginPath();c.arc(30+(i*67)%540,500+(i*37)%80,5,0,7);c.fill();}
+  drawRider(c,300,540,2.15,editor,{bob:Math.sin(Date.now()/500)*3},null);
+}
+setInterval(()=>{if(!$('editorWrap').classList.contains('hidden'))refreshEditor();},900);
+function newSave(nick,app){
+  const def=DRAGONS[ri(0,DRAGONS.length-1)],talents={};
+  Object.keys(TALENTS).forEach(k=>talents[k]=Math.round(rnd(0.15,1)*100)/100);
+  // one or two strong talents, rest modest: feels individual, never shown as numbers
+  const keys=Object.keys(talents).sort(()=>Math.random()-0.5);
+  talents[keys[0]]=rnd(0.85,1);if(Math.random()<0.6)talents[keys[1]]=rnd(0.7,0.95);
+  return{nick,app,level:1,xp:0,hp:100,coins:60,meat:2,herb:0,mushroom:0,flower:0,crystal:0,sword:false,
+    armor:{},dragonGear:{},quest:0,questCount:0,loc:'room',
+    dragon:{colorId:def.id,level:1,xp:0,hp:100,hunger:25,bond:0,awake:false,accompany:false,talents,name:''},
+    stats:{forestWin:0,caveWin:0,skyWin:0}};
+}
+$('createBtn').onclick=()=>{
+  const nick=$('nick').value.trim()||'Всадник';
+  S=newSave(nick,{...editor});save();
+  $('editorWrap').classList.add('hidden');$('intro').classList.remove('hidden');
+  const def=dragonDef(),c=$('revealCanvas').getContext('2d');
+  const g=c.createLinearGradient(0,0,0,520);g.addColorStop(0,'#f7e8f3');g.addColorStop(1,'#dff2f7');c.fillStyle=g;c.fillRect(0,0,640,520);
+  c.fillStyle='#fff8';for(let i=0;i<40;i++){c.beginPath();c.arc((i*97)%640,(i*61)%420,2.5,0,7);c.fill();}
+  drawDragon(c,320,470,2.5,def,{t:1});
+  $('revealText').innerHTML='Тебя выбрал <b>'+def.name+' дракон</b> с '+def.island+'.<br>'+def.story+'<br><span class="small">Его таланты скрыты. Ты узнаешь их по ощущениям, живя и сражаясь рядом. Цвет не делает дракона сильнее или слабее — каждый дракон особенный по-своему.</span>';
+};
+$('enterBtn').onclick=()=>{$('intro').classList.add('hidden');startGame(true);};
+// ---------- game state / HUD ----------
+function maxHp(){return 100+(S.level-1)*14;}
+function dragonMaxHp(){return 100+(S.dragon.level-1)*16;}
+function armorCount(){return ARMOR.filter(a=>S.armor[a[0]]).length;}
+function say(name,text){$('dialogueName').textContent=name;$('dialogueText').textContent=text;}
+function addXp(n){S.xp+=n;while(S.xp>=S.level*60){S.xp-=S.level*60;S.level++;S.hp=maxHp();toast('⭐ Уровень всадника вырос! Теперь '+S.level);}}
+function addDragonXp(n){if(!S.dragon.accompany&&loc!=='room')return;S.dragon.xp+=n;
+  while(S.dragon.xp>=S.dragon.level*55){S.dragon.xp-=S.dragon.level*55;S.dragon.level++;S.dragon.hp=dragonMaxHp();toast('🐉 Дракон вырос! Уровень '+S.dragon.level);}}
+function questProgress(goal,n){
+  const q=QUESTS[S.quest];if(!q||q.goal!==goal)return;
+  S.questCount+=n||1;
+  if(S.questCount>=q.need){const done=q;S.quest++;S.questCount=0;
+    if(done.goal==='feed'){S.coins+=25;S.meat+=1;}
+    else if(done.goal==='herb')S.coins+=35;
+    else if(done.goal==='forestWin'){S.coins+=40;S.meat+=2;}
+    else if(done.goal==='armor')S.coins+=30;
+    else if(done.goal==='caveWin'){S.coins+=55;S.meat+=2;}
+    else if(done.goal==='sky'){S.coins+=60;S.crystal+=1;}
+    else if(done.goal==='skyWin'){S.coins+=110;S.meat+=4;}
+    toast('📜 Квест выполнен! Награда: '+done.reward);addXp(25);
+    say('Маг','Хорошо, всадник. '+(QUESTS[S.quest]?QUESTS[S.quest].text:''));
+  }
+  save();refresh();
+}
+function talentWords(){
+  const sorted=Object.entries(S.dragon.talents).sort((a,b)=>b[1]-a[1]);
+  const known=S.dragon.bond>=8?3:S.dragon.bond>=4?2:S.dragon.bond>=1.5?1:0;
+  if(!known)return'Таланты пока скрыты. Корми, гладь и сражайся рядом — маг будет записывать наблюдения словами.';
+  return sorted.slice(0,known).map(([k])=>'• '+TALENTS[k]).join('<br>');
+}
+function refresh(){
+  if(!S)return;const def=dragonDef();
+  $('hudNick').textContent='🧑 '+S.nick;$('hudLevel').textContent='ур. '+S.level;
+  $('hpBar').style.width=clamp(S.hp/maxHp()*100,0,100)+'%';
+  $('hudDragon').textContent='🐉 '+def.name+' ур. '+S.dragon.level+(S.dragon.awake?(S.dragon.accompany?' · с тобой':' · бодрствует дома'):' · спит дома');
+  $('dhpBar').style.width=clamp(S.dragon.hp/dragonMaxHp()*100,0,100)+'%';
+  $('foodBar').style.width=clamp(S.dragon.hunger,0,100)+'%';
+  $('hudInv').textContent='🪙 '+S.coins+' · 🍖 '+S.meat;
+  const q=QUESTS[S.quest];
+  $('questText').innerHTML=q?('<b>'+q.text+'</b>'+(q.need<999?'<br>Прогресс чувствуется: '+Math.min(S.questCount,q.need)+' / '+q.need:'')+'<br>Награда: '+q.reward):'—';
+  $('dragonText').innerHTML='<b>'+def.name[0].toUpperCase()+def.name.slice(1)+' дракон</b> с '+def.island+'.<br>'+def.story+'<br>Он '+def.habit+'.<br>'+
+    (S.dragon.hunger<35?'🍖 Он голоден и спит дома. Покорми мясом из миски — мясо дорогое, добывай с мобов или покупай на рынке.':
+     S.dragon.awake?'Он сыт и бодрствует. Кликни по нему дома, чтобы взять с собой или оставить дома.':'Он отдыхает дома.')+
+    '<br><br><b>Наблюдения мага:</b><br>'+talentWords();
+  $('bagText').innerHTML='🍖 Мясо: '+S.meat+' · 🌿 Травы: '+S.herb+' · 🍄 Грибы: '+S.mushroom+' · 🌸 Цветы: '+S.flower+' · 💎 Кристаллы: '+S.crystal+
+    '<br>🗡 Меч: '+(S.sword?'есть':'нет, купи на рынке')+'<br>🛡 Броня: '+(armorCount()?ARMOR.filter(a=>S.armor[a[0]]).map(a=>a[1]).join(', '):'пока обычная одежда')+
+    '<br>🐉 Снаряжение дракона: '+(Object.keys(S.dragonGear).length?Object.keys(S.dragonGear).join(', '):'нет');
+  document.querySelectorAll('.locBtn').forEach(b=>b.classList.toggle('sel',b.dataset.loc===loc));
+  save();
+}
+// ---------- locations / hotspots ----------
+const HOTSPOTS={
+ room:[['🧙 Маг',62,58,()=>talkMage()],['🍖 Миска',66,78,()=>feedDragon()],['🛏 Кровать',18,72,()=>rest()],['🪺 Гнёздышко',84,82,()=>dragonHome()],['🚪 Дверь в город',54,46,()=>goLoc('city')]],
+ city:[['💗 Лекарь',18,66,()=>healer()],['🛡 Страж',78,66,()=>say('Страж','За городом лес. Там цветочки, грибочки и мобы. На интерактивной карте видно, где они бродят: обходи или нападай сам. В пещеру дракона не пускают — там всадник качается сам.')],
+       ['👵 Старейшина',50,72,()=>say('Старейшина','Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Сила и таланты у каждого свои, и цифр мы не пишем: дракон не таблица.')],
+       ['⛲ Фонтан',50,52,()=>{S.hp=clamp(S.hp+12,0,maxHp());say('Фонтан','Вода пахнет дождём и мятой. Немного легче.');refresh();}]],
+ market:[['🗡 Оружейник',14,58,()=>openShop('smith')],['🛡 Броня',36,58,()=>openShop('armor')],['🍖 Мясо и еда',60,58,()=>openShop('food')],['🐉 Для дракона',84,58,()=>openShop('dragonGear')]],
+ forest:[['🌸 Цветочки',22,80,()=>gatherPicture('flower')],['🍄 Грибочки',76,80,()=>gatherPicture('mushroom')],['🕳 Пещера',82,42,()=>goLoc('cave')],['🌿 Тропинка глубже',48,70,()=>explore()]],
+ cave:[['💎 Кристаллы',24,76,()=>gatherPicture('crystal')],['🍄 Грибы',72,80,()=>gatherPicture('mushroom')],['🌑 Глубже в пещеру',52,62,()=>explore()]],
+ sky:[['💎 Кристаллы',20,78,()=>gatherPicture('crystal')],['🌸 Небесные цветы',78,72,()=>gatherPicture('flower')],['☁️ Край утёса',54,58,()=>explore()]]
+};
+function buildLocList(){
+  const el=$('locList');el.innerHTML='';
+  Object.entries(LOCS).forEach(([id,l])=>{const b=document.createElement('button');b.className='locBtn';b.dataset.loc=id;b.textContent=l.name;
+    b.onclick=()=>goLoc(id);el.appendChild(b);});
+}
+function buildHotspots(){
+  const el=$('hotspots');el.innerHTML='';
+  (HOTSPOTS[loc]||[]).forEach(h=>{const b=document.createElement('button');b.className='hotspot';b.textContent=h[0];
+    b.style.left=h[1]+'%';b.style.top=h[2]+'%';b.style.transform='translate(-50%,-50%)';
+    b.onclick=()=>{if(!battle)h[3]();};el.appendChild(b);});
+}
+function goLoc(id){
+  if(battle)return;
+  if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');say('Маг','На утёс только на драконе. Накорми его очень хорошо дома и возьми с собой.');return;}
+  if(id==='cave'&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
+  if(id!=='room'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
+  loc=id;S.loc=id;pos={x:400,y:200};target=null;ambushTimer=rnd(18,35);locEnterAt=Date.now();
+  $('sceneImg').src=LOCS[id].img;$('sceneImg').style.filter=LOCS[id].dark?'brightness(.55) saturate(.8)':'';
+  $('locTitle').textContent=LOCS[id].name;
+  $('chatTitle').textContent='Чат: '+LOCS[id].name;
+  $('mapCard').classList.toggle('hidden',!!LOCS[id].safe);
+  $('shopCard').classList.add('hidden');
+  buildHotspots();
+  const greet={room:'Ты дома. Маг ждёт у стола, кликни по нему за квестом. Миска, кровать и гнёздышко тоже кликаются.',
+    city:'Город безопасен. Здесь лекарь, страж и старейшина — кликай по ним.',
+    market:'Рынок: мечи, броня по частям, дорогое мясо и снаряжение для дракона. Кликай по лавкам.',
+    forest:'Лес. Красивая картинка — и интерактивная карта сбоку. Собирай ресурсы, обходи мобов или нападай. На картинке тоже могут внезапно напасть.',
+    cave:'Пещера без дракона. Здесь качается сам всадник.',
+    sky:'Небесный утёс. Сюда долетел только твой дракон. Здесь растёт дракон.'};
+  say(LOCS[id].name,greet[id]);
+  if(id==='sky')questProgress('sky',1);
+  sendWS({t:'loc',loc:id});
+  refresh();
+}
+function talkMage(){
+  const q=QUESTS[S.quest];
+  say('Маг','Слушай, '+S.nick+'. '+(q?q.text:'')+'\n\nПомни: голодный дракон спит дома. Кормить его надо очень хорошо, поэтому многое делай сам, а дракона береги для неба и трудных боёв. Его таланты я записываю словами, когда вы сблизитесь.');
+}
+function feedDragon(){
+  if(S.meat<1){say('Миска','Мяса нет. Добывай с мобов в лесу или покупай на рынке — оно дорогое, дракон ест хорошо.');return;}
+  if(S.dragon.hunger>=92){say('Дракон','Он сыт, доволен и мурлычет. Больше не надо.');return;}
+  S.meat--;S.dragon.hunger=clamp(S.dragon.hunger+38,0,100);S.dragon.bond+=0.7;S.dragon.hp=clamp(S.dragon.hp+18,0,dragonMaxHp());
+  if(S.dragon.hunger>=35){S.dragon.awake=true;say('Дракон','Ням-ням! Дракон проснулся, потянулся крыльями и смотрит на тебя. Кликни по гнёздышку или по нему, чтобы взять с собой.');}
+  else say('Дракон','Он поел, но ещё голоден и сонный. Нужно ещё мяса.');
+  questProgress('feed',1);refresh();
+}
+function dragonHome(){
+  const def=dragonDef();
+  if(S.dragon.hunger<35){S.dragon.awake=false;S.dragon.accompany=false;say('Дракон','Голодный '+def.name+' дракон спит в гнёздышке. Его нельзя взять с собой, пока не накормишь мясом.');}
+  else{S.dragon.awake=true;S.dragon.accompany=!S.dragon.accompany;S.dragon.bond+=0.15;
+    say('Дракон',S.dragon.accompany?'Дракон радостно топает за тобой. В бою он сам решит, как помочь.':'Дракон остаётся дома отдыхать.');}
+  refresh();
+}
+function rest(){S.hp=maxHp();S.dragon.hp=clamp(S.dragon.hp+25,0,dragonMaxHp());S.dragon.hunger=clamp(S.dragon.hunger-6,0,100);
+  if(S.dragon.hunger<35){S.dragon.awake=false;S.dragon.accompany=false;}
+  say('Кровать','Ты отдохнул. Дракон свернулся рядом и сопит.');refresh();}
+function healer(){if(S.coins<12){say('Лекарь','Лечение стоит немного монет, милый. Принеси травы с рынка или продай грибы.');return;}
+  S.coins-=12;S.hp=maxHp();say('Лекарь','Вот так. И дракона не забывай кормить, всадник.');refresh();}
+let gatherCd=0;
+function gatherPicture(kind){
+  if(Date.now()<gatherCd){toast('Подожди немного, здесь уже собрали.');return;}
+  gatherCd=Date.now()+5000;S[kind]++;S.dragon.hunger=clamp(S.dragon.hunger-1.5,0,100);
+  say('Находка','Ты нашёл: '+({herb:'🌿 траву',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'})[kind]+'. Продать можно на рынке.');
+  if(kind==='herb'||kind==='flower')questProgress('herb',1);
+  refresh();maybeAmbush(0.16);
+}
+function explore(){say('Дорога','Ты идёшь глубже. На интерактивной карте мобы бродят сами — смотри, куда ступаешь.');maybeAmbush(0.45);}
+function maybeAmbush(p){if(LOCS[loc].safe||battle)return;if(Math.random()<p){const types=loc==='forest'?['rat','boar','wolf']:loc==='cave'?['bat','rat','golem']:['harpy','wolf'];
+  startBattle(types[ri(0,types.length-1)],null,true);}}
+// ---------- shop ----------
+function openShop(kind){
+  const card=$('shopCard');card.classList.remove('hidden');const box=$('shopItems');box.innerHTML='';
+  const titles={smith:'🗡 Оружейник',armor:'🛡 Лавка брони',food:'🍖 Мясо и еда',dragonGear:'🐉 Снаряжение дракона'};
+  $('shopTitle').textContent=titles[kind];
+  function item(label,price,fn,disabled){const d=document.createElement('div');d.className='shopItem';
+    d.innerHTML='<span>'+label+'</span>';const b=document.createElement('button');b.textContent=disabled?'Есть':('🪙 '+price);b.disabled=!!disabled;
+    b.onclick=()=>{if(S.coins<price){toast('Не хватает монет. Продай травы, грибы или кристаллы.');return;}S.coins-=price;fn();refresh();openShop(kind);};
+    d.appendChild(b);box.appendChild(d);}
+  function sell(label,kind2,price){if(S[kind2]<1)return;const d=document.createElement('div');d.className='shopItem';
+    d.innerHTML='<span>Продать '+label+' (у тебя '+S[kind2]+')</span>';const b=document.createElement('button');b.textContent='+🪙 '+price;
+    b.onclick=()=>{S[kind2]--;S.coins+=price;refresh();openShop(kind);};d.appendChild(b);box.appendChild(d);}
+  if(kind==='smith'){item('🗡 Меч всадника',80,()=>{S.sword=true;toast('🗡 Меч твой. В бою кнопка меча бьёт сильнее кулака.');},S.sword);
+    item('✨ Точильный камень (особый удар сильнее)',45,()=>{S.sharp=true;toast('✨ Особый удар стал острее.');},S.sharp);}
+  if(kind==='armor'){ARMOR.forEach(a=>item('🛡 '+a[1],a[2],()=>{S.armor[a[0]]=true;toast('🛡 '+a[1]+' надета.');questProgress('armor',1);},S.armor[a[0]]));}
+  if(kind==='food'){item('🍖 Мясо для дракона ×1',28,()=>{S.meat++;toast('🍖 Мясо дорогое, дракон ест очень хорошо.');});
+    item('🍖🍖 Мясо ×3',76,()=>{S.meat+=3;});
+    sell('🌿 траву','herb',7);sell('🍄 гриб','mushroom',9);sell('🌸 цветок','flower',6);sell('💎 кристалл','crystal',34);}
+  if(kind==='dragonGear'){item('🎀 Ленты на крылья',40,()=>{S.dragonGear['ленты на крылья']=true;S.dragon.bond+=1;toast('🎀 Дракон красуется.');},S.dragonGear['ленты на крылья']);
+    item('🛡 Лёгкий нагрудник дракона',90,()=>{S.dragonGear['нагрудник']=true;toast('🛡 Дракону спокойнее в бою.');},S.dragonGear['нагрудник']);
+    item('🪶 Удобное седло',110,()=>{S.dragonGear['седло']=true;toast('🪶 Летать на утёс легче.');},S.dragonGear['седло']);}
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+// ---------- online ----------
+function sendWS(obj){if(ws&&ws.readyState===1)ws.send(JSON.stringify(obj));}
+function connect(){
+  const proto=location.protocol==='https:'?'wss:':'ws:';
+  try{ws=new WebSocket(proto+'//'+location.host);}catch(e){$('onlineState').textContent='офлайн';return;}
+  ws.onopen=()=>{$('onlineState').textContent='🟢 онлайн';sendWS({t:'hello',nick:S.nick,level:S.level,dragonColor:S.dragon.colorId});sendWS({t:'loc',loc});};
+  ws.onclose=()=>{$('onlineState').textContent='🔴 нет связи, переподключение…';setTimeout(()=>{if(S)connect();},3000);};
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}
+    if(m.t==='welcome')myId=m.id;
+    else if(m.t==='loc'){roomId=m.room;$('chatLog').innerHTML='';(m.chat||[]).forEach(addChat);presenceList=m.players||[];drawPresence();}
+    else if(m.t==='presence'){if(m.loc===loc){presenceList=m.players;drawPresence();}}
+    else if(m.t==='chat')addChat(m.msg);
+    else if(m.t==='room'){roomId=m.room;roomPlayers=m.players;roomMobs=m.mobs;roomRes=m.resources;
+      $('roomInfo').textContent='· комната до пяти: вас '+roomPlayers.length;}
+    else if(m.t==='collected'){S[m.kind]++;toast('Находка: '+({herb:'🌿 трава',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'})[m.kind]);
+      if(m.kind==='herb'||m.kind==='flower')questProgress('herb',1);refresh();}
+  };
+}
+function drawPresence(){$('presence').textContent=presenceList.length?('· здесь: '+presenceList.map(p=>p.nick+' (ур. '+p.level+')').join(', ')):'';}
+function addChat(msg){const d=document.createElement('div');const time=new Date(msg.time);
+  d.textContent=time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+msg.nick+': '+msg.text;
+  $('chatLog').appendChild(d);$('chatLog').scrollTop=1e9;}
+function sendChat(){const v=$('chatInput').value.trim();if(!v)return;$('chatInput').value='';
+  if(ws&&ws.readyState===1)sendWS({t:'chat',text:v});else addChat({nick:S.nick,text:v+' (офлайн)',time:new Date().toISOString()});}
+$('chatSend').onclick=sendChat;
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();e.stopPropagation();});
+$('nick').addEventListener('keydown',e=>e.stopPropagation());
+$('resetBtn').onclick=()=>{if(confirm('Начать заново? Персонаж и дракон в этом браузере пропадут.')){localStorage.removeItem(SAVE_KEY);location.reload();}};
+// ---------- scene overlay + interactive map ----------
+let sceneT=0,lastFrame=performance.now(),posSend=0;
+function drawScene(){
+  const c=$('sceneCanvas').getContext('2d');c.clearRect(0,0,960,540);if(!S||battle)return;
+  const t=sceneT,def=dragonDef(),dragonHere=(loc==='room')||S.dragon.accompany;
+  if(loc==='room'){
+    drawMage(c,600,430,1.05,t);
+    if(dragonHere)drawDragon(c,790,470,0.95,def,{t,sleep:!S.dragon.awake||S.dragon.hunger<35});
+    drawRider(c,330,470,1.05,S.app,{bob:Math.sin(t*2)*2},S.armor);
+  }else if(loc==='city'){
+    drawNPC(c,175,455,1.0,'healer',t);drawNPC(c,750,455,1.0,'guard',t);drawNPC(c,480,485,0.95,'elder',t);
+    if(dragonHere)drawDragon(c,640,490,0.8,def,{t});
+    drawRider(c,330,485,1.0,S.app,{bob:Math.sin(t*2)*2},S.armor);
+  }else if(loc==='market'){
+    drawNPC(c,135,455,0.95,'smith',t);drawNPC(c,345,455,0.95,'armor',t);drawNPC(c,575,455,0.95,'food',t);drawNPC(c,805,455,0.95,'dragonGear',t);
+    if(dragonHere)drawDragon(c,690,500,0.72,def,{t});
+    drawRider(c,470,500,0.95,S.app,{bob:Math.sin(t*2)*2},S.armor);
+  }else{
+    if(dragonHere)drawDragon(c,610,470,0.95,def,{t});
+    drawRider(c,430,480,1.05,S.app,{bob:Math.sin(t*2.4)*2.5,weapon:S.sword},S.armor);
+  }
+  // other players on this location (names only in safe places, figures in interactive)
+  c.font='bold 15px system-ui';c.textAlign='center';
+  presenceList.filter(p=>p.id!==myId).slice(0,4).forEach((p,i)=>{
+    const x=120+i*90,y=520;c.fillStyle='#ffffffcc';rr(c,x-42,y-22,84,24,12);c.fill();
+    c.fillStyle='#6b4f8f';c.fillText('🧑 '+p.nick.slice(0,10),x,y-5);});
+  c.textAlign='left';
+}
+function drawMap(){
+  const c=$('map').getContext('2d');c.clearRect(0,0,800,400);if(!S)return;
+  const pal={forest:['#cfe8c8','#a8d8a8'],cave:['#5a5468','#463f57'],sky:['#d9ecf7','#f7e3ee']}[loc]||['#dff0dc','#cfe8c8'];
+  c.fillStyle=pal[0];c.fillRect(0,0,800,400);
+  // decorations deterministic
+  for(let i=0;i<46;i++){const x=(i*173)%800,y=(i*97)%400;
+    if(loc==='forest'){c.fillStyle='#6fae7a';c.beginPath();c.arc(x,y,17+(i%3)*6,0,7);c.fill();c.fillStyle='#8a6a4a';c.fillRect(x-3,y+10,6,14);}
+    else if(loc==='cave'){c.fillStyle=pal[1];c.beginPath();c.moveTo(x,y-20);c.lineTo(x+18,y+16);c.lineTo(x-18,y+16);c.fill();}
+    else{c.fillStyle='#ffffffb8';c.beginPath();c.ellipse(x,y,34,13,0,0,7);c.fill();}}
+  c.strokeStyle='#e8d9b8';c.lineWidth=26;c.lineCap='round';c.beginPath();c.moveTo(0,330);c.quadraticCurveTo(300,240,520,280);c.quadraticCurveTo(680,310,800,220);c.stroke();
+  // resources
+  roomRes.forEach(r=>{c.font='24px system-ui';c.fillText({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎'}[r.type]||'✦',r.x-12,r.y+8);});
+  // mobs
+  roomMobs.forEach(m=>{drawMob(c,m.x,m.y+16,0.42,m.type,sceneT,1);});
+  // other players in room
+  roomPlayers.filter(p=>p.id!==myId).forEach(p=>{
+    c.fillStyle='#a78bdb';c.beginPath();c.arc(p.x,p.y,13,0,7);c.fill();
+    c.fillStyle='#ffe0c7';c.beginPath();c.arc(p.x,p.y-16,9,0,7);c.fill();
+    c.font='bold 13px system-ui';c.textAlign='center';c.fillStyle='#463653';c.fillText(p.nick,p.x,p.y+30);c.textAlign='left';});
+  // me + dragon
+  if(S.dragon.accompany)drawDragon(c,pos.x+34,pos.y+24,0.42,dragonDef(),{t:sceneT});
+  c.fillStyle='#7fb6d9';c.beginPath();c.arc(pos.x,pos.y,14,0,7);c.fill();
+  c.fillStyle='#ffe0c7';c.beginPath();c.arc(pos.x,pos.y-17,10,0,7);c.fill();
+  c.fillStyle=HAIR_COLORS[S.app.color];c.beginPath();c.arc(pos.x,pos.y-21,10,Math.PI,0);c.fill();
+  c.font='bold 13px system-ui';c.textAlign='center';c.fillStyle='#463653';c.fillText(S.nick,pos.x,pos.y+32);c.textAlign='left';
+}
+function updateInteractive(dt){
+  if(!S||LOCS[loc].safe||battle)return;
+  let dx=0,dy=0;
+  if(keys.ArrowLeft||keys.KeyA)dx-=1;if(keys.ArrowRight||keys.KeyD)dx+=1;
+  if(keys.ArrowUp||keys.KeyW)dy-=1;if(keys.ArrowDown||keys.KeyS)dy+=1;
+  const speed=190*(S.dragon.accompany?1+S.dragon.talents.travel*0.35:1);
+  if(dx||dy){const d=Math.hypot(dx,dy);pos.x+=dx/d*speed*dt;pos.y+=dy/d*speed*dt;target=null;}
+  else if(target){const tx=target.x-pos.x,ty=target.y-pos.y,d=Math.hypot(tx,ty);
+    if(d>6){pos.x+=tx/d*speed*dt;pos.y+=ty/d*speed*dt;}else target=null;}
+  pos.x=clamp(pos.x,18,782);pos.y=clamp(pos.y,24,382);
+  posSend-=dt;if(posSend<=0){posSend=0.12;sendWS({t:'pos',x:pos.x,y:pos.y});}
+  // collect resources by walking
+  for(const r of roomRes){if(Math.hypot(r.x-pos.x,r.y-pos.y)<34){sendWS({t:'collect',id:r.id});
+    if(!ws||ws.readyState!==1){S[r.type]++;roomRes=roomRes.filter(x=>x.id!==r.id);refresh();}break;}}
+  // mob collision -> battle (they wandered into you)
+  for(const m of roomMobs){if(Date.now()-locEnterAt>2500&&Math.hypot(m.x-pos.x,m.y-pos.y)<40){startBattle(m.type,m.id,false);break;}}
+  // ambush while just looking at picture
+  ambushTimer-=dt;if(ambushTimer<=0){ambushTimer=rnd(22,40);maybeAmbush(0.35);}
+}
+$('map').addEventListener('pointerdown',e=>{
+  if(battle||LOCS[loc].safe)return;const r=$('map').getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*800,y=(e.clientY-r.top)/r.height*400;
+  const mob=roomMobs.find(m=>Math.hypot(m.x-x,m.y-y)<46);
+  if(mob){startBattle(mob.type,mob.id,false);return;}
+  target={x,y};
+});
+// ---------- battle: real time, side view, dragon acts on its own ----------
+function startBattle(type,mobId,ambush){
+  if(battle||!S)return;const base=MOBS[type];if(!base)return;
+  const scale=1+(S.level-1)*0.12+(loc==='sky'?0.35:loc==='cave'?0.2:0);
+  battle={type,mobId,ambush:!!ambush,loc,
+    px:250,py:470,pvy:0,pface:1,php:S.hp,punch:0,sword:0,block:0,specialCd:0,hurt:0,
+    ex:700,ey:470,evy:0,eface:-1,ehp:base.hp*scale,emax:base.hp*scale,eatk:0,ehurt:0,estate:'approach',etimer:rnd(.5,1.2),
+    dragon:S.dragon.accompany&&S.dragon.hunger>=20?{x:150,y:430,act:0,cd:rnd(1,2),fire:0,msg:''}:null,
+    over:0,win:false,particles:[],floaters:[]};
+  $('sceneImg').classList.add('hidden');$('sceneCanvas').classList.add('hidden');$('hotspots').classList.add('hidden');
+  $('battleCanvas').classList.remove('hidden');$('battleBtns').classList.remove('hidden');
+  say('⚔ Бой',(ambush?'Внезапное нападение! ':'')+'На тебя нападает '+base.name+'. Управляешь только всадником: ◀ ▶ движение, ⤒ прыжок, 🛡 блок, 👊 удар, 🗡 меч, ✨ особый удар.'+
+    (battle.dragon?' Дракон рядом и сам решит, как помочь.':' Дракона рядом нет — справляйся сам.'));
+}
+function endBattle(){
+  const b=battle;battle=null;
+  $('sceneImg').classList.remove('hidden');$('sceneCanvas').classList.remove('hidden');$('hotspots').classList.remove('hidden');
+  $('battleCanvas').classList.add('hidden');$('battleBtns').classList.add('hidden');
+  if(b.win){
+    const base=MOBS[b.type];S.meat+=base.meat;S.coins+=base.coins;addXp(base.xp);
+    if(b.dragon){addDragonXp(base.xp);S.dragon.bond+=0.5;S.dragon.hunger=clamp(S.dragon.hunger-9,0,100);}
+    if(b.mobId)sendWS({t:'kill',id:b.mobId});
+    if(b.loc==='forest'){S.stats.forestWin++;questProgress('forestWin',1);}
+    if(b.loc==='cave'){S.stats.caveWin++;questProgress('caveWin',1);}
+    if(b.loc==='sky'){S.stats.skyWin++;questProgress('skyWin',1);}
+    say('🏆 Победа','Ты победил: '+base.name+'. Добыча: '+(base.meat?'🍖 мясо ×'+base.meat+' · ':'')+'🪙 '+base.coins+'.'+
+      (S.dragon.hunger<35&&b.dragon?' Дракон устал и проголодался — он отправился спать домой. Покорми его.':''));
+    if(b.dragon&&S.dragon.hunger<35){S.dragon.accompany=false;S.dragon.awake=false;}
+  }else{
+    S.hp=Math.max(18,Math.round(maxHp()*0.35));S.dragon.accompany=false;S.dragon.awake=S.dragon.hunger>=35;
+    goLoc('room');
+    say('💫 Ты очнулся дома','Маг перевязал раны. Дракон доставил тебя домой и теперь отдыхает. Покорми его и отдохни на кровати.');
+  }
+  refresh();
+}
+function floater(b,x,y,text,color){b.floaters.push({x,y,text,color:color||'#fff',life:1});}
+function burst(b,x,y,color,n){for(let i=0;i<(n||12);i++)b.particles.push({x,y,vx:rnd(-160,160),vy:rnd(-220,-30),life:rnd(.35,.8),color});}
+function playerHit(b,dmg,label){
+  if(b.over)return;
+  const talents=S.dragon.talents;
+  if(b.dragon&&Math.random()<talents.dodge*0.28){floater(b,b.px,b.py-190,'🐉 Дракон увёл тебя из-под удара!','#c3a6e8');S.dragon.bond+=0.2;return;}
+  let d=dmg*(1-armorCount()*0.055);
+  if(b.block>0)d*=0.3;
+  if(b.dragon)d*=1-talents.guard*0.3;
+  if(S.dragonGear['нагрудник']&&b.dragon)d*=0.94;
+  b.php-=d;b.hurt=0.25;burst(b,b.px,b.py-110,'#ef8fb0',8);
+  floater(b,b.px,b.py-180,label||'Ай!','#ffb3c2');
+  if(b.php<=0){b.php=0;b.over=1.4;b.win=false;}
+}
+function enemyHit(b,dmg,label){
+  if(b.over)return;b.ehp-=dmg;b.ehurt=0.25;burst(b,b.ex,b.ey-100,'#f2cf6b',10);
+  floater(b,b.ex,b.ey-190,label||'Попал!','#ffe9a8');
+  if(b.ehp<=0){b.ehp=0;b.over=1.4;b.win=true;burst(b,b.ex,b.ey-90,'#a8d8a8',30);}
+}
+function updateBattle(dt){
+  const b=battle;if(!b)return;
+  if(b.over>0){b.over-=dt;if(b.over<=0)endBattle();return;}
+  const left=keys.ArrowLeft||keys.KeyA||keys.btnLeft,right=keys.ArrowRight||keys.KeyD||keys.btnRight;
+  const jump=keys.ArrowUp||keys.KeyW||keys.btnJump,block=keys.ArrowDown||keys.KeyS||keys.btnBlock;
+  if(left){b.px-=300*dt;b.pface=-1;}if(right){b.px+=300*dt;b.pface=1;}
+  b.px=clamp(b.px,50,910);
+  if(jump&&b.py>=470)b.pvy=-620;
+  b.pvy+=1500*dt;b.py+=b.pvy*dt;if(b.py>470){b.py=470;b.pvy=0;}
+  b.block=block?0.2:Math.max(0,b.block-dt);
+  b.punch=Math.max(0,b.punch-dt*3.2);b.sword=Math.max(0,b.sword-dt*2.6);b.hurt=Math.max(0,b.hurt-dt);
+  b.specialCd=Math.max(0,b.specialCd-dt);b.ehurt=Math.max(0,b.ehurt-dt);
+  // enemy AI
+  const dist=b.px-b.ex;b.eface=dist>0?1:-1;b.etimer-=dt;
+  const fly=(b.type==='bat'||b.type==='harpy');
+  if(b.estate==='approach'){if(Math.abs(dist)>105)b.ex+=Math.sign(dist)*(fly?165:135)*dt;
+    if(b.etimer<=0){b.estate=Math.random()<0.72?'attack':'retreat';b.etimer=rnd(.45,.9);}}
+  else if(b.estate==='retreat'){b.ex-=Math.sign(dist)*120*dt;if(b.etimer<=0){b.estate='approach';b.etimer=rnd(.4,1);}}
+  else if(b.estate==='attack'){b.ex+=Math.sign(dist)*(fly?330:270)*dt;
+    if(Math.abs(dist)<92&&b.eatk<=0){b.eatk=0.95;playerHit(b,MOBS[b.type].dmg*rnd(.8,1.25)*(1+(S.level-1)*0.08));}
+    if(b.etimer<=0){b.estate='approach';b.etimer=rnd(.7,1.4);}}
+  b.eatk=Math.max(0,b.eatk-dt);b.ex=clamp(b.ex,60,900);
+  b.ey=470-(fly?70+Math.sin(sceneT*4)*16:0);
+  // dragon autonomous
+  if(b.dragon){const d=b.dragon,tal=S.dragon.talents;d.cd-=dt;d.fire=Math.max(0,d.fire-dt*2.2);d.act=Math.max(0,d.act-dt);
+    const homeX=b.px-b.pface*105;d.x+=(homeX-d.x)*Math.min(1,dt*2.4);d.y=440+Math.sin(sceneT*3)*10;
+    if(d.cd<=0){d.cd=rnd(1.6,3.2)-tal.stamina*0.7;d.act=0.7;const roll=Math.random();
+      if(roll<0.42){d.fire=1;const dmg=(7+tal.damage*16+S.dragon.level*2);enemyHit(b,dmg,'🐉 Огонь дракона!');
+        d.x=b.ex-b.eface*130;}
+      else if(roll<0.62){enemyHit(b,5+tal.damage*11,'🐉 Дракон кусает!');d.x=b.ex-b.eface*95;}
+      else if(roll<0.8&&tal.heal>0.35){b.php=clamp(b.php+5+tal.heal*13,0,maxHp());floater(b,b.px,b.py-200,'🐉 Дракон бережёт тебя 💗','#a8d8a8');S.dragon.bond+=0.25;}
+      else if(roll<0.9&&tal.find>0.5){floater(b,d.x,d.y-150,'🐉 Дракон что-то чует…','#f2cf6b');if(Math.random()<0.4){S.herb++;}}
+      else{floater(b,d.x,d.y-150,'🐉 Дракон отвлёкся на бабочку','#ddd');}
+    }}
+  b.particles=b.particles.filter(p=>(p.life-=dt)>0);b.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;});
+  b.floaters=b.floaters.filter(f=>(f.life-=dt*0.8)>0);b.floaters.forEach(f=>f.y-=34*dt);
+  S.hp=Math.max(0,Math.round(b.php));
+}
+function battleAction(kind){
+  const b=battle;if(!b||b.over)return;const dist=Math.abs(b.ex-b.px);
+  if(kind==='punch'&&b.punch<=0){b.punch=1;if(dist<125)enemyHit(b,rnd(7,12)+S.level*1.4,'👊');}
+  if(kind==='sword'&&b.sword<=0){b.sword=1;if(dist<150)enemyHit(b,(S.sword?rnd(14,21):rnd(8,12))+S.level*1.8,S.sword?'🗡':'🗡 без меча слабее');}
+  if(kind==='special'&&b.specialCd<=0){b.specialCd=4;burst(b,b.px+b.pface*70,b.py-110,'#c3a6e8',22);
+    if(dist<230)enemyHit(b,(S.sharp?rnd(24,34):rnd(17,25))+S.level*2.4,'✨ Особый удар!');}
+}
+function drawBattle(){
+  const b=battle;if(!b)return;const c=$('battleCanvas').getContext('2d');
+  const sky={forest:['#dff2e2','#fdeedd'],cave:['#463f57','#6b5a7a'],sky:['#f7d9e8','#dff2f7']}[b.loc]||['#dff2f7','#fdeedd'];
+  const g=c.createLinearGradient(0,0,0,540);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);c.fillStyle=g;c.fillRect(0,0,960,540);
+  c.fillStyle='#ffffff88';for(let i=0;i<7;i++){c.beginPath();c.ellipse(90+i*140,70+(i%3)*36,58,17,0,0,7);c.fill();}
+  if(b.loc==='forest'){c.fillStyle='#8fc49a';for(let i=0;i<9;i++){c.beginPath();c.arc(40+i*115,430,58,0,7);c.fill();}}
+  if(b.loc==='cave'){c.fillStyle='#37304a';for(let i=0;i<8;i++){c.beginPath();c.moveTo(i*135,0);c.lineTo(i*135+46,120+(i%3)*36);c.lineTo(i*135+92,0);c.fill();}}
+  c.fillStyle=b.loc==='cave'?'#5a5468':'#bfe3c0';c.fillRect(0,470,960,70);
+  c.fillStyle='#ffffff55';c.fillRect(0,470,960,6);
+  // HP bars, no numbers
+  function bar(x,y,w,frac,color,label){c.fillStyle='#46365355';rr(c,x,y,w,20,10);c.fill();c.fillStyle=color;rr(c,x+3,y+3,Math.max(0,(w-6)*clamp(frac,0,1)),14,7);c.fill();
+    c.fillStyle='#463653';c.font='bold 16px system-ui';c.fillText(label,x,y-7);}
+  bar(36,42,360,b.php/maxHp(),'#ef8fb0','🧑 '+S.nick+' · ур. '+S.level);
+  bar(564,42,360,b.ehp/b.emax,'#f2a65a','👹 '+MOBS[b.type].name);
+  if(b.specialCd<=0){c.fillStyle='#7a5a9a';c.font='bold 16px system-ui';c.fillText('✨ особый удар готов',36,96);}
+  if(b.dragon)drawDragon(c,b.dragon.x,b.dragon.y,0.95,dragonDef(),{t:sceneT,face:b.pface,fire:b.dragon.fire});
+  drawRider(c,b.px,b.py,1.12,S.app,{face:b.pface,punch:b.punch,sword:b.sword,block:b.block,weapon:S.sword,bob:b.py>=470?Math.sin(sceneT*6)*2:0},S.armor);
+  if(b.hurt>0){c.fillStyle='#ef8fb055';c.beginPath();c.arc(b.px,b.py-105,58,0,7);c.fill();}
+  drawMob(c,b.ex,b.ey,1.12,b.type,sceneT,b.eface);
+  if(b.ehurt>0){c.fillStyle='#f2cf6b55';c.beginPath();c.arc(b.ex,b.ey-80,62,0,7);c.fill();}
+  b.particles.forEach(p=>{c.globalAlpha=clamp(p.life*1.6,0,1);c.fillStyle=p.color;c.beginPath();c.arc(p.x,p.y,4,0,7);c.fill();c.globalAlpha=1;});
+  c.font='bold 19px system-ui';c.textAlign='center';
+  b.floaters.forEach(f=>{c.globalAlpha=clamp(f.life,0,1);c.fillStyle=f.color;c.strokeStyle='#46365388';c.lineWidth=3;
+    c.strokeText(f.text,f.x,f.y);c.fillText(f.text,f.x,f.y);c.globalAlpha=1;});
+  c.textAlign='left';
+  if(b.over>0){c.fillStyle='#463653cc';rr(c,300,205,360,92,24);c.fill();c.fillStyle='#fff';c.font='bold 38px system-ui';c.textAlign='center';
+    c.fillText(b.win?'🏆 Победа!':'💫 Ты пал…',480,262);c.textAlign='left';}
+}
+document.querySelectorAll('#battleBtns button').forEach(btn=>{
+  const k=btn.dataset.k;
+  const down=e=>{e.preventDefault();if(k==='left')keys.btnLeft=true;else if(k==='right')keys.btnRight=true;
+    else if(k==='jump')keys.btnJump=true;else if(k==='block')keys.btnBlock=true;else battleAction(k);};
+  const up=()=>{keys.btnLeft=keys.btnRight=keys.btnJump=keys.btnBlock=false;};
+  btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);
+});
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;keys[e.code]=true;
+  if(battle){if(e.code==='KeyJ')battleAction('punch');if(e.code==='KeyK')battleAction('sword');if(e.code==='KeyL')battleAction('special');
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();}
+});
+window.addEventListener('keyup',e=>{keys[e.code]=false;});
+// ---------- main loop / start ----------
+let hungerTick=0;
+function frame(now){
+  const dt=Math.min(0.05,(now-lastFrame)/1000);lastFrame=now;sceneT+=dt;
+  if(S&&!$('game').classList.contains('hidden')){
+    updateInteractive(dt);updateBattle(dt);drawScene();drawMap();drawBattle();
+    hungerTick+=dt;
+    if(hungerTick>20){hungerTick=0;
+      if(S.dragon.accompany){S.dragon.hunger=clamp(S.dragon.hunger-2.2,0,100);
+        if(S.dragon.hunger<20&&!battle){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Дракон проголодался и улетел спать домой.');}}
+      refresh();}
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+function startGame(fresh){
+  $('game').classList.remove('hidden');buildLocList();
+  loc=S.loc&&LOCS[S.loc]?S.loc:'room';
+  if(loc==='sky'&&!S.dragon.accompany)loc='room';
+  if(loc==='cave')S.dragon.accompany=false;
+  goLoc(loc);connect();refresh();
+  if(fresh)say('Маг','Вот ты и очнулся, '+S.nick+'. Твой дракон уже ждёт в гнёздышке, но он голоден и спит. Покорми его мясом из миски — у тебя как раз есть немного. Дальше кликай по мне за квестами, а список локаций справа.');
+}
+(function init(){
+  S=load();
+  if(S&&S.dragon&&S.app){startGame(false);}
+  else{S=null;$('editorWrap').classList.remove('hidden');refreshEditor();}
+})();
+</script>
+</body></html>
