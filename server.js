@@ -272,14 +272,16 @@ const AMBIENT_COUNTS={room:6,yard:6,city:6,market:6,forest:6,cave:6,sky:6}; // k
 const AMBIENT_KINDS={room:['coin'],yard:['apple'],city:['coin','apple'],market:['coin','apple'],forest:['apple','herb'],forest2:['apple','herb'],forest3:['herb'],cave:['coin'],dungeon1:['coin'],dungeon2:['coin'],dungeon3:['coin'],sky:[]};
 const AMBIENT_MS=+process.env.AMBIENT_MS||0; // tests shorten the wait
 const ambientItems=new Map(); // id -> {loc,kind,expiresAt,taken}
-let nextAmbientAt=Date.now()+(AMBIENT_MS||25000),lastAmbientIdx={},lastInteractiveAt=0,ambientLocCursor=0;
+let nextAmbientAt=Date.now()+(AMBIENT_MS||90000),lastAmbientIdx={},lastInteractiveAt=0,ambientLocCursor=0;
 function sendToLoc(loc,obj){for(const [ws,p] of clients)if(p.loc===loc)send(ws,obj);}
 function ambientTick(){
   const now=Date.now();
   for(const [id,it] of ambientItems)
     if(!it.taken&&now>it.expiresAt){ambientItems.delete(id);sendToLoc(it.loc,{t:'ambientGone',id});}
   if(now<nextAmbientAt||!clients.size)return;
-  nextAmbientAt=now+(AMBIENT_MS||35000+Math.random()*35000);
+  // rarely: one grey world line every few minutes (2.5-4.5), not
+  // every minute — too frequent lines spam the chat
+  nextAmbientAt=now+(AMBIENT_MS||150000+Math.random()*120000);
   const occupied=[...new Set([...clients.values()].map(p=>p.loc))];
   const loc=occupied[ambientLocCursor++%occupied.length];
   const pool=AMBIENT_POOLS[loc]||'city',count=AMBIENT_COUNTS[pool]||6;
@@ -288,7 +290,7 @@ function ambientTick(){
   lastAmbientIdx[pool]=idx;
   const kinds=AMBIENT_KINDS[loc]||[],force=process.env.AMBIENT_FORCE_KIND;
   const interactive=kinds.length&&(force?kinds.includes(force):Math.random()<0.2)&&
-    now-lastInteractiveAt>(AMBIENT_MS?0:100000)&&
+    now-lastInteractiveAt>(AMBIENT_MS?0:240000)&&
     ![...ambientItems.values()].some(it=>it.loc===loc&&!it.taken);
   const kind=interactive?(force||kinds[Math.floor(Math.random()*kinds.length)]):null;
   const id='a'+(nextId++);

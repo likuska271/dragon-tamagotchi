@@ -90,16 +90,19 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('market-merchant-'+st.kind)")&&html.includes("loadSprite('market-stall-'+st.kind)"));
   ok('market stalls still open shops',html.includes("openShop('smith')")&&html.includes("openShop('armor')")&&
     html.includes("openShop('food')")&&html.includes("openShop('dragonGear')"));
-  ok('city: fountain clickable without label, market street, guard by forest, healer in painted shop, elder behind fountain',
+  ok('city: fountain clickable without label, market street, guard twice as big with label by forest, healer full legs by door, elder raised whole behind fountain',
     html.includes('function drawCityLayers')&&!html.includes('function drawStallFront')&&
     !html.includes("'⛲ Фонтан',50")&&html.includes("{invisible:true,w:46,h:40,aria:'Фонтан'}")&&
     html.includes("['🛒 Рынок',53,38,()=>goLoc('market')]")&&
     html.includes("['🌲 Лес',86,96,()=>goLoc('forest')]")&&
-    html.includes("loadSprite('npc-guard'),0,0,100")&&html.includes('full figure with legs, no stall')&&
-    html.includes("drawPictureRect(c,'city-healer-shop-front'")&&
-    html.includes("loadSprite('npc-elder'),625,398")&&html.includes("loadSprite('npc-healer'),132,384")&&
-    html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',65,54")&&
-    !html.includes("npc-guard'),0,0,165")&&!html.includes("npc-healer'),132,432")&&html.includes('?v=sign5')&&
+    html.includes("loadSprite('npc-guard'),0,0,200")&&html.includes('twice as big as before, full figure with')&&
+    html.includes("['🛡 Страж',86,53,()=>guardTalk()]")&&html.includes('his label is back above him')&&
+    !html.includes("drawPictureRect(c,'city-healer-shop-front'")&&
+    html.includes('no counter layer over her, legs visible')&&
+    html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
+    html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
+    html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=city6')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -447,10 +450,12 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   chaser.ws.close();
   // the world lives in the chat: grey ambient lines per location,
   // sometimes an interactive dropped coin; first rider there wins
-  ok('ambient chat lines are grey, with pigeon and market sneeze',
+  ok('ambient chat lines are grey and rare, with pigeon and market sneeze',
     html.includes('.ambientLine{color:#8b8496')&&html.includes('Голубь нагадил прямо на шлем стража')&&
     html.includes('Кто-то на рынке громко чихнул')&&html.includes('Поднять монетку')&&
-    html.includes('Взять яблоко')&&html.includes('function addAmbient'));
+    html.includes('Взять яблоко')&&html.includes('function addAmbient')&&
+    html.includes('},150000);')&&!html.includes('},40000);')&&
+    html.includes('a line every few minutes, not every minute'));
   const ambA=await client('Свидетель'),ambB=await client('Сосед'),ambC=await client('Дальний');
   for(const [c,nick,locId] of [[ambA,'Свидетель','market'],[ambB,'Сосед','market'],[ambC,'Дальний','city']]){
     c.ws.send(JSON.stringify({t:'hello',nick,level:1,dragonColor:'green'}));
