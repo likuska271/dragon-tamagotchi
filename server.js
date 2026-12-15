@@ -196,7 +196,7 @@ function openChest(player,id){
   if(Math.random()<0.12){sendToPlayer(player,{t:'chestLoot',id,empty:true});broadcastRoom(room);return;}
   const loot=Math.random()<0.55?rollBattleLoot('boneKnight',player.luck,depth+1):null;
   sendToPlayer(player,{t:'chestLoot',id,
-    coins:Math.round((70+Math.random()*90)*(1+(depth-2)*0.6)),
+    coins:Math.round((35+Math.random()*45)*(1+(depth-2)*0.6)),
     meat:Math.random()<0.6?2:0,crystals:1+(Math.random()<0.4?1:0),loot});
   broadcastRoom(room);
 }
@@ -317,10 +317,10 @@ function ambientGrab(player,id){
 // damage) among participants who dealt at least 30% of the damage to
 // that creature: one poke earns no loot.
 const BATTLE_CIRCLE_PAD=110,BATTLE_CIRCLE_MIN_R=200,LOOT_MIN_SHARE=0.30;
-const MOB_REWARDS={rat:{meat:1,coins:4},boar:{meat:2,coins:7},wolf:{meat:2,coins:10},
-  bat:{meat:1,coins:8},golem:{meat:0,coins:24},harpy:{meat:2,coins:20},
-  skeleton:{meat:0,coins:18},skeletonMage:{meat:0,coins:24},imp:{meat:0,coins:14},
-  ghoul:{meat:0,coins:22},wraith:{meat:0,coins:30},boneKnight:{meat:0,coins:44}};
+const MOB_REWARDS={rat:{meat:1,coins:2},boar:{meat:2,coins:4},wolf:{meat:2,coins:6},
+  bat:{meat:1,coins:4},golem:{meat:0,coins:13},harpy:{meat:2,coins:11},
+  skeleton:{meat:0,coins:10},skeletonMage:{meat:0,coins:13},imp:{meat:0,coins:8},
+  ghoul:{meat:0,coins:12},wraith:{meat:0,coins:16},boneKnight:{meat:0,coins:24}}; // coins are scarcer
 function sendToPlayer(player,obj){for(const [ws,p] of clients)if(p===player){send(ws,obj);return;}}
 function battleSnapshot(b){return{battleId:b.id,loc:b.loc,from:b.initiator.nick,fromId:b.initiator.id,
   enemies:[...b.enemies.values()].map(e=>({mobId:e.mobId,type:e.type,hp:Math.max(0,e.hp),max:e.max})),
@@ -451,8 +451,8 @@ function battleHit(player,m){
   const winner=winnerId?b.everParticipants.get(winnerId):null; // even if they fell/left
   const baseReward=MOB_REWARDS[e.type]||{meat:0,coins:0};
   const depth=LOC_DEPTH[b.loc]||1;
-  const reward={meat:baseReward.meat+(depth>=3&&baseReward.meat?1:0),
-    coins:Math.round(baseReward.coins*(1+(depth-1)*0.45))}; // deeper: better loot
+  const reward={meat:Math.random()<0.72?baseReward.meat+(depth>=3&&baseReward.meat?1:0):0,
+    coins:Math.random()<0.8?Math.round(baseReward.coins*(1+(depth-1)*0.45)):0}; // loot not always, coins scarcer
   const loot=winner?rollBattleLoot(e.type,winner.luck,depth):null;
   const sharePct={};for(const [id,v] of Object.entries(shares))sharePct[id]=Math.round(v*100);
   const lootMsg={t:'battleLoot',battleId:b.id,mobId:e.mobId,type:e.type,

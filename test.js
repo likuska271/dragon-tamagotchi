@@ -16,7 +16,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('RU/EN language switch saved in localStorage',html.includes("LANG_KEY='dragonTamagotchiLang'")&&
     html.includes("btn.id='langBtn'")&&html.includes('🌐 EN')&&html.includes('🌐 RU'));
   { // every Russian UI string must translate to English with no Cyrillic left
-    const dict=JSON.parse(html.slice(html.indexOf('const I18N=')+11,html.indexOf(';\nconst I18N_KEYS')));
+    const dict=JSON.parse(html.slice(html.indexOf('const I18N=')+11,html.indexOf(';\nObject.assign(I18N,')));
+    Object.assign(dict,JSON.parse(html.slice(html.indexOf('{',html.indexOf('Object.assign(I18N,')),html.indexOf(');\nconst I18N_KEYS'))));
     const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
     const res=keys.map(k=>new RegExp((/^[А-Яа-яЁё]/.test(k)?'(?<![А-Яа-яЁё])':'')+
       k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/[А-Яа-яЁё]$/.test(k)?'(?![А-Яа-яЁё])':''),'g'));
@@ -73,17 +74,13 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('BATTLE_SPEED=0.72')&&html.includes('function slashFx')&&
     html.includes('function ringFx')&&html.includes('function sparkleFx')&&
     html.includes('visible telegraph before the lunge')&&html.includes('ambient petals'));
-  ok('map exits at path ends with signposts',html.includes('const MAP_EXITS=')&&
+  ok('map exits at path ends, no signposts',html.includes('const MAP_EXITS=')&&
     html.includes("label:'🏘 В город'")&&html.includes("label:'🕳 В пещеру'")&&
     html.includes('function drawMapExits')&&html.includes('function checkMapExits')&&
     html.includes('requestTravel(inside.to)'));
-  ok('exit signpost is a wooden plank picture, arrow toward the exit',
-    html.includes("loadSprite('signpost')")||html.includes("'signpost','chicken-white'"),
-    );
-  ok('signpost plank crossbar over the brown post, label on the plank',
-    html.includes('assets/signpost.webp')&&html.includes('plank crossbar on top')&&
-    html.includes('arrow toward the exit side')&&html.includes('3-slice stretch')&&
-    !html.includes("rr(c,-5,-6,10,42,4)"));
+  ok('no big signposts on the interactive map, brown hen is a hen',
+    !html.includes("loadSprite('signpost')")&&html.includes('no signposts on the map')&&
+    html.includes("const cols=['chicken-white','chicken-brown','chicken-golden']"));
   ok('no spawn text label on the map',!html.includes('скоро '+'моб'));
   ok('rustle sound before mob appears',html.includes('function playRustle')&&html.includes('seenWarnings')&&html.includes('createBufferSource'));
   ok('market is three picture layers',html.includes('assets/market-street.webp')&&html.includes('function drawMarketLayers')&&
@@ -92,7 +89,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("openShop('food')")&&html.includes("openShop('dragonGear')"));
   ok('city: fountain clickable without label, market street, guard twice as big with label by forest, healer full legs by door, elder raised whole behind fountain',
     html.includes('function drawCityLayers')&&!html.includes('function drawStallFront')&&
-    !html.includes("'⛲ Фонтан',50")&&html.includes("{invisible:true,w:46,h:40,aria:'Фонтан'}")&&
+    !html.includes("'⛲ Фонтан',50")&&html.includes("{invisible:true,w:46,h:28,aria:'Фонтан'}")&&
     html.includes("['🛒 Рынок',53,38,()=>goLoc('market')]")&&
     html.includes("['🌲 Лес',86,96,()=>goLoc('forest')]")&&
     html.includes("loadSprite('npc-guard'),0,0,200")&&html.includes('twice as big as before, full figure with')&&
@@ -102,7 +99,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=city6')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch7')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -111,9 +108,9 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('three ring slots on one hand',html.includes('rings:[null,null,null]')&&html.includes('кольца на руку')&&html.includes('три кольца'));
   ok('loot rings drop and equip from bag',html.includes('function rollLoot')&&html.includes('function equipRing')&&html.includes('Выпало кольцо'));
   ok('shield slot, shop, loot and equip',html.includes("['shield','🛡️','Щит'")&&html.includes('function equipShield')&&
-    html.includes('Крепкий щит — удары заметно смягчаются')&&html.includes('Выпал щит')&&html.includes('S.shield.tier*0.06'));
+    html.includes('Крепкий щит')&&html.includes('удары заметно смягчаются')&&html.includes('Выпал щит')&&html.includes('S.shield.tier*0.06'));
   ok('bag icon is a neutral pouch, no pink backpack',!html.includes('🎒')&&html.includes('class="bagIco"'));
-  ok('bag shows only owned items, no zeroes',html.includes('return items.filter(it=>it[2]>0)'));
+  ok('bag shows only owned items, no zeroes',html.includes('if(S[a[0]]>0)out.push'));
   ok('starting location is your home, mage speaks from crystal ball',html.includes("room:{name:'🏠 Твой дом'")&&
     html.includes('"🏠 Твой дом":"🏠 Your home"')&&!html.includes('Комната мага')&&
     html.includes("loadSprite('crystal-ball')")&&!html.includes('function drawCrystalBall')&&
@@ -141,16 +138,16 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("yard:{name:'🌿 Задний двор',img:'assets/yard.webp'")&&
     html.includes('room:{city:30,yard:10}')&&html.includes('yard:{room:10}')&&
     html.includes('function drawYardLayers')&&html.includes('function ensureYard')&&
-    html.includes('function collectEggs')&&html.includes('EGG_INTERVAL_MS=180000')&&
+    html.includes('function collectEggs')&&html.includes('EGG_INTERVAL_MS=12*60*60*1000')&&html.includes('couple of eggs a day')&&
     html.includes("'chicken-white'")&&html.includes('chickens:1')&&
     html.includes("['🌿 Задний двор',12,90")&&html.includes("['🏠 В дом',50,15")&&
     html.includes("['🥚 Собрать яйца',20,35")&&html.includes('YARD_DRAGON_LEVEL=10')&&
-    html.includes("loadSprite(bowlEating()?'meat-bowl':'empty-bowl'),616,486")&&
+    html.includes("drawPictureRect(c,bowlEating()?'meat-bowl':'empty-bowl',616-38,486-52,76,52)")&&html.includes('exactly the same size')&&
     html.includes('function feedDragon')&&html.includes('BOWL_EAT_MS=6000')&&
     html.includes('bowlMeat:0,bowlEatUntil:0')&&html.includes("'__bowl__'")&&
     html.includes('Миска пустая')&&html.includes('над миской идёт таймер')&&
     !html.includes("['🍖 Миска',62,82")&&
-    html.includes('Курочка для заднего двора')&&html.includes("sell('🥚 яйцо','eggs',8)"));
+    html.includes('Курочка для заднего двора')&&html.includes("['eggs','🥚','Яйца',8]"));
   ok('every picture is a file in assets, no code-drawn pictures',
     !html.includes('function drawRiderCode')&&!html.includes('function drawDragonCode')&&
     !html.includes('function drawMobCode')&&!html.includes('function drawNPCCode')&&
@@ -203,6 +200,11 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('У тебя нет меча. Купи меч на рынке, а пока бей кулаком')&&
     html.includes('noSword')&&html.includes("b.classList.toggle('noSword',!S.sword)")&&
     !html.includes('без меча слабее'));
+  ok('rider always faces the enemy in battle, not run direction',
+    html.includes('function faceNearestEnemy')&&
+    html.includes('rider always faces the nearest foe')&&
+    html.includes('faceNearestEnemy(b); // after moving')&&
+    !html.includes('if(mx)b.pface=mx'));
   ok('swords mark rider and foes on interactive map during battle',
     html.includes('crossed swords bounce over the rider')&&html.includes('⚔ В БОЮ')&&
     html.includes('foeIds'));
@@ -220,6 +222,20 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('ready:S.dragon.accompany&&!asleep'));
   ok('healer sells health jar with target choice',html.includes('function useHealthJar')&&html.includes("openShop('healer')")&&
     html.includes('id="healDragon"')&&html.includes('Банка здоровья')&&!html.includes('не забывай кормить, всадник'));
+  ok('batch: healer under location, red heart jar, sleep, regen, pigeons, quest6, shop cells, armour levels, bag weight, dragon beside rider, hunger at home',
+    html.indexOf('id="shopCard"')>html.indexOf('id="dialogue"')&&html.indexOf('id="shopCard"')<html.indexOf('id="chatBox"')&&
+    html.includes('assets/health-jar.webp')&&html.includes('>Лечить себя</button>')&&!html.includes('>🧑 Себя</button>')&&
+    html.includes('SLEEP_SECONDS=60')&&html.includes('function updateSleep')&&html.includes('health comes back by itself, but slowly')&&
+    html.includes('fullness drains')&&html.includes('while he fusses around the house awake')&&
+    html.includes('курлык-курлык')&&html.includes("aria:'Голубь'")&&
+    html.includes('Собери в лесу 6 вещей')&&html.includes("goal:'herb',need:6")&&
+    html.includes('function clawFx')&&html.includes('claw marks of a bite')&&
+    html.includes('Твоя сумка — продать')&&html.includes("dragonGear:[['crystal'")&&
+    html.includes('GEAR_CATALOG')&&html.includes('Рыцарские штаны')&&html.includes('BAG_LIMIT_KG=20')&&
+    html.includes('function bagWeight')&&html.includes('Вес сумки')&&
+    html.includes('dragonBeside:S.dragon.accompany?dragonDef():null')&&
+    html.includes('taken along: the dragon stands beside the rider')&&
+    !html.includes('На интерактивной карте видно')&&html.includes('loot not always')&&html.includes('much more HP: battles last')&&html.includes('smaller blows, longer fights')&&html.includes('health jar during battle')&&html.includes('data-k="heal"')&&html.includes('bare fists barely hurt bones')&&html.includes('unarmoured riders really feel bites')&&html.includes('mirror the picture toward where it walks')&&html.includes('creature mirrors toward where it walks'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
   ok('room image served',img.status===200);
   // assets are served dynamically, no name whitelist: every image file
