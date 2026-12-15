@@ -192,6 +192,17 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("t:'battleHit'")&&html.includes('function applyBattleLoot')&&
     html.includes('хотя бы 30% урона')&&html.includes('одна тычка лута не даёт')&&
     html.includes('kind:\'ally\'')&&html.includes('b.myDamage'));
+  ok('no attacking from across the map: click walks up close first',
+    html.includes('pendingAttack')&&
+    html.includes('no attacking from across the map')&&
+    html.includes('Math.hypot(mob.x-pos.x,mob.y-pos.y)<=aggroR()')&&
+    html.includes('бой начнётся, когда подойдёшь вплотную')&&
+    !html.includes('if(mob){cancelGather();startBattle(mob.type,mob.id,false);return;}'));
+  ok('no sword, no sword strike: button greyed with reason, fist remains',
+    html.includes("kind==='sword'")&&html.includes('if(!S.sword)')&&
+    html.includes('У тебя нет меча. Купи меч на рынке, а пока бей кулаком')&&
+    html.includes('noSword')&&html.includes("b.classList.toggle('noSword',!S.sword)")&&
+    !html.includes('без меча слабее'));
   ok('swords mark rider and foes on interactive map during battle',
     html.includes('crossed swords bounce over the rider')&&html.includes('⚔ В БОЮ')&&
     html.includes('foeIds'));
@@ -308,6 +319,11 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   clients[1].ws.send(JSON.stringify({t:'pos',x:coopMob.x+30,y:coopMob.y}));
   clients[3].ws.send(JSON.stringify({t:'pos',x:coopMob.x<800?1550:50,y:coopMob.y<400?750:50}));
   await wait(250);
+  // far rider cannot start a battle from across the map either
+  clients[3].ws.send(JSON.stringify({t:'battleStart',enemies:[{mobId:coopMob.id,type:coopMob.type,hp:100}]}));
+  const farStartErr=await waitFor(clients[3],m=>m.t==='battleError'&&m.reason==='far');
+  ok('battle cannot be started from afar, must walk up close',!!farStartErr&&
+    !clients[3].msgs.some(m=>m.t==='battleStarted'));
   clients[0].ws.send(JSON.stringify({t:'battleStart',enemies:[{mobId:coopMob.id,type:coopMob.type,hp:100}]}));
   const started=await waitFor(clients[0],m=>m.t==='battleStarted');
   ok('battle session started on server',!!started&&started.enemies.length===1&&started.enemies[0].hp===100);

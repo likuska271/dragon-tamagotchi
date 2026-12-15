@@ -412,6 +412,13 @@ function startBattleSession(player,m){
   for(const w of wanted){const mob=room.mobs.find(x=>x.id===(w&&w.mobId));
     if(mob&&!foes.some(f=>f.mob.id===mob.id))foes.push({mob,hp:Math.max(1,Math.min(10000,+w.hp||100))});}
   if(!foes.length)return;
+  // no starting a battle from across the map: the rider must actually
+  // be right up against the first creature (its red ring, plus a
+  // margin for position lag and the road chase). Joiners nearby are
+  // fine; the clicked creature itself must be close.
+  const first=foes[0].mob,reach=(isDungeon(room.loc)?98:82)+80;
+  if(Math.hypot(first.x-player.x,first.y-player.y)>reach){
+    sendToPlayer(player,{t:'battleError',reason:'far'});return;}
   // clicking a creature somebody already fights joins that battle
   for(const b of battles.values())if(b.roomId===room.id&&foes.some(f=>b.enemies.has(f.mob.id))){joinBattle(player,b);return;}
   const b={id:'b'+(nextId++),roomId:room.id,loc:room.loc,initiator:player,
