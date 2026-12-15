@@ -98,8 +98,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('no counter layer over her, legs visible')&&
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
-    html.includes("['💗 Лекарь Агата',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch14')&&
+    html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch15')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -670,7 +670,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch14',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch15',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -958,8 +958,13 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('behind a raised shield crits land far rarer')&&
     html.includes('blocking?(shieldTier?0.04:0.08):0.12')&&
     !html.includes('if(b.block>0){d*=0.3;'));
-  ok('quest chain with story logic, named merchants, no early sky crag',
-    html.includes("const NPC_NAMES={smith:'Брон',armor:'Вера',food:'Мира',dragonGear:'Ларс',healer:'Агата'}")&&
+  ok('quest chain with story logic, NPCs by role only, no early sky crag',
+    !html.includes('NPC_NAMES')&&
+    !['Ратмир','Злата','Снежан','Влас','Милан','Ratmir','Zlata','Snezhana','Vlas','Milana'].some(n=>html.includes(n))&&
+    html.includes('🗡 Оружейник')&&html.includes('🛡 Лавка брони')&&
+    html.includes('🍖 Торговка едой')&&html.includes('🐉 Лавка для дракона')&&
+    html.includes('🗡 Weaponsmith')&&html.includes('🛡 Armour shop')&&
+    html.includes('🍖 Food trader')&&html.includes('🐉 Dragon shop')&&
     html.includes("goal:'gather6',need:6")&&html.includes("goal:'parcel',need:1")&&
     html.includes("goal:'armor',need:1")&&html.includes("goal:'fistWin',need:2")&&
     html.includes("goal:'sword',need:1")&&html.includes("goal:'trophy',need:3")&&
@@ -967,14 +972,13 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     !html.includes("goal:'sky'")&&!html.includes("goal:'skyWin'")&&!html.includes("goal:'caveWin'")&&
     html.includes('the mage takes exactly one of the six gathered things, a random')&&
     html.includes('Это то, что мне надо было, спасибо')&&
-    html.includes('Остальное иди продай на рынок Мире')&&
+    html.includes('Остальное иди продай на рынок торговке едой')&&
     html.includes('Привет от мага? Спасибо, милый всадник!')&&
-    html.includes('должно хватить. Иди на рынок к Вере и купи себе броню')&&
+    html.includes('должно хватить. Иди на рынок в лавку брони и купи себе броню')&&
     html.includes('ты смог кулаками победить двух монстров! Наверное, тебе не понравилось')&&
-    html.includes('сходи к оружейнику Брону на рынок и купи меч')&&
+    html.includes('сходи к оружейнику на рынок и купи меч')&&
     html.includes('questVersion!==2')&&
-    html.includes('🗡 Брон · оружейник')&&html.includes('🍖 Мира · мясо и еда')&&
-    html.includes('💗 Лекарь Агата'));
+    html.includes('💗 Лекарь'));
   ok('trophies drop not from every creature, rare herbs only in the thicket',
     html.includes('function rollTrophy(mobType)')&&
     html.includes("mobType==='rat')return Math.random()<0.45?'ratTail':null")&&
@@ -990,14 +994,13 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("sbtn.textContent=soundOn?'🔊':'🔇'")&&
     html.includes('right:104px')&&
     html.includes('if(!soundOn)return; // sound off: no sounds at all')&&
-    html.includes('if(!soundOn||!audioCtx')&&
-    html.includes('speechSynthesis.cancel()'));
-  ok('English NPCs speak with different voices',
-    html.includes('function voiceNpc(name,text)')&&
-    html.includes("if(!soundOn||LANG!=='en'||!window.speechSynthesis)return;")&&
-    html.includes('const NPC_VOICES=[')&&
-    html.includes('each with his or her own voice')&&
-    html.includes("u.lang='en-US'")&&html.includes('voiceNpc(name,text);'));
+    html.includes('if(!soundOn||!audioCtx'));
+  ok('NPC voices removed, dialogue text only, home music and sound icon stay',
+    !html.includes('speechSynthesis')&&!html.includes('voiceNpc')&&
+    !html.includes('NPC_VOICES')&&
+    html.includes('NPCs do not speak aloud: no voices, text only')&&
+    html.includes('calm music at home')&&html.includes('HOME_CHORDS')&&
+    html.includes("sbtn.id='soundBtn'"));
   ok('sounds: hits, gathering, travel, fountain, forest, market, calm home music, yard hens',
     html.includes('function sfxHit(kind)')&&html.includes("sfxHit('punch')")&&
     html.includes("sfxHit('sword')")&&html.includes('function sfxGather(kind)')&&
@@ -1005,9 +1008,19 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('function sfxFountain()')&&html.includes('sfxFountain();')&&
     html.includes('function ambientStep()')&&
     html.includes('calm music at home')&&html.includes('hens clucking in the yard')&&
-    html.includes('fountain water and distant birds')&&
+    html.includes('fountain water splashing softly')&&
+    html.includes('like a real fountain: soft splashing water and droplets')&&
     html.includes('market murmur, an occasional coin')&&
-    html.includes('forest: birds and soft wind')&&
+    html.includes('forest: proper birds, soft leaves, distant growl and hiss')&&
+    html.includes('function birdChirp(vol)')&&
+    html.includes('never a blaster slide')&&
+    html.includes('function distantGrowl()')&&html.includes('function distantHiss()')&&
+    html.includes('battle sounds, fun but in measure: no boom-boom')&&
+    !html.includes('tone(150,0.16')&&!html.includes('tone(73.4,5')&&
+    html.includes('mob appearing: much quieter rustle')&&
+    html.includes('const vol=clamp(0.13-dist/9000,0.025,0.11)')&&
+    html.includes("drawPictureRect(c,'city-fountain-front',245,256,540,255)")&&
+    html.includes('aligned pixel for pixel with its fountain')&&
     html.includes('function sfxCluck()'));
   await wait(500);
   dropA.ws.send(JSON.stringify({t:'chat',text:'/money'}));
