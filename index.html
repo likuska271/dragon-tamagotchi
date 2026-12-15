@@ -34,7 +34,11 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 .hotspot{position:absolute;background:url('assets/ui-texture.webp') center/cover,#fffdf8e0;border:2px solid #e6d3ae;border-radius:99px;padding:4px 10px;font-size:13px;box-shadow:0 4px 14px #0004;z-index:4}
 .hotspot{animation:hotspotFloat 2.6s ease-in-out infinite}.hotspot.invisible{background:transparent;border:0;box-shadow:none;padding:0;animation:none;cursor:pointer}.hotspot.invisible:hover{background:transparent}.hotspot:hover{background:#fff}@keyframes hotspotFloat{0%,100%{margin-top:0}50%{margin-top:-4px}}
 #locTitle{position:absolute;left:14px;top:12px;background:#fffdf8dd;padding:8px 13px;border-radius:99px;font-weight:850;color:#6b4f8f;z-index:3}
-#dialogue{margin-top:12px;min-height:92px}
+/* interactive map hugs the location picture: minimal gap, slim frame */
+#mapCard{margin-top:6px;padding:10px 12px}
+#hintBar{margin-top:6px}
+#dialogue{margin-top:10px;min-height:92px}
+#shopCard{margin-top:10px}
 #dialogueName{font-weight:850;color:#7a5a9a}#dialogueText{line-height:1.45;margin-top:4px;white-space:pre-line}
 #chatBox{margin-top:12px}
 #chatLog{height:150px;overflow:auto;background:#fff;border-radius:16px;padding:10px;border:2px solid #f0e6f7;line-height:1.4}
@@ -51,8 +55,13 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 #map{display:block;width:100%;aspect-ratio:2;border-radius:22px;border:3px solid #e6d3ae;box-shadow:0 10px 28px #5b477040,inset 0 0 0 2px #ffffff88;background:#dff0dc;touch-action:none;cursor:pointer}
 .small{font-size:14px;color:#7d6b91;line-height:1.45}
 .shopItem{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #eadff2}
-#battleBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
-#battleBtns button{min-width:58px;padding:13px 10px;font-size:18px}
+#battleBtns{display:flex;gap:14px;margin-top:10px;justify-content:space-between;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#battleBtns button{min-width:58px;min-height:56px;padding:12px 10px;font-size:20px;touch-action:none}
+.battlePad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,56px);gap:6px;flex:0 0 auto}
+.battlePad [data-k=up]{grid-column:2;grid-row:1}.battlePad [data-k=left]{grid-column:1;grid-row:2}.battlePad [data-k=right]{grid-column:3;grid-row:2}.battlePad [data-k=down]{grid-column:2;grid-row:3}
+.battleActions{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,60px);gap:7px;flex:0 0 auto}
+.battleActions button{min-height:60px;font-size:23px}.battleActions [data-k=jump]{font-size:28px}
+@media(max-width:620px){#battleBtns{gap:8px}.battlePad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:5px}.battleActions{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,56px);gap:5px}#battleBtns button{min-width:52px;min-height:52px;padding:8px 4px}.battleActions button{min-height:56px}}
 #battleBtns button.noSword{opacity:.38;filter:grayscale(1);cursor:not-allowed}#battleBtns button.cd{opacity:.42;filter:grayscale(.55)}
 #battleBanner{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#8f1d2d99 100%);animation:bannerFlash .45s ease-in-out 4 alternate}
 @keyframes bannerFlash{from{opacity:.55}to{opacity:1}}
@@ -128,10 +137,29 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 .itemDetail{display:flex;gap:14px;align-items:center;background:#fffdf6;border:2px solid #e6d3ae;border-radius:18px;padding:12px;margin:10px 0;text-align:left}
 .itemDetail img{width:84px;height:84px;object-fit:contain;flex:0 0 auto}.itemDetail .bigIco{font-size:58px;flex:0 0 auto}
 .itemDetail h3{margin:0 0 4px;color:#6b4f8f}.itemDetail p{margin:3px 0;color:#463653}
+.qtyRow{margin:10px 0}.qtyRow label{display:flex;justify-content:space-between;gap:10px}
+.qtySlider{width:100%;height:34px;accent-color:#a78bdb;cursor:pointer;touch-action:pan-y}
 #bagWeight{font-weight:800;color:#6b4f8f;margin:8px 0}.weightBar{height:12px;background:#eadff2;border-radius:99px;overflow:hidden}.weightBar div{height:100%;background:linear-gradient(90deg,#8fc98f,#e8c37a,#e56b6b)}
 #sleepOverlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:#2e2a38aa;backdrop-filter:blur(3px)}
 #sleepCard{max-width:420px;width:100%;text-align:center}#sleepBarWrap{height:16px;background:#eadff2;border-radius:99px;overflow:hidden;margin:14px 0}#sleepBar{height:100%;width:0;background:linear-gradient(90deg,#a78bdb,#f6c6d8)}
 @media(max-width:620px){.itemGrid{grid-template-columns:repeat(3,1fr)}.itemDetail{align-items:flex-start}}
+/* phone: the top information strip stays small and narrow, language
+   lives at the very bottom of the screen instead of the prominent top */
+@media(max-width:900px){
+ header{padding:4px 6px;gap:3px 7px;font-size:12px;line-height:1.25}
+ header .bar{width:42px;height:8px;margin-left:2px}
+ header button{padding:4px 8px;font-size:12px;border-radius:10px}
+ header .small{font-size:11px}
+ #hudDragon{white-space:nowrap}
+ #layout{padding:8px;gap:10px}
+}
+@media(max-width:520px){
+ header{font-size:11px;gap:2px 5px}
+ header .bar{width:34px}
+ #onlineState{font-size:10px}
+}
+/* in battle on the phone the location label must not sit over HP */
+@media(max-width:900px){#scene.battleActive #locTitle{display:none}}
 </style></head><body>
 
 <section id="editorWrap" class="hidden">
@@ -183,10 +211,27 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
       <div id="travelOverlay" class="hidden"><div class="big" id="travelText"></div><div id="travelBarWrap"><div id="travelBar"></div></div><div id="travelHint" class="small" style="color:#fff"></div><button id="travelCancel">↩ Вернуться</button></div>
       <div id="gatherRing" class="hidden"><svg viewBox="0 0 92 92"><circle class="bgc" cx="46" cy="46" r="40"></circle><circle class="fgc" id="gatherArc" cx="46" cy="46" r="40"></circle></svg><div class="lbl" id="gatherLbl">🌸</div></div>
     </div>
-    <div id="battleBtns" class="hidden">
-      <button data-k="left">◀</button><button data-k="up">▲</button><button data-k="down">▼</button><button data-k="right">▶</button><button data-k="jump">⤒</button>
-      <button data-k="block">🛡</button><button data-k="punch">👊</button><button data-k="sword">🗡</button><button data-k="special">✨</button><button data-k="heal" title="Банка здоровья">❤️</button>
+    <div id="battleBtns" class="hidden" aria-label="Управление боем: слева джойстик, справа прыжок и удары">
+      <div class="battlePad" aria-label="Джойстик перемещения">
+        <button data-k="up" aria-label="Вверх">▲</button>
+        <button data-k="left" aria-label="Влево">◀</button>
+        <button data-k="right" aria-label="Вправо">▶</button>
+        <button data-k="down" aria-label="Вниз">▼</button>
+      </div>
+      <div class="battleActions" aria-label="Прыжок и удары">
+        <button data-k="jump" aria-label="Прыжок">⤒</button>
+        <button data-k="block" aria-label="Блок">🛡</button>
+        <button data-k="heal" title="Банка здоровья" aria-label="Банка здоровья">❤️</button>
+        <button data-k="punch" aria-label="Удар кулаком">👊</button>
+        <button data-k="sword" aria-label="Удар мечом">🗡</button>
+        <button data-k="special" aria-label="Особый удар">✨</button>
+      </div>
     </div>
+    <!-- interactive map right after the location picture, as close as
+         possible: battle buttons sit between them only during a battle -->
+    <div class="card" id="mapCard"><b>Интерактив локации</b> <span class="small" id="roomInfo"></span>
+      <canvas id="map" width="3200" height="1600"></canvas></div>
+    <div id="hintBar" class="hidden" role="status"><span id="hintText"></span><button id="hintClose" type="button" aria-label="Закрыть подсказку" title="Закрыть">✕</button></div>
     <div class="card" id="dialogue"><div id="dialogueName">🔮 Маг из шара</div><div id="dialogueText"></div><div id="mageMenu" class="hidden"></div></div>
     <div class="card hidden" id="shopCard"><b id="shopTitle">Лавка</b><div id="shopItems"></div></div>
     <div class="card" id="chatBox">
@@ -197,9 +242,6 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
   </main>
   <aside class="side">
     <div class="card"><b>Куда пойти</b><div id="locList"></div></div>
-    <div class="card" id="mapCard"><b>Интерактив локации</b> <span class="small" id="roomInfo"></span>
-      <canvas id="map" width="3200" height="1600"></canvas></div>
-    <div id="hintBar" class="hidden" role="status"><span id="hintText"></span><button id="hintClose" type="button" aria-label="Закрыть подсказку" title="Закрыть">✕</button></div>
     <div class="card"><b>Твой всадник</b><canvas id="charCanvas" width="360" height="400" style="display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:9/10"></canvas><div id="charText" class="small" style="text-align:center;color:#463653;font-size:15px"></div><div id="charItemDetail"></div><button id="bagBtn" type="button" title="Открыть сумку"><svg class="bagIco" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 8c2 4 12 4 14 0l-2 8c7 3 11 9 11 17 0 8-7 11-16 11S8 41 8 33c0-8 4-14 11-17z" fill="#b08968" stroke="#7f5a3d" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 17c5 3 11 3 16 0" fill="none" stroke="#7f5a3d" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="31" r="4" fill="#e8c37a" stroke="#a97c2f" stroke-width="2"/></svg>Сумка</button></div>
     <div class="card"><b>Квест мага</b><div id="questText" class="small" style="color:#463653;font-size:15px"></div></div>
     <div class="card"><b>Твой дракон</b><div id="dragonText" class="small" style="color:#463653;font-size:15px"></div></div>
@@ -373,7 +415,42 @@ Object.assign(I18N,{
 "🚶 Скорость выключена: дорога снова занимает время.":"🚶 Speed off: travel takes time again.",
 "🪙 +1000 монет.":"🪙 +1000 coins.",
 "❤️ Здоровье полностью восстановлено.":"❤️ Health fully restored.",
-"Неизвестная команда. Команды: /speed, /money, /hp.":"Unknown command. Commands: /speed, /money, /hp."
+"Неизвестная команда. Команды: /speed, /money, /hp.":"Unknown command. Commands: /speed, /money, /hp.",
+"🍖 Дракон сильно проголодался! Покорми его мясом из сумки, пока он не улетел домой.":"🍖 Your dragon is very hungry! Feed it meat from your bag before it flies home.",
+"🍖 Сытость дракона закончилась. У тебя есть минутка: покорми его или успей добежать куда надо, потом он улетит домой спать.":"🍖 Your dragon's fullness has run out. You have a minute: feed it or hurry where you need to go, then it will fly home to sleep.",
+"🐉 Дракон совсем проголодался и улетел домой спать. Покорми его мясом.":"🐉 Your dragon got too hungry and flew home to sleep. Feed it some meat.",
+"💸 Ты задолжал: счёт ушёл в минус. Как только появятся денежки, долг заберут из них.":"💸 You are in debt: your balance went below zero. As soon as money comes in, the debt will be taken from it.",
+"💸 Долг погашен: денежки появились, и долг забрали.":"💸 Debt repaid: money came in and the debt was taken from it.",
+"долг":"debt","Ты задолжал":"You are in debt","Счёт ушёл в минус. Как только появятся денежки, долг заберут из них.":"Your balance went below zero. As soon as money comes in, the debt will be taken from it.",
+"Долг погашен: денежки появились, и долг забрали. Счёт:":"Debt repaid: money came in and the debt was taken from it. Balance:",
+"Монет не хватило: счёт ушёл в минус, ты задолжал":"Not enough coins: your balance went below zero, you owe",
+"Как только появятся денежки, долг заберут из них":"As soon as money comes in, the debt will be taken from it",
+"Спасение и лечение":"Rescue and treatment","прочность снаряжения упала":"gear durability dropped",
+"Он с тобой, но сильно проголодался. Покорми его мясом из сумки.":"It is with you, but very hungry. Feed it meat from your bag.",
+"Сытость закончилась, но он ещё минутку с тобой: покорми его или успей добежать куда надо.":"Its fullness has run out, but it stays with you for a minute: feed it or hurry where you need to go.",
+"Дракон устал и сильно проголодался. Покорми его мясом из сумки.":"Your dragon is tired and very hungry. Feed it meat from your bag.",
+"Сытость дракона закончилась: у тебя есть минутка покормить его или добежать куда надо.":"Your dragon's fullness has run out: you have a minute to feed it or hurry where you need to go.",
+"У меня есть для тебя дело. Сначала послушай, что нужно сделать:":"I have a task for you. First, listen to what needs to be done:",
+"Награда:":"Reward:",
+"Если готов, нажми «Взять квест».":"If you are ready, press “Take quest”.",
+"Квест взят.":"Quest taken.",
+"Сделаешь — возвращайся домой и сдавай его мне через шар, сам он не засчитается.":"When it is done, return home and hand it in to me through the ball; it will not count by itself.",
+"Маг предлагает дело:":"The mage offers a task:",
+"Сначала послушай мага через шар, потом нажми «Взять квест».":"First listen to the mage through the ball, then press “Take quest”.",
+"Управление боем: слева джойстик, справа прыжок и удары":"Battle controls: joystick on the left, jump and strikes on the right",
+"Джойстик перемещения":"Movement joystick","Прыжок и удары":"Jump and strikes",
+"Вверх":"Up","Влево":"Left","Вправо":"Right","Вниз":"Down","Прыжок":"Jump","Блок":"Block",
+"Удар кулаком":"Punch","Удар мечом":"Sword strike","Особый удар":"Special strike",
+"🏘 В город":"🏘 To the city","🏠 Твой дом":"🏠 Your home",
+"Количество":"Quantity","Итого":"Total","двигай ползунок слева направо":"slide left to right",
+"🍖 Дракон сильно проголодался!":"🍖 Your dragon is very hungry!",
+"🍖 Сытость дракона закончилась: у тебя есть минутка.":"🍖 Your dragon's fullness has run out: you have a minute.",
+"🐉 Дракон улетел домой спать.":"🐉 Your dragon flew home to sleep.",
+"Квест взят,":"Quest taken,",
+". Я говорю с тобой из волшебного шара в твоём доме.":". I speak to you from the crystal ball in your home.",
+"✏️ Напиши: /rename НовыйНик":"✏️ Type: /rename NewNick",
+"✏️ Ты уже":"✏️ You already are","✏️ Теперь ты":"✏️ You are now",
+"Неизвестная команда. Команды: /speed, /money, /hp, /rename НовыйНик.":"Unknown command. Commands: /speed, /money, /hp, /rename NewNick."
 });
 const I18N_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
 const I18N_RES=I18N_KEYS.map(k=>new RegExp((/^[А-Яа-яЁё]/.test(k)?'(?<![А-Яа-яЁё])':'')+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/[А-Яа-яЁё]$/.test(k)?'(?![А-Яа-яЁё])':''),'g'));
@@ -424,7 +501,7 @@ function trChat(s){
   btn.id='langBtn';btn.type='button';
   btn.textContent=LANG==='en'?'🌐 RU':'🌐 EN';
   btn.title='RU / EN';
-  btn.style.cssText='position:fixed;top:10px;right:10px;z-index:200;padding:8px 14px;font-size:15px';
+  btn.style.cssText='position:fixed;bottom:10px;right:10px;z-index:200;padding:7px 12px;font-size:14px;opacity:.92'; // language at the very bottom, not in the prominent top corner
   btn.onclick=()=>{localStorage.setItem(LANG_KEY,LANG==='en'?'ru':'en');location.reload();};
   document.body.appendChild(btn);
 })();
@@ -808,6 +885,25 @@ const MAP_EXITS={
            {to:'dungeon3',x:3044,y:940,label:'⬇ Вниз · 3 этаж'}],
  dungeon3:[{to:'dungeon2',x:156,y:940,label:'⬆ Наверх · 2 этаж'}],
  sky:[{to:'forest',x:1600,y:1444,label:'🐉 В лес'}]};
+// You appear on the interactive map at the entrance you came from:
+// from the city by the city entrance, back from the deep forest by
+// the deeper-path entrance, and so on for every pair of locations.
+// The spot is beside that exit, outside its circle, so you do not
+// walk straight back by accident; stepping into the circle on
+// purpose still takes you back. Same table on the server.
+const ENTRANCE_SPAWNS={
+ forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]},
+ forest2:{forest:[296,800],forest3:[3004,660]},
+ forest3:{forest2:[296,800]},
+ cave:{forest:[296,800],dungeon1:[3004,660]},
+ dungeon1:{cave:[296,940],dungeon2:[2904,940]},
+ dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]},
+ dungeon3:{dungeon2:[296,940]},
+ sky:{forest:[1460,1404]}};
+function entranceSpawn(to,from){
+  const table=ENTRANCE_SPAWNS[to];if(!table)return{x:WORLD_W/2,y:WORLD_H/2};
+  const p=table[from]||Object.values(table)[0];
+  return{x:p[0],y:p[1]};}
 // dungeon labyrinth: stone walls with door gaps, same layout as the server;
 // walk left/right through the doors, stairs down at the far end
 const DUNGEON_WALLS=[[772,0,56,1240],[1572,360,56,1240],[2372,0,56,1240],[0,772,500,56],[1100,772,472,56],[1628,772,472,56],[2700,772,500,56],[360,240,56,360],[1160,1120,56,360],[1960,160,56,360],[2800,1120,56,360],[240,360,400,48],[1040,1240,400,48],[1840,360,400,48],[2640,1240,400,48],[1240,240,48,360],[2040,1000,48,360],[440,1120,360,48],[2400,240,360,48]];
@@ -1205,6 +1301,34 @@ function questProgress(goal,n){
     say('📜 Квест готов','Дело сделано. Возвращайся домой: маг уже смотрит из шара и ждёт твоего рассказа.');}
   save();refresh();
 }
+// Strong hunger is announced in the chat. Even when fullness hits
+// zero the dragon does not bolt home at once: he stays with you for
+// a minute, so you can feed him or hurry somewhere, and only then
+// flies home to sleep.
+const DRAGON_HUNGER_WARN=25,DRAGON_HUNGER_GRACE_MS=60000;
+function dragonHungerGraceExpired(){
+  return !!(S&&S.dragon.hunger<=0&&S.dragon.hungerZeroSince&&
+    Date.now()-S.dragon.hungerZeroSince>=DRAGON_HUNGER_GRACE_MS);}
+function updateDragonHungerNotice(){
+  if(!S)return false;const d=S.dragon;let changed=false;
+  if(d.hunger>35)d.hungerWarned=false;
+  if(d.hunger>0){d.hungerZeroSince=0;d.hungerZeroWarned=false;}
+  if(!d.accompany)return false;
+  if(d.hunger<=DRAGON_HUNGER_WARN&&d.hunger>0&&!d.hungerWarned){
+    d.hungerWarned=true;changed=true;
+    addLootChat('🍖 Дракон сильно проголодался! Покорми его мясом из сумки, пока он не улетел домой.');
+    toast('🍖 Дракон сильно проголодался!');}
+  if(d.hunger<=0){
+    if(!d.hungerZeroSince)d.hungerZeroSince=Date.now();
+    if(!d.hungerZeroWarned){d.hungerZeroWarned=true;d.hungerWarned=true;changed=true;
+      addLootChat('🍖 Сытость дракона закончилась. У тебя есть минутка: покорми его или успей добежать куда надо, потом он улетит домой спать.');
+      toast('🍖 Сытость дракона закончилась: у тебя есть минутка.');}
+    if(dragonHungerGraceExpired()&&!battle){
+      d.accompany=false;d.awake=false;d.hungerZeroSince=0;d.hungerZeroWarned=false;changed=true;
+      addLootChat('🐉 Дракон совсем проголодался и улетел домой спать. Покорми его мясом.');
+      toast('🐉 Дракон улетел домой спать.');}}
+  return changed;
+}
 function handInQuest(){
   const q=QUESTS[S.quest];if(!q||S.questState!=='ready')return;
   if(q.goal==='feed'){S.coins+=25;S.meat+=1;}
@@ -1224,7 +1348,9 @@ function takeQuest(){
   S.questState='active';S.questCount=0;
   if(q.goal==='armor'&&(armorCount()>0||S.shield))S.questCount=q.need;
   if(S.questCount>=q.need)S.questState='ready';
-  say('🔮 Маг из шара','Слушай внимательно, '+S.nick+'.\n\n'+q.text+'\n\nНаграда: '+q.reward+'. Сделаешь — возвращайся домой к шару и сдавай квест, сам он не засчитается.');
+  // the task itself was already explained before the button: taking
+  // the quest only confirms it, it does not reveal the task after
+  say('🔮 Маг из шара','Квест взят, '+S.nick+'.\n\nСделаешь — возвращайся домой и сдавай его мне через шар, сам он не засчитается.');
   save();refresh();showMageMenu();
 }
 let mageTalkIdx=0;
@@ -1243,8 +1369,8 @@ function showMageMenu(){
   const q=QUESTS[S.quest];
   const mk=(label,fn,disabled,cls)=>{const b=document.createElement('button');b.textContent=label;b.disabled=!!disabled;
     if(cls)b.className=cls;b.onclick=fn;menu.appendChild(b);};
-  mk('📜 Сдать квест',handInQuest,S.questState!=='ready','gold');
-  mk('🗺 Взять квест',takeQuest,S.questState!=='none'||!q||q.goal==='none','primary');
+  if(S.questState==='ready')mk('📜 Сдать квест',handInQuest,false,'gold');
+  else if(S.questState==='none'&&q&&q.goal!=='none')mk('🗺 Взять квест',takeQuest,false,'primary');
   mk('💬 Поговорить',mageTalk,false);
   const close=document.createElement('button');close.textContent='✖';close.onclick=()=>menu.classList.add('hidden');menu.appendChild(close);
 }
@@ -1254,8 +1380,21 @@ function talentWords(){
   if(!known)return'Таланты пока скрыты. Корми, гладь и сражайся рядом — маг через шар будет записывать наблюдения словами.';
   return sorted.slice(0,known).map(([k])=>'• '+TALENTS[k]).join('<br>');
 }
+let lastCoinBalance=null; // debt chat notices only on crossing zero
+function checkDebtChat(){
+  if(!S)return;
+  if(!(S.coins>0)&&!(S.coins<0))S.coins=0;
+  if(lastCoinBalance!==null){
+    if(lastCoinBalance>=0&&S.coins<0)
+      addLootChat('💸 Ты задолжал: 🪙 '+S.coins+'. Счёт ушёл в минус. Как только появятся денежки, долг заберут из них.');
+    else if(lastCoinBalance<0&&S.coins>=0)
+      addLootChat('💸 Долг погашен: денежки появились, и долг забрали. Счёт: 🪙 '+S.coins+'.');
+  }
+  lastCoinBalance=S.coins;
+}
 function refresh(){
   if(!S)return;ensureYard();if(!(S.apple>=0))S.apple=0;const def=dragonDef();
+  checkDebtChat();updateDragonHungerNotice();
   $('hudNick').textContent='🧑 '+S.nick;$('hudLevel').textContent='ур. '+S.level;
   $('hpBar').style.width=clamp(S.hp/maxHp()*100,0,100)+'%';
   $('xpBar').style.width=clamp((S.xp||0)/(S.level*60)*100,0,100)+'%'; // rider XP to next level, visible
@@ -1265,14 +1404,17 @@ function refresh(){
   $('foodBar').style.width=clamp(S.dragon.hunger,0,100)+'%';
   $('dxpBar').style.width=clamp((S.dragon.xp||0)/(S.dragon.level*55)*100,0,100)+'%'; // dragon XP to next level, visible
   $('dxpBar').parentElement.title='Опыт дракона: '+Math.floor(S.dragon.xp||0)+' / '+(S.dragon.level*55)+' до уровня '+(S.dragon.level+1);
-  $('hudInv').textContent='🪙 '+S.coins+' · 🍖 '+S.meat;
+  $('hudInv').textContent='🪙 '+S.coins+(S.coins<0?' · долг':'')+' · 🍖 '+S.meat;
   const q=QUESTS[S.quest];
-  $('questText').innerHTML=!q?'—':S.questState==='none'?'Квеста пока нет. Дома в волшебном шаре ждёт маг — у него всегда найдётся дело.':
+  $('questText').innerHTML=!q?'—':S.questState==='none'?(q.goal==='none'?'Квеста пока нет. Дома в волшебном шаре ждёт маг — у него всегда найдётся дело.':
+    '<b>Маг предлагает дело:</b><br>'+q.text+'<br>Награда: '+q.reward+'<br><span class="small">Сначала послушай мага через шар, потом нажми «Взять квест».</span>'):
     S.questState==='ready'?'<b>✅ Квест выполнен!</b><br>'+q.text+'<br>Вернись домой и сдай квест магу через волшебный шар, чтобы получить награду и следующий.':
     ('<b>'+q.text+'</b>'+(q.need<999?'<br>Прогресс: '+Math.min(S.questCount,q.need)+' / '+q.need:'')+'<br>Награда: '+q.reward+'<br><span class="small">Сделаешь — сдай квест магу через волшебный шар дома.</span>');
   $('dragonText').innerHTML='<b>'+def.name[0].toUpperCase()+def.name.slice(1)+' дракон</b> с '+def.island+'.<br>'+def.story+'<br>Он '+def.habit+'.<br>'+
-    (S.dragon.hunger<35?'🍖 Он голоден, свернулся дома и спит. Zzz… Покорми мясом из миски дома — мясо дорогое, добывай у зверей или покупай на рынке.':
-     S.dragon.accompany?'Он с тобой: бодрый, подпрыгивает. Дома его можно оставить спать.':
+    (S.dragon.accompany?(S.dragon.hunger<=0?'🍖 Сытость закончилась, но он ещё минутку с тобой: покорми его или успей добежать куда надо.':
+       S.dragon.hunger<35?'🍖 Он с тобой, но сильно проголодался. Покорми его мясом из сумки.':
+       'Он с тобой: бодрый, подпрыгивает. Дома его можно оставить спать.'):
+     S.dragon.hunger<35?'🍖 Он голоден, свернулся дома и спит. Zzz… Покорми мясом из миски дома — мясо дорогое, добывай у зверей или покупай на рынке.':
      S.dragon.awake?'Он сыт, бодрый и подпрыгивает дома — готов! Дома можно взять его с собой.':
      'Он свернулся дома и спит. Zzz… Дома можно разбудить его и взять с собой.')+
     '<br>🐔 Во дворе курочек: '+(S.chickens||0)+' · яиц ждёт в курятнике: '+(S.yardEggs||0)+
@@ -1289,7 +1431,7 @@ function refresh(){
 // ---------- bag window: neat cells, click an item for what it is for,
 // equip/unequip buttons, and a kilogram limit (the bag is not rubber) ----------
 let selectedBagKey=null;
-function itemDetailHTML(it){
+function itemDetailHTML(it,allowDrop){ // dropping is only from your own bag, never from a seller
   const pic=it.img?'<img src="'+it.img+'" alt="'+it.name+'">':'<span class="bigIco">'+it.ico+'</span>';
   return '<div class="itemDetail">'+pic+'<div><h3>'+it.name+(it.count>1?' ×'+it.count:'')+'</h3>'+
    '<p>'+(it.desc||it.bonus||'')+'</p>'+
@@ -1299,7 +1441,7 @@ function itemDetailHTML(it){
    (it.dur!=null?'<p><b>Прочность:</b> '+Math.round(it.dur)+'%</p>':'')+
    '<p><b>Вес:</b> '+it.weight+' кг</p>'+
    (it.actionLabel?'<button class="primary" id="bagItemAction" type="button">'+it.actionLabel+'</button>':'')+
-   '<button id="bagDropAction" type="button">Выкинуть на карту</button>'+
+   (allowDrop?'<button id="bagDropAction" type="button">Выкинуть на карту</button>':'')+
    '</div></div>';
 }
 function bagEntries(){
@@ -1462,7 +1604,7 @@ function renderBag(){
     $('ringSwapCancel').onclick=()=>{pendingRingSwap=null;renderBag();};
     return;
   }
-  $('bagDetail').innerHTML=sel?itemDetailHTML(sel):'<p class="small">Нажми на предмет в сумке, чтобы посмотреть, для чего он нужен. Предметы можно перетаскивать мышкой или пальцем.</p>';
+  $('bagDetail').innerHTML=sel?itemDetailHTML(sel,true):'<p class="small">Нажми на предмет в сумке, чтобы посмотреть, для чего он нужен. Предметы можно перетаскивать мышкой или пальцем.</p>';
   const act=$('bagItemAction');if(act&&sel&&sel.action)act.onclick=()=>{sel.action();renderBag();};
   const drp=$('bagDropAction');if(drp&&sel)drp.onclick=()=>dropBagItem(sel);
 }
@@ -1568,9 +1710,10 @@ const HOTSPOTS={
        ['🛡 Страж',86,53,()=>guardTalk()],
        ['',86,74,()=>guardTalk(),{invisible:true,w:12,h:36,aria:'🛡 Страж'}],
        ['🌲 Лес',86,96,()=>goLoc('forest')],
-       ['',38,70,()=>say('Голубь','курлык-курлык'),{invisible:true,w:9,h:10,aria:'Голубь'}],['',63,69,()=>say('Голубь','курлык-курлык'),{invisible:true,w:9,h:10,aria:'Голубь'}],['',50,76,()=>{S.hp=clamp(S.hp+12,0,maxHp());say('Фонтан','Вода пахнет дождём и мятой. Немного легче.');refresh();},{invisible:true,w:46,h:28,aria:'Фонтан'}]],
- market:[['🗡 Оружейник',14,94,()=>openShop('smith')],['🛡 Броня',38,91,()=>openShop('armor')],['🍖 Мясо и еда',62,91,()=>openShop('food')],['🐉 Для дракона',86,94,()=>openShop('dragonGear')]],
- forest:[['🌲 Глубже в лес',50,38,()=>goLoc('forest2')],['🕳 Пещера',82,42,()=>goLoc('cave')]],
+       ['',38,70,()=>say('Голубь','курлык-курлык'),{invisible:true,w:9,h:10,aria:'Голубь'}],['',63,69,()=>say('Голубь','курлык-курлык'),{invisible:true,w:9,h:10,aria:'Голубь'}],['',50,76,()=>{S.hp=clamp(S.hp+12,0,maxHp());say('Фонтан','Вода пахнет дождём и мятой. Немного легче.');refresh();},{invisible:true,w:46,h:28,aria:'Фонтан'}],
+       ['🏠 Твой дом',13,96,()=>goLoc('room')]], // under the healer, bottom-left on the picture
+ market:[['🏘 В город',50,10,()=>goLoc('city')],['🗡 Оружейник',14,94,()=>openShop('smith')],['🛡 Броня',38,91,()=>openShop('armor')],['🍖 Мясо и еда',62,91,()=>openShop('food')],['🐉 Для дракона',86,94,()=>openShop('dragonGear')]],
+ forest:[['🏘 В город',18,42,()=>goLoc('city')],['🌲 Глубже в лес',50,38,()=>goLoc('forest2')],['🕳 Пещера',82,42,()=>goLoc('cave')]],
  forest2:[['🌲🌲 В чащу леса',56,40,()=>goLoc('forest3')]],
  forest3:[['🌲 Обратно из чащи',24,42,()=>goLoc('forest2')]],
  cave:[['🏰 В подземелье',72,52,()=>goLoc('dungeon1')],['🌑 Осмотреться',40,62,()=>explore()]],
@@ -1596,10 +1739,10 @@ function requestTravel(id){
   if(!secs){toast('Сюда напрямую нельзя: '+ROUTE_HINT[id]+'. Локации идут ступенчато.');return;}
   if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');return;}
   if(isNoDragonLoc(id)&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
-  if(id!=='room'&&id!=='yard'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
+  if(id!=='room'&&id!=='yard'&&S.dragon.accompany&&dragonHungerGraceExpired()){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Дракон совсем проголодался и улетел домой спать. Покорми его мясом.');}
   if(S.cheatSpeed){ // /speed: no seconds on the road, arrive at once
     gather=null;$('gatherRing').classList.add('hidden');aggro=null;
-    sendWS({t:'travelChase',seconds:0});arriveLoc(id);return;}
+    sendWS({t:'travelChase',seconds:0});arriveLoc(id,loc);return;}
   let dur=secs;
   if(S.dragon.accompany)dur*=1-S.dragon.talents.travel*0.3;
   dur*=1-ringBonus('wind')*0.04; // hidden travel talent, felt not shown
@@ -1629,12 +1772,14 @@ function updateTravel(dt){
   const done=clamp(1-travel.left/travel.dur,0,1);
   $('travelBar').style.width=(done*100)+'%';
   $('travelText').textContent=(travel.to==='sky'?'🐉 Летишь на драконе: ':'🚶 Идёшь: ')+LOCS[travel.to].name+' · ещё '+Math.max(0,Math.ceil(travel.left))+' сек';
-  if(travel.left<=0){const to=travel.to;travel=null;aggro=null;sendWS({t:'travelChase',seconds:0});
-    $('travelOverlay').classList.add('hidden');arriveLoc(to);}
+  if(travel.left<=0){const to=travel.to,from=travel.from;travel=null;aggro=null;sendWS({t:'travelChase',seconds:0});
+    $('travelOverlay').classList.add('hidden');arriveLoc(to,from);}
 }
 function dragonHomeLabel(){
-  if(!S||S.dragon.hunger<35)return'🪺 Спит · покорми';
-  return S.dragon.accompany?'🏠 Оставить дракона дома':'🐉 Взять дракона с собой';}
+  if(!S)return'🪺 Спит · покорми';
+  if(S.dragon.accompany)return'🏠 Оставить дракона дома';
+  if(S.dragon.hunger<35)return'🪺 Спит · покорми';
+  return'🐉 Взять дракона с собой';}
 // Location pictures farther away: the picture sits inside the frame
 // (a blurred copy of it fills the rest), and every foreground
 // thing — healer, guard, merchants, stalls, crystal ball, dragon — is
@@ -1667,11 +1812,11 @@ function buildHotspots(){
 }
 window.addEventListener('resize',()=>{if(S){layoutSceneImage();if(!battle)buildHotspots();}});
 function goLoc(id){requestTravel(id);}
-function arriveLoc(id){
+function arriveLoc(id,from){
   if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');return;}
   if(isNoDragonLoc(id)&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
-  if(id!=='room'&&id!=='yard'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
-  loc=id;S.loc=id;pruneAmbientLines();pos={x:WORLD_W/2,y:WORLD_H/2};mapCam.snap=true;target=null;pendingAttack=null;pendingGather=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;
+  if(id!=='room'&&id!=='yard'&&S.dragon.accompany&&dragonHungerGraceExpired()){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Дракон совсем проголодался и улетел домой спать. Покорми его мясом.');}
+  loc=id;S.loc=id;pruneAmbientLines();pos=entranceSpawn(id,from);mapCam.snap=true;target=null;pendingAttack=null;pendingGather=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;
   const baseFilter=LOCS[id].filter||(LOCS[id].dark?'brightness(.55) saturate(.8)':'');
   $('sceneImg').src=LOCS[id].img+'?v=batch14';$('sceneImg').style.filter=baseFilter;$('sceneImg').style.objectPosition=LOCS[id].pos||'50% 50%';
   $('sceneBackdrop').src=LOCS[id].img+'?v=batch14';
@@ -1695,7 +1840,7 @@ function arriveLoc(id){
     sky:'Ветер гуляет над облаками, сакуры роняют лепестки, а внизу далеко-далеко зеленеет лес.'};
   say(LOCS[id].name,greet[id]);
   if(id==='sky')questProgress('sky',1);
-  sendWS({t:'loc',loc:id});
+  sendWS({t:'loc',loc:id,from:from||null});
   refresh();
 }
 function talkMage(){
@@ -1703,7 +1848,8 @@ function talkMage(){
   const q=QUESTS[S.quest];
   if(S.questState==='ready')say('🔮 Маг из шара','Вижу в шаре: дело сделано, '+S.nick+'. Сдавай квест, похвалю и награжу.');
   else if(S.questState==='active')say('🔮 Маг из шара','Твой квест: '+(q?q.text:'')+'\n\nСделаешь — возвращайся домой и сдавай его мне через шар.');
-  else say('🔮 Маг из шара','Здравствуй, '+S.nick+'. Я говорю с тобой из волшебного шара в твоём доме. У меня есть для тебя дело: возьми квест, когда будешь готов.');
+  else if(q&&q.goal!=='none')say('🔮 Маг из шара','Здравствуй, '+S.nick+'. Я говорю с тобой из волшебного шара в твоём доме.\n\nУ меня есть для тебя дело. Сначала послушай, что нужно сделать:\n\n'+q.text+'\n\nНаграда: '+q.reward+'.\n\nЕсли готов, нажми «Взять квест».');
+  else say('🔮 Маг из шара','Здравствуй, '+S.nick+'. Я говорю с тобой из волшебного шара в твоём доме.');
   showMageMenu();
 }
 // Interactive bowl at home: it starts empty (empty-bowl.webp). Put
@@ -1908,7 +2054,7 @@ function explore(){say('Дорога','Тропинки ведут дальше,
 // Item cells with icons; click a cell to see the picture, what it
 // gives, its level and weight, then buy. Under the seller, your own
 // bag: click a thing, see its price, sell it.
-let selectedShopKey=null;
+let selectedShopKey=null,selectedShopQty=1,selectedShopQtyKey=null;
 function openShop(kind){
   ensureGear();ensureRings();
   const card=$('shopCard');card.classList.remove('hidden');const box=$('shopItems');box.innerHTML='';
@@ -1954,17 +2100,18 @@ function openShop(kind){
   }
   if(kind==='healer'){
     addBuy('healthJar','❤️','Банка здоровья',30,ITEM_WEIGHTS.healthJar,'лечит тебя или дракона полностью',
-      ()=>{S.healthJar++;toast('Банка здоровья в сумке. Используй её оттуда и выбери, кого лечить.');},false,'assets/health-jar.webp?v=batch14');
+      qty=>{S.healthJar+=qty;toast('Банка здоровья в сумке. Используй её оттуда и выбери, кого лечить.');},false,'assets/health-jar.webp?v=batch14',null,null,
+      {qtyMax:Math.max(0,Math.min(20,Math.floor(S.coins/30),Math.floor((BAG_LIMIT_KG-bagWeight())/ITEM_WEIGHTS.healthJar)))});
   }
   if(kind==='food'){
     addBuy('meat1','🍖','Мясо для дракона',28,ITEM_WEIGHTS.meat,'сытость дракона, кормить из миски дома',
-      ()=>{S.meat++;toast('🍖 Мясо дорогое, дракон ест очень хорошо.');},false,'assets/item-meat.webp?v=batch14');
-    addBuy('meat3','🍖','Мясо для дракона ×3',76,ITEM_WEIGHTS.meat*3,'сытость дракона, кормить из миски дома',
-      ()=>{S.meat+=3;},false,'assets/item-meat.webp?v=batch14');
+      qty=>{S.meat+=qty;toast('🍖 Мясо дорогое, дракон ест очень хорошо.');},false,'assets/item-meat.webp?v=batch14',null,null,
+      {qtyMax:Math.max(0,Math.min(50,Math.floor(S.coins/28),Math.floor((BAG_LIMIT_KG-bagWeight())/ITEM_WEIGHTS.meat)))});
     ensureYard();
     addBuy('chicken','🐔','Курочка для заднего двора',60,0,'живёт во дворе и несёт яйца, но редко; во дворе помещается шесть курочек',
-      ()=>{if((S.chickens||0)>=CHICKENS_MAX){toast('🐔 Больше шести курочек во дворе не помещается.');return;}S.chickens=Math.min(CHICKENS_MAX,(S.chickens||0)+1);toast('🐔 Курочка теперь живёт на заднем дворе и будет нести яйца.');},
-      (S.chickens||0)>=CHICKENS_MAX,'assets/chicken-brown.webp?v=batch14');
+      qty=>{if((S.chickens||0)>=CHICKENS_MAX){toast('🐔 Больше шести курочек во дворе не помещается.');return;}S.chickens=Math.min(CHICKENS_MAX,(S.chickens||0)+qty);toast('🐔 Курочка теперь живёт на заднем дворе и будет нести яйца.');},
+      (S.chickens||0)>=CHICKENS_MAX,'assets/chicken-brown.webp?v=batch14',null,null,
+      {qtyMax:Math.max(0,Math.min(CHICKENS_MAX-(S.chickens||0),Math.floor(S.coins/60)))});
   }
   if(kind==='dragonGear'){
     addBuy('dg:нагрудник','🛡','Лёгкий нагрудник дракона',90,3.2,'нагрудник именно для дракона: ему спокойнее в бою, удары по нему слабее',
@@ -2018,22 +2165,45 @@ function openShop(kind){
   const selSell=sell.find(it=>'sell:'+it.key===selectedShopKey);
   const sel=selBuy||selSell||buy[0];
   if(sel){
+    // quantity slider, left to right, for stackable buys and sales
+    const qtyMax=selSell?(sel.sellKey?sel.count:1):(sel.qtyMax!=null?sel.qtyMax:1);
+    const qtyKey=(selSell?'sell:':'buy:')+sel.key;
+    if(selectedShopQtyKey!==qtyKey){selectedShopQtyKey=qtyKey;selectedShopQty=1;}
+    let qty=qtyMax>0?clamp(selectedShopQty,1,qtyMax):0;
+    selectedShopQty=Math.max(1,qty);
     detail.innerHTML=itemDetailHTML(sel)+
-      '<p><b>🪙 '+sel.price+'</b>'+(sel.level?' · нужен уровень '+sel.level:'')+'</p>';
+      '<p><b>🪙 '+sel.price+'</b>'+(sel.level?' · нужен уровень '+sel.level:'')+'</p>'+
+      ((qtyMax>1||(selSell&&sel.sellKey)||sel.qtyMax!=null)
+        ?'<div class="qtyRow"><label><span>Количество · двигай ползунок слева направо</span>'+
+         '<b><span id="qtyVal">'+qty+'</span> · Итого 🪙 <span id="qtyTotal">'+(sel.price*qty)+'</span></b></label>'+
+         '<input class="qtySlider" id="qtyRange" type="range" min="'+(qtyMax>0?1:0)+'" max="'+qtyMax+
+         '" step="1" value="'+qty+'" aria-label="Количество"'+(qtyMax<1?' disabled':'')+'></div>':'');
     const b=document.createElement('button');b.className='primary';b.type='button';
+    const paintBtn=()=>{
+      if(selSell)b.textContent='Продать ×'+qty+' · +🪙 '+(sel.price*qty);
+      else b.textContent=sel.owned?'Есть':(sel.label?sel.label+' · 🪙 '+sel.price:'Купить ×'+qty+' · 🪙 '+(sel.price*qty));
+    };
+    paintBtn();b.disabled=!!sel.owned||qty<1;
+    const range=detail.querySelector('#qtyRange');
+    if(range)range.addEventListener('input',()=>{
+      qty=parseInt(range.value,10)||0;selectedShopQty=Math.max(1,qty);
+      const qv=detail.querySelector('#qtyVal'),qt=detail.querySelector('#qtyTotal');
+      if(qv)qv.textContent=qty;if(qt)qt.textContent=sel.price*qty;
+      paintBtn();b.disabled=!!sel.owned||qty<1;
+    });
     if(selSell){
-      b.textContent='Продать · +🪙 '+sel.price;
       b.onclick=()=>{
+        const total=sel.price*qty;
         if(sel.sellRing!=null){if(!S.bagRings[sel.sellRing])return;S.bagRings.splice(sel.sellRing,1);}
         else if(sel.sellGear){delete S.gearOwned[sel.sellGear];}
-        else{if(S[sel.sellKey]<1)return;S[sel.sellKey]--;}
-        S.coins+=sel.price;toast('Продано за 🪙 '+sel.price);ensureGear();refresh();openShop(kind);};
+        else{if(S[sel.sellKey]<qty)return;S[sel.sellKey]-=qty;}
+        S.coins+=total;toast('Продано за 🪙 '+total);ensureGear();refresh();openShop(kind);};
     }else{
-      b.textContent=sel.owned?'Есть':(sel.label?sel.label+' · 🪙 '+sel.price:'Купить · 🪙 '+sel.price);b.disabled=!!sel.owned;
       b.onclick=()=>{
-        if(S.coins<sel.price){toast('Не хватает монет. Продай травы, грибы или кристаллы.');return;}
-        if(!canCarry(sel.weight)){toast('Сумка переполнена по весу. Продай или выбрось что-нибудь тяжёлое.');return;}
-        S.coins-=sel.price;sel.fn();ensureGear();refresh();openShop(kind);};
+        const total=sel.price*qty;
+        if(S.coins<total){toast('Не хватает монет. Продай травы, грибы или кристаллы.');return;}
+        if(!canCarry(sel.weight*qty)){toast('Сумка переполнена по весу. Продай или выбрось что-нибудь тяжёлое.');return;}
+        S.coins-=total;sel.fn(qty);ensureGear();refresh();openShop(kind);};
     }
     detail.querySelector('.itemDetail').appendChild(b);
   }
@@ -2088,7 +2258,7 @@ function sendWS(obj){if(ws&&ws.readyState===1)ws.send(JSON.stringify(obj));}
 function connect(){
   const proto=location.protocol==='https:'?'wss:':'ws:';
   try{ws=new WebSocket(proto+'//'+location.host);}catch(e){$('onlineState').textContent='офлайн';return;}
-  ws.onopen=()=>{$('onlineState').textContent='🟢 онлайн';syncProfile(true);sendWS({t:'loc',loc});};
+  ws.onopen=()=>{$('onlineState').textContent='🟢 онлайн';syncProfile(true);sendWS({t:'loc',loc,x:pos.x,y:pos.y});}; // reconnect keeps your spot on the map
   ws.onerror=()=>{$('onlineState').textContent='🔴 нет связи, переподключение…';};
   ws.onclose=()=>{$('onlineState').textContent='🔴 нет связи, переподключение…';setTimeout(()=>{if(S)connect();},3000);};
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}
@@ -2228,7 +2398,8 @@ function renderOnlineList(){
     const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,'#dff2f7');g.addColorStop(1,'#fdeedd');
     c.fillStyle=g;c.fillRect(0,0,104,128);
     c.fillStyle='#cfe8c8';c.beginPath();c.ellipse(52,128,64,16,0,0,7);c.fill();
-    drawRider(c,52,122,0.52,safeApp(p.app),{weapon:!!p.sword},p.armor||{});
+    // portrait only: no sword sticking out of the little online picture
+    drawRider(c,52,122,0.52,safeApp(p.app),{},p.armor||{});
   });
 }
 function profileGearChips(p){
@@ -2300,7 +2471,7 @@ function announceLootWorld(mobType,meat,coins,loot){
 function addLootChat(text){
   const d=document.createElement('div');d.className='lootLine';d.dataset.chat='1';
   const time=new Date();
-  d.textContent=time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+text;
+  d.textContent=time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+trText(text);
   const log=$('chatLog');if(!log)return;log.appendChild(d);
   while(log.children.length>100)log.removeChild(log.firstChild);
   log.scrollTop=1e9;
@@ -2322,7 +2493,9 @@ function addChat(msg){if(msg.id){if(seenChatIds.has(msg.id))return;seenChatIds.a
 // /speed toggles instant travel, /money adds coins, /hp heals fully.
 function runCheatCommand(v){
   if(!v.startsWith('/'))return false;
-  const cmd=v.slice(1).trim().toLowerCase();
+  const raw=v.slice(1).trim(),sp=raw.search(/\s/);
+  const cmd=(sp<0?raw:raw.slice(0,sp)).toLowerCase();
+  const arg=sp<0?'':raw.slice(sp+1).trim().replace(/\s+/g,' ');
   if(S){
     if(cmd==='speed'){S.cheatSpeed=!S.cheatSpeed;
       toast(S.cheatSpeed?'⚡ Скорость включена: дорога без секунд.':'🚶 Скорость выключена: дорога снова занимает время.');
@@ -2330,8 +2503,13 @@ function runCheatCommand(v){
     else if(cmd==='money'){S.coins=(S.coins||0)+1000;toast('🪙 +1000 монет.');}
     else if(cmd==='hp'){S.hp=maxHp();if(battle)battle.php=maxHp();
       toast('❤️ Здоровье полностью восстановлено.');}
-    else toast('Неизвестная команда. Команды: /speed, /money, /hp.');
-    save();refresh();
+    else if(cmd==='rename'){ // private, like the cheats: nobody sees the command
+      const nick=arg.slice(0,24).trim();
+      if(!nick)toast('✏️ Напиши: /rename НовыйНик');
+      else if(nick===S.nick)toast('✏️ Ты уже '+nick+'.');
+      else{S.nick=nick;toast('✏️ Теперь ты '+nick+'.');}}
+    else toast('Неизвестная команда. Команды: /speed, /money, /hp, /rename НовыйНик.');
+    save();refresh(); // refresh syncs the new nick to presence and profiles
   }
   return true;
 }
@@ -3344,13 +3522,17 @@ function startBattle(type,mobId,ambush,opts){
       x:spots[i][0],y:spots[i][1],z:0,face:-1,
       hp:m.hp!=null?m.hp:b.hp*scale,max:m.max!=null?m.max:b.hp*scale,
       atk:rnd(.7,1.5),hurt:0,windup:0,lunge:0,dmgMul:(1+(depth-1)*0.32)*(dung?1.3:1),state:'approach',timer:rnd(.7,1.6)+i*.35,strafe:Math.random()<.5?-1:1,targetKind:'rider'};}),
-    dragon:S.dragon.accompany&&S.dragon.hunger>=20&&S.dragon.hp>0?
+    dragon:S.dragon.accompany&&S.dragon.hp>0?
       {x:140,y:452,z:34,face:1,act:0,cd:rnd(1,2),fire:0,
        hp:clamp(S.dragon.hp,0,dragonMaxHp()),max:dragonMaxHp(),hurt:0}:null,
     over:0,win:false,particles:[],floaters:[],intro:shared?1.4:2.6};
   if(shared)(shared.participants||[]).forEach(addBattleAlly);
   $('sceneBackdrop').classList.add('hidden');$('sceneImg').classList.add('hidden');$('sceneCanvas').classList.add('hidden');$('hotspots').classList.add('hidden');
   $('battleCanvas').classList.remove('hidden');$('battleBtns').classList.remove('hidden');
+  $('scene').classList.add('battleActive'); // phone: no location label over HP
+  // battle started: the page scrolls to the fight by itself,
+  // no manual scrolling up/down to find it on the phone
+  requestAnimationFrame(()=>$('scene').scrollIntoView({behavior:'smooth',block:'center'}));
   cancelGather();
   $('battleBannerText').textContent=(ambush||opts.ambush)?'⚔ На тебя напали!':shared?'⚔ Ты влетел в бой!':'⚔ Бой начался!';
   $('battleBannerCount').textContent='В бою: '+foes.map(m=>(MOBS[m.type]||base).name).join(' + ')+' · приготовься…';
@@ -3379,6 +3561,7 @@ function endBattle(){
   $('battleBanner').classList.add('hidden');$('mapCard').classList.remove('battleAlert');
   $('sceneBackdrop').classList.remove('hidden');$('sceneImg').classList.remove('hidden');$('sceneCanvas').classList.remove('hidden');$('hotspots').classList.remove('hidden');buildHotspots();
   $('battleCanvas').classList.add('hidden');$('battleBtns').classList.add('hidden');
+  $('scene').classList.remove('battleActive');
   const shared=!!(b.sharedId||b.joinedAlly); // no server session -> local loot fallback
   if(b.win){
     let meat=0,coins=0,xp=0;const loots=[];
@@ -3405,8 +3588,9 @@ function endBattle(){
     say('🏆 Победа','Ты победил: '+b.enemies.map(e=>MOBS[e.type].name).join(', ')+'. '+
       (shared?(b.myDamage<=0?' Ты не успел нанести урона, опыта за этот бой нет.':' Что выпало — смотри в чате.')
        :' Что выпало — смотри в чате.')+
-      (S.dragon.hunger<35&&b.dragon?' Дракон устал и проголодался — он отправился спать на задний двор. Покорми его.':''));
-    if(b.dragon&&S.dragon.hunger<35){S.dragon.accompany=false;S.dragon.awake=false;}
+      (S.dragon.hunger<=0&&b.dragon?' Сытость дракона закончилась: у тебя есть минутка покормить его или добежать куда надо.':
+       S.dragon.hunger<35&&b.dragon?' Дракон устал и сильно проголодался. Покорми его мясом из сумки.':''));
+    updateDragonHungerNotice(); // zero fullness starts the minute of grace, not instant departure
   }else{
     if(b.sharedId)sendWS({t:'battleLeave',battleId:b.sharedId});
     // dying is not cool: gear durability drops hard (not broken from
@@ -3415,13 +3599,14 @@ function endBattle(){
     Object.values(S.equipped).forEach(id=>{S.gearDur[id]=clamp(gearDur(id)-ri(16,25),0,100);});
     if(S.shield)S.shield.dur=clamp((S.shield.dur==null?100:S.shield.dur)-ri(16,25),0,100);
     if(S.swordOwned)S.swordDur=clamp(swordDur()-ri(12,20),0,100);
-    const rescue=Math.min(20,S.coins);S.coins-=rescue;
+    const rescue=20;S.coins-=rescue; // charged even with no coins: the balance goes into minus, into debt
     S.hp=Math.max(18,Math.round(maxHp()*0.35));S.dragon.accompany=false;S.dragon.awake=S.dragon.hunger>=35;
     arriveLoc('room');
     say('💫 Ты очнулся дома','Тебя вытащили с поля боя, дракон доставил тебя домой, раны перевязали. За спасение и лечение взяли 🪙 '+rescue+' монет'+
-      (rescue<20?' (монет не хватило, взяли сколько было)':'')+
+      (S.coins<0?'. Монет не хватило: счёт ушёл в минус, ты задолжал 🪙 '+Math.abs(S.coins)+'. Как только появятся денежки, долг заберут из них':'')+
       '. Броня потрепалась, меч затупился: прочность снаряжения упала. Починить можно у оружейника и в лавке брони.');
-    toast('💫 Спасение и лечение: −🪙 '+rescue+' · прочность снаряжения упала');
+    toast('💫 Спасение и лечение: −🪙 '+rescue+(S.coins<0?' · долг 🪙 '+Math.abs(S.coins):'')+' · прочность снаряжения упала');
+    checkDebtChat(); // chat says you are in debt; future money repays it automatically
   }
   refresh();
 }
@@ -3785,8 +3970,13 @@ document.querySelectorAll('#battleBtns button').forEach(btn=>{
   const k=btn.dataset.k;
   const down=e=>{e.preventDefault();if(k==='left')keys.btnLeft=true;else if(k==='right')keys.btnRight=true;else if(k==='up')keys.btnUp=true;else if(k==='down')keys.btnDown=true;
     else if(k==='jump')keys.btnJump=true;else if(k==='block')keys.btnBlock=true;else battleAction(k);};
-  const up=()=>{keys.btnLeft=keys.btnRight=keys.btnUp=keys.btnDown=keys.btnJump=keys.btnBlock=false;};
-  btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);
+  const up=()=>{ // releasing one thumb never cancels the other:
+    // left thumb holds the joystick, right thumb jumps and strikes
+    if(k==='left')keys.btnLeft=false;else if(k==='right')keys.btnRight=false;
+    else if(k==='up')keys.btnUp=false;else if(k==='down')keys.btnDown=false;
+    else if(k==='jump')keys.btnJump=false;else if(k==='block')keys.btnBlock=false;};
+  btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);
+  btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 });
 window.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;keys[e.code]=true;
@@ -3815,10 +4005,10 @@ function frame(now){
       // while he fusses around the house awake
       if(S.dragon.awake&&!S.dragon.accompany&&!sleepState)
         S.dragon.hunger=clamp(S.dragon.hunger-tick*0.012,0,100);
-      if(tick>=20||S.dragon.accompany){
-      if(S.dragon.accompany){S.dragon.hunger=clamp(S.dragon.hunger-2.2,0,100);
-        if(S.dragon.hunger<20&&!battle){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Дракон проголодался и улетел спать на задний двор.');}}
-      refresh();}}
+      const wasAccompany=S.dragon.accompany;
+      if(wasAccompany)S.dragon.hunger=clamp(S.dragon.hunger-2.2,0,100);
+      const hungerChanged=updateDragonHungerNotice(); // chat warning, then a minute of grace at zero
+      if(wasAccompany||hungerChanged)refresh();}
   }
   requestAnimationFrame(frame);
 }

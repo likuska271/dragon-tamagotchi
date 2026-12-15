@@ -4,6 +4,23 @@ const {WebSocketServer}=require('ws');
 const PORT=process.env.PORT||8080, ROOT=__dirname;
 const LOCATIONS=['room','yard','city','market','forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky'];
 const DANGEROUS=new Set(['forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky']);
+// Entrance spawns, same table as the client: a rider appears on the
+// interactive map beside the entrance they came from (from the city
+// by the city entrance, back from the deep forest by the deeper
+// path, and so on), outside the exit circle so they do not walk
+// straight back by accident.
+const ENTRANCE_SPAWNS={
+ forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]},
+ forest2:{forest:[296,800],forest3:[3004,660]},
+ forest3:{forest2:[296,800]},
+ cave:{forest:[296,800],dungeon1:[3004,660]},
+ dungeon1:{cave:[296,940],dungeon2:[2904,940]},
+ dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]},
+ dungeon3:{dungeon2:[296,940]},
+ sky:{forest:[1460,1404]}};
+function entranceSpawn(to,from){
+  const table=ENTRANCE_SPAWNS[to];if(!table)return[1600,800];
+  return table[from]||Object.values(table)[0];}
 // Home and backyard are private: only yours, no other riders there.
 // Interactive rooms of up to five exist only on the dangerous
 // locations above (forest, cave, dungeon floors, sky crag).
@@ -269,18 +286,21 @@ function makeRoom(loc,avoid){const room={id:loc+'-'+(nextRoom++),loc,players:new
   for(let i=0;i<RES_MAX;i++)room.resources.push(spawnRes(loc,room.resources));
   rooms.set(room.id,room);return room;}
 // Entering a dangerous location also never drops you on top of a mob:
-// pick an entry spot far from every mob (and its ring) when possible.
-function chooseEntryPoint(room){
-  // arrive at the path entrance: left end for deeper forest and dungeon
-  // floors (stairs up behind you, labyrinth ahead), never inside a wall
-  const pref=isDungeon(room.loc)?{x:240,y:940}:
+// you appear beside the entrance you came from, and only if a mob is
+// camping that exact spot do you step a little aside from the
+// entrance, still right by it, never across the map.
+function chooseEntryPoint(room,pref){
+  if(!pref)pref=isDungeon(room.loc)?{x:240,y:940}:
     (room.loc==='forest2'||room.loc==='forest3')?{x:280,y:800}:{x:1600,y:800};
   if(minDistTo(pref,room.mobs)>190&&!inWall(pref.x,pref.y,30)&&!inMapObstacle(room.loc,pref.x,pref.y,30))return pref;
-  let best=pref,bestDist=minDistTo(best,room.mobs);
-  for(let i=0;i<120;i++){const p={x:80+Math.random()*3040,y:80+Math.random()*1440};
+  let best=pref,bestScore=minDistTo(best,room.mobs);
+  for(let i=0;i<200;i++){const a=Math.random()*Math.PI*2,r=40+Math.random()*210;
+    const p={x:Math.max(60,Math.min(3140,pref.x+Math.cos(a)*r)),
+             y:Math.max(60,Math.min(1540,pref.y+Math.sin(a)*r))};
     if(isDungeon(room.loc)&&inWall(p.x,p.y,34))continue;
     if(inMapObstacle(room.loc,p.x,p.y,34))continue;
-    const d=minDistTo(p,room.mobs);if(d>bestDist){bestDist=d;best=p;}}
+    const score=minDistTo(p,room.mobs)-Math.hypot(p.x-pref.x,p.y-pref.y)*0.45;
+    if(score>bestScore){bestScore=score;best=p;}}
   return best;
 }
 function assignRoom(player){
@@ -291,7 +311,7 @@ function assignRoom(player){
   // room, never scatter friends into separate copies of the location
   let room=open.length?open.sort((a,b)=>b.players.size-a.players.size)[0]:makeRoom(player.loc,[{x:player.x,y:player.y}]);
   room.players.add(player.id);player.room=room.id;
-  const entry=chooseEntryPoint(room);player.x=entry.x;player.y=entry.y;
+  const entry=chooseEntryPoint(room,{x:player.x,y:player.y});player.x=entry.x;player.y=entry.y;
   return room;
 }
 function leaveRoom(player){if(player.room&&rooms.has(player.room)){const r=rooms.get(player.room);r.players.delete(player.id);if(r.players.size===0)rooms.delete(r.id);}player.room=null;}
@@ -684,7 +704,12 @@ wss.on('connection',ws=>{
     if(m.t==='hello'){cleanProfile(m,player);broadcastPresence();}
     else if(m.t==='loc'&&LOCATIONS.includes(m.loc)){
       leaveBattle(player);player.chaseUntil=0;player.chaseMobIds=null;
-      player.loc=m.loc;player.x=1600;player.y=800;
+      player.loc=m.loc;
+      if(LOCATIONS.includes(m.from)){ // arrived from a neighbour: appear by that entrance
+        const p=entranceSpawn(m.loc,m.from);player.x=p[0];player.y=p[1];
+      }else if(typeof m.x==='number'&&typeof m.y==='number'){ // reconnect: keep your spot
+        player.x=Math.max(10,Math.min(3190,m.x));player.y=Math.max(10,Math.min(1590,m.y));
+      }else{const p=entranceSpawn(m.loc,null);player.x=p[0];player.y=p[1];}
       const room=assignRoom(player);
       send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:worldChat,players:presence()});
       if(room)send(ws,roomState(room));

@@ -479,9 +479,12 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('warning spot at least 260 from every rider',!!warn&&warnMsg.players.every(p=>Math.hypot(warn.x-p.x,warn.y-p.y)>=260));
   ok('mob not back yet during warning',!!warnMsg&&warnMsg.mobs.length===beforeKill.mobs.length-1);
   let backMsg=null;
-  for(let i=0;i<200&&!backMsg;i++){backMsg=c0.msgs.slice(mark).find(m=>m.t==='room'&&m.mobs.length===beforeKill.mobs.length&&(!m.warnings||!m.warnings.length));if(!backMsg)await wait(50);}
+  // first room state where the new mob actually appears (other
+  // warnings may still be active; waiting for none lets it wander off)
+  for(let i=0;i<200&&!backMsg;i++){backMsg=c0.msgs.slice(mark).find(m=>m.t==='room'&&
+    m.mobs.some(mb=>!beforeKill.mobs.some(o=>o.id===mb.id)));if(!backMsg)await wait(50);}
   const newMob=backMsg&&backMsg.mobs.find(m=>!beforeKill.mobs.some(o=>o.id===m.id));
-  ok('mob appears after warning at warned spot',!!newMob&&!!warn&&Math.hypot(newMob.x-warn.x,newMob.y-warn.y)<30);
+  ok('mob appears after warning at warned spot',!!newMob&&!!warn&&Math.hypot(newMob.x-warn.x,newMob.y-warn.y)<60);
   ok('spawned mob far from every rider, with spawn effect time',!!newMob&&backMsg.players.every(p=>Math.hypot(newMob.x-p.x,newMob.y-p.y)>=200)&&typeof newMob.spawnAt==='number');
   // deeper forest and dungeon floors exist on the server with rooms,
   // creatures outside the labyrinth walls, and scaled loot depth
@@ -571,8 +574,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   // batch: death costs durability + 20 coins, helmet unequip sticks,
   // no whetstone, sword repair/sharpen to +3, item pictures everywhere,
   // equipment slots clickable, eggs never pile up past a pair
-  ok('death: gear durability drops and rescue costs 20 coins',
-    html.includes('const rescue=Math.min(20,S.coins)')&&
+  ok('death: gear durability drops and rescue costs 20 coins, into debt if needed',
+    html.includes('const rescue=20;S.coins-=rescue;')&&
     html.includes('S.gearDur[id]=clamp(gearDur(id)-ri(16,25),0,100)')&&
     html.includes('Тебя вытащили с поля боя')&&html.includes('function armorRepairCost')&&
     html.includes('function durFactor'));
@@ -836,12 +839,116 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.indexOf('if(runCheatCommand(v))return;')<html.indexOf("sendWS({t:'chat',text:v})")&&
     html.includes('⚡ Speed on: travel takes no seconds.')&&
     html.includes('🪙 +1000 coins.')&&html.includes('❤️ Health fully restored.'));
+  ok('online list portrait has no sword sticking out of it',
+    html.includes('drawRider(c,52,122,0.52,safeApp(p.app),{},p.armor||{})')&&
+    !html.includes('drawRider(c,52,122,0.52,safeApp(p.app),{weapon:'));
+  ok('private /rename command renames you, nobody sees the command',
+    html.includes("cmd==='rename'")&&html.includes('const nick=arg.slice(0,24).trim()')&&
+    html.includes('S.nick=nick')&&html.includes('✏️ Напиши: /rename НовыйНик')&&
+    html.includes('/speed, /money, /hp, /rename НовыйНик')&&
+    html.indexOf('if(runCheatCommand(v))return;')<html.indexOf("sendWS({t:'chat',text:v})"));
+  ok('phone header compact, language button at the very bottom',
+    html.includes('@media(max-width:900px)')&&html.includes('header{padding:4px 6px')&&
+    html.includes('header .bar{width:42px')&&
+    html.includes("btn.style.cssText='position:fixed;bottom:10px;right:10px")&&
+    !html.includes("position:fixed;top:10px;right:10px"));
+  ok('dragon hunger: chat warning, one minute of grace at zero, then home',
+    html.includes('const DRAGON_HUNGER_WARN=25,DRAGON_HUNGER_GRACE_MS=60000')&&
+    html.includes('function updateDragonHungerNotice()')&&
+    html.includes('Дракон сильно проголодался! Покорми его мясом из сумки')&&
+    html.includes('Сытость дракона закончилась. У тебя есть минутка')&&
+    html.includes('dragonHungerGraceExpired()&&!battle')&&
+    !html.includes('S.dragon.hunger<20&&!battle'));
+  ok('battle start scrolls the page to the fight by itself',
+    html.includes("$('scene').scrollIntoView({behavior:'smooth',block:'center'})")&&
+    html.includes('battle started: the page scrolls to the fight by itself'));
+  ok('quest explained first, take button only after the task',
+    html.indexOf('Сначала послушай, что нужно сделать:')>=0&&
+    html.indexOf('Сначала послушай, что нужно сделать:')<html.indexOf('Если готов, нажми «Взять квест».')&&
+    html.includes("say('🔮 Маг из шара','Квест взят, '")&&
+    !html.includes("say('🔮 Маг из шара','Слушай внимательно, '"));
+  ok('drop button only from your own bag, never from a seller',
+    html.includes('function itemDetailHTML(it,allowDrop)')&&
+    html.includes("allowDrop?'<button id=\"bagDropAction\"")&&
+    html.includes('itemDetailHTML(sel,true)')&&
+    html.includes('detail.innerHTML=itemDetailHTML(sel)+'));
+  ok('market and forest pictures have a city button, healer bottom-left has home button',
+    html.includes("market:[['🏘 В город',50,10,()=>goLoc('city')]")&&
+    html.includes("forest:[['🏘 В город',18,42,()=>goLoc('city')]")&&
+    html.includes("['🏠 Твой дом',13,96,()=>goLoc('room')]"));
+  ok('phone battle: location label hidden, joystick left, jump and strikes right',
+    html.includes('#scene.battleActive #locTitle{display:none}')&&
+    html.includes("$('scene').classList.add('battleActive')")&&
+    html.includes('class="battlePad"')&&html.includes('class="battleActions"')&&
+    html.indexOf('class="battlePad"')<html.indexOf('class="battleActions"')&&
+    html.includes('.battlePad [data-k=up]{grid-column:2;grid-row:1}')&&
+    html.includes('.battlePad [data-k=left]{grid-column:1;grid-row:2}')&&
+    html.includes('.battlePad [data-k=right]{grid-column:3;grid-row:2}')&&
+    html.includes('.battlePad [data-k=down]{grid-column:2;grid-row:3}')&&
+    html.includes('releasing one thumb never cancels the other'));
+  ok('rescue charged into debt: balance minus, chat debt, future money repays',
+    html.includes('const rescue=20;S.coins-=rescue;')&&
+    !html.includes('const rescue=Math.min(20,S.coins)')&&
+    html.includes('function checkDebtChat()')&&
+    html.includes('Ты задолжал: 🪙 ')&&html.includes('Счёт ушёл в минус')&&
+    html.includes('Долг погашен: денежки появились, и долг забрали')&&
+    html.includes("S.coins<0?' · долг'"));
+  ok('quantity slider left to right for buying and selling stacks',
+    html.includes('class="qtySlider" id="qtyRange" type="range"')&&
+    html.includes('Количество · двигай ползунок слева направо')&&
+    html.includes("range.addEventListener('input'")&&
+    html.includes('Итого 🪙')&&
+    html.includes('selSell?(sel.sellKey?sel.count:1)')&&
+    html.includes('S[sel.sellKey]-=qty')&&html.includes('S.coins+=total')&&
+    html.includes('qty=>{S.meat+=qty')&&html.includes('qty=>{S.healthJar+=qty')&&
+    html.includes('(S.chickens||0)+qty')&&!html.includes("addBuy('meat3'")&&
+    html.includes('canCarry(sel.weight*qty)')&&
+    html.includes('"Количество":"Quantity"')&&html.includes('"Итого":"Total"'));
+  ok('interactive map right after the location picture, hint under the map',
+    html.indexOf('id="scene"')<html.indexOf('id="battleBtns"')&&
+    html.indexOf('id="battleBtns"')<html.indexOf('id="mapCard"')&&
+    html.indexOf('id="mapCard"')<html.indexOf('id="hintBar"')&&
+    html.indexOf('id="hintBar"')<html.indexOf('id="dialogue"')&&
+    html.indexOf('id="mapCard"')<html.indexOf('<aside')&&
+    html.includes('#mapCard{margin-top:6px;padding:10px 12px}'));
+  ok('appear by the entrance you came from, beside the exit, not straight back',
+    html.includes('const ENTRANCE_SPAWNS={')&&
+    html.includes('forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]}')&&
+    html.includes('forest2:{forest:[296,800],forest3:[3004,660]}')&&
+    html.includes('cave:{forest:[296,800],dungeon1:[3004,660]}')&&
+    html.includes('dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]}')&&
+    html.includes('sky:{forest:[1460,1404]}')&&
+    html.includes('pos=entranceSpawn(id,from)')&&
+    html.includes("sendWS({t:'loc',loc:id,from:from||null})")&&
+    html.includes('arriveLoc(to,from)')&&html.includes('arriveLoc(id,loc)'));
+  { // server puts the rider by the entrance they came from, every pair
+    const ent=await client('Вход');
+    ent.ws.send(JSON.stringify({t:'hello',nick:'Вход',level:3,dragonColor:'green'}));
+    const pairs=[['forest','city',296,800],['forest','forest2',2904,500],
+      ['forest2','forest3',3004,660],['cave','dungeon1',3004,660],
+      ['dungeon2','dungeon3',2904,940],['sky','forest',1460,1404],
+      ['forest3','forest2',296,800]];
+    let allEntrances=true;
+    for(const[to,from,x,y]of pairs){
+      const mark=ent.msgs.length;
+      ent.ws.send(JSON.stringify({t:'loc',loc:to,from}));
+      // beside that entrance (a little aside only if a mob camps it)
+      let m=null;for(let i=0;i<40&&!m;i++){
+        m=ent.msgs.slice(mark).find(mm=>mm.t==='loc'&&mm.loc===to);if(!m)await wait(50);}
+      if(!m||Math.hypot(m.x-x,m.y-y)>270)allEntrances=false;
+    }
+    ok('server entrance spawn by origin for all location pairs',allEntrances);
+    ent.ws.close();
+  }
   await wait(500);
   dropA.ws.send(JSON.stringify({t:'chat',text:'/money'}));
+  dropA.ws.send(JSON.stringify({t:'chat',text:'/rename СекретныйНик'}));
   await wait(600);
   ok('server never broadcasts a slash command to world chat',
     !dropA.msgs.some(m=>m.t==='chat'&&m.msg.text==='/money')&&
-    !dropB.msgs.some(m=>m.t==='chat'&&m.msg.text==='/money'));
+    !dropB.msgs.some(m=>m.t==='chat'&&m.msg.text==='/money')&&
+    !dropA.msgs.some(m=>m.t==='chat'&&(m.msg.text||'').includes('/rename'))&&
+    !dropB.msgs.some(m=>m.t==='chat'&&(m.msg.text||'').includes('/rename')));
   dropA.ws.send(JSON.stringify({t:'chat',text:'обычное сообщение после чита'}));
   const afterCheat=await waitFor(dropB,m=>m.t==='chat'&&m.msg.text==='обычное сообщение после чита');
   ok('normal world chat still works after a slash command',!!afterCheat);
