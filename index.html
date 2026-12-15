@@ -368,7 +368,12 @@ Object.assign(I18N,{
 "Опыт всадника: ":"Rider XP: ","Опыт дракона: ":"Dragon XP: ",
 " до уровня ":" to level ",
 "На тебя напали! Соседний всадник увидит оранжевый круг боя на карте и сам решит, влезть или пройти мимо. Что выпадет, будет написано в чате.":"You are under attack! A neighbouring rider will see the orange battle circle on the map and decide whether to join or pass by. What drops will be written in the chat.",
-"🧺 ":"🧺 "
+"🧺 ":"🧺 ",
+"⚡ Скорость включена: дорога без секунд.":"⚡ Speed on: travel takes no seconds.",
+"🚶 Скорость выключена: дорога снова занимает время.":"🚶 Speed off: travel takes time again.",
+"🪙 +1000 монет.":"🪙 +1000 coins.",
+"❤️ Здоровье полностью восстановлено.":"❤️ Health fully restored.",
+"Неизвестная команда. Команды: /speed, /money, /hp.":"Unknown command. Commands: /speed, /money, /hp."
 });
 const I18N_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
 const I18N_RES=I18N_KEYS.map(k=>new RegExp((/^[А-Яа-яЁё]/.test(k)?'(?<![А-Яа-яЁё])':'')+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/[А-Яа-яЁё]$/.test(k)?'(?![А-Яа-яЁё])':''),'g'));
@@ -1581,7 +1586,7 @@ function buildLocList(){
   Object.entries(ROUTES[loc]||{}).forEach(([id,secs])=>{
     const l=LOCS[id];if(!l)return;
     const b=document.createElement('button');b.className='locBtn';b.dataset.loc=id;
-    b.innerHTML='<img src="'+l.img+'" alt=""><span>'+l.name+'</span><span class="locMeta">🚶 '+secs+' сек</span>';
+    b.innerHTML='<img src="'+l.img+'" alt=""><span>'+l.name+'</span><span class="locMeta">🚶 '+(S&&S.cheatSpeed?0:secs)+' сек</span>';
     b.disabled=!!travel||!!battle;
     b.onclick=()=>requestTravel(id);el.appendChild(b);});
 }
@@ -1592,6 +1597,9 @@ function requestTravel(id){
   if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');return;}
   if(isNoDragonLoc(id)&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
   if(id!=='room'&&id!=='yard'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
+  if(S.cheatSpeed){ // /speed: no seconds on the road, arrive at once
+    gather=null;$('gatherRing').classList.add('hidden');aggro=null;
+    sendWS({t:'travelChase',seconds:0});arriveLoc(id);return;}
   let dur=secs;
   if(S.dragon.accompany)dur*=1-S.dragon.talents.travel*0.3;
   dur*=1-ringBonus('wind')*0.04; // hidden travel talent, felt not shown
@@ -2308,7 +2316,27 @@ function addChat(msg){if(msg.id){if(seenChatIds.has(msg.id))return;seenChatIds.a
   const log=$('chatLog');log.appendChild(d);
   while(log.children.length>100)log.removeChild(log.firstChild);
   log.scrollTop=1e9;}
+// Cheat codes typed in the chat stay private: a slash command is
+// handled right here in this browser and never sent to the server,
+// so nobody else sees it in world chat (not even a mistyped one).
+// /speed toggles instant travel, /money adds coins, /hp heals fully.
+function runCheatCommand(v){
+  if(!v.startsWith('/'))return false;
+  const cmd=v.slice(1).trim().toLowerCase();
+  if(S){
+    if(cmd==='speed'){S.cheatSpeed=!S.cheatSpeed;
+      toast(S.cheatSpeed?'⚡ Скорость включена: дорога без секунд.':'🚶 Скорость выключена: дорога снова занимает время.');
+      buildLocList();}
+    else if(cmd==='money'){S.coins=(S.coins||0)+1000;toast('🪙 +1000 монет.');}
+    else if(cmd==='hp'){S.hp=maxHp();if(battle)battle.php=maxHp();
+      toast('❤️ Здоровье полностью восстановлено.');}
+    else toast('Неизвестная команда. Команды: /speed, /money, /hp.');
+    save();refresh();
+  }
+  return true;
+}
 function sendChat(){const v=$('chatInput').value.trim();if(!v)return;$('chatInput').value='';
+  if(runCheatCommand(v))return; // private: never reaches world chat
   if(ws&&ws.readyState===1)sendWS({t:'chat',text:v});else addChat({nick:S.nick,text:v+' (офлайн)',loc:loc,time:new Date().toISOString()});}
 $('chatSend').onclick=sendChat;
 $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();e.stopPropagation();});

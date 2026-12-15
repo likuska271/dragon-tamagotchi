@@ -691,7 +691,7 @@ wss.on('connection',ws=>{
       broadcastPresence();
     }
     else if(m.t==='chat'){const now=Date.now();if(now-player.lastChat<400)return;player.lastChat=now;
-      const text=clean(m.text,240);if(!text)return;
+      const text=clean(m.text,240);if(!text||text.startsWith('/'))return; // slash commands are private cheats, never world chat
       const msg={id:'c'+(nextId++),nick:player.nick,text,time:new Date().toISOString(),loc:player.loc};
       worldChat.push(msg);if(worldChat.length>100)worldChat.shift();
       broadcastAll({t:'chat',msg});}

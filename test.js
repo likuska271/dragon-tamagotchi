@@ -827,6 +827,24 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
       Object.keys(exits).every(loc=>!blocked(loc,...spawns[loc])&&exits[loc].every(e=>!blocked(loc,...e)))&&
       allReach&&html.includes('function obstacleCollide()')&&html.includes('slide along the shore'));
   }
+  ok('private cheat codes /speed /money /hp handled locally, never sent to world chat',
+    html.includes('function runCheatCommand(v)')&&html.includes("cmd==='speed'")&&
+    html.includes("cmd==='money'")&&html.includes("cmd==='hp'")&&
+    html.includes('S.cheatSpeed=!S.cheatSpeed')&&html.includes('S.coins=(S.coins||0)+1000')&&
+    html.includes('S.hp=maxHp();if(battle)battle.php=maxHp()')&&
+    html.includes('if(S.cheatSpeed){ // /speed: no seconds on the road, arrive at once')&&
+    html.indexOf('if(runCheatCommand(v))return;')<html.indexOf("sendWS({t:'chat',text:v})")&&
+    html.includes('⚡ Speed on: travel takes no seconds.')&&
+    html.includes('🪙 +1000 coins.')&&html.includes('❤️ Health fully restored.'));
+  await wait(500);
+  dropA.ws.send(JSON.stringify({t:'chat',text:'/money'}));
+  await wait(600);
+  ok('server never broadcasts a slash command to world chat',
+    !dropA.msgs.some(m=>m.t==='chat'&&m.msg.text==='/money')&&
+    !dropB.msgs.some(m=>m.t==='chat'&&m.msg.text==='/money'));
+  dropA.ws.send(JSON.stringify({t:'chat',text:'обычное сообщение после чита'}));
+  const afterCheat=await waitFor(dropB,m=>m.t==='chat'&&m.msg.text==='обычное сообщение после чита');
+  ok('normal world chat still works after a slash command',!!afterCheat);
   dropB.ws.send(JSON.stringify({t:'battleLeave'}));
   dropA.ws.close();dropB.ws.close();
   clients.forEach(c=>c.ws.close());srv.kill();
