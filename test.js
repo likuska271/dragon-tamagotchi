@@ -148,7 +148,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('ground:508,k:0.62')&&html.includes('342*st.k')&&
     !html.includes('drawLayerSprite(c,stall,st.x,532,342)')&&
     !html.includes('drawNPC(c,0,452-bob,1.02')&&
-    html.includes('S.dragon.level<YARD_DRAGON_LEVEL')&&html.includes('drawDragon(c,eating?688:752,500,0.5'));
+    html.includes('S.dragon.level<YARD_DRAGON_LEVEL')&&html.includes('drawDragon(c,eating?672:740,502,0.66'));
   ok('backyard from home, dragon lives there, chickens and eggs',
     html.includes("yard:{name:'🌿 Задний двор',img:'assets/yard.webp'")&&
     html.includes('room:{city:30,yard:10}')&&html.includes('yard:{room:10}')&&
@@ -174,6 +174,13 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("drawPictureRect(c,bowlEating()?'meat-bowl':'empty-bowl'")&&
     html.includes('bowlSecondsLeft()')&&html.includes('dance:eating')&&
     html.includes('meat in the bowl: he dances by it while the timer runs'));
+  ok('awake dragon at home actually draws; reload wakes at home',
+    // regression: lively branch used undefined feetPad, frame threw, dragon invisible
+    !html.slice(html.indexOf('function drawDragon'),html.indexOf('function drawMob')).includes('feetPad')&&
+    html.includes('shadow right under the feet at home')&&
+    html.includes("loc='room';S.loc='room'; // page reload always wakes you at home")&&
+    !html.includes("loc=S.loc&&LOCS[S.loc]?S.loc:'room'")&&
+    html.includes('try{drawScene();}catch(e)'));
   ok('every picture is a file in assets, no code-drawn pictures',
     !html.includes('function drawRiderCode')&&!html.includes('function drawDragonCode')&&
     !html.includes('function drawMobCode')&&!html.includes('function drawNPCCode')&&

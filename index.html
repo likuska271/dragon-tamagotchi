@@ -1302,7 +1302,7 @@ function drawDragon(c,x,y,s,def,pose){
     const hop=awake?Math.abs(Math.sin(t*(dance?6.4:5.2)))*(dance?27:17)*s:0;
     const shuffle=awake?Math.sin(t*(dance?6.4:2.6))*(dance?15:5)*s:0;
     c.save();c.translate(x+shuffle,y);
-    c.fillStyle='#00000026';c.beginPath();c.ellipse(0,3-(feetPad||0)*h,w*0.34,Math.max(4,h*0.035),0,0,7);c.fill(); // shadow at the feet, not under the picture padding
+    c.fillStyle='#00000026';c.beginPath();c.ellipse(0,3,w*0.34,Math.max(4,h*0.035),0,0,7);c.fill(); // shadow right under the feet at home
     if(!awake){ // nest cushion under the curled-up dragon
       c.fillStyle='#e8d3ac';c.beginPath();c.ellipse(0,2,w*0.42,h*0.075,0,0,7);c.fill();
       c.fillStyle='#d9bd8a';c.beginPath();c.ellipse(0,4,w*0.36,h*0.055,0,0,7);c.fill();
@@ -3201,11 +3201,11 @@ function drawScene(){
     if(bowlEating()){
       const leftMs=clamp(S.bowlEatUntil-(S.bowlMeat-1)*BOWL_EAT_MS-Date.now(),0,BOWL_EAT_MS);
       const done=1-leftMs/BOWL_EAT_MS,bx=616,by=404;
-      c.fillStyle='#ffffffd9';c.beginPath();c.arc(bx,by,21,0,7);c.fill();
-      c.strokeStyle='#e3d3ee';c.lineWidth=5;c.beginPath();c.arc(bx,by,16,0,7);c.stroke();
+      c.fillStyle='#ffffffd9';c.beginPath();c.arc(bx,by,27,0,7);c.fill();
+      c.strokeStyle='#e3d3ee';c.lineWidth=6;c.beginPath();c.arc(bx,by,21,0,7);c.stroke();
       c.strokeStyle='#c96a9a';c.lineCap='round';c.beginPath();
-      c.arc(bx,by,16,-Math.PI/2,-Math.PI/2+done*Math.PI*2);c.stroke();c.lineCap='butt';
-      c.font='bold 14px system-ui';c.textAlign='center';c.fillStyle='#7a4a6a';
+      c.arc(bx,by,21,-Math.PI/2,-Math.PI/2+done*Math.PI*2);c.stroke();c.lineCap='butt';
+      c.font='bold 17px system-ui';c.textAlign='center';c.fillStyle='#7a4a6a';
       c.fillText(bowlSecondsLeft()+'',bx,by+5);c.textAlign='left';
       c.font='13px system-ui';c.fillStyle='#c96a9a';
       c.fillText('ням-ням',bx+26,by-8+Math.sin(t*5)*3);
@@ -3216,7 +3216,7 @@ function drawScene(){
       const eating=bowlEating();
       const asleep=!eating&&(!S.dragon.awake||S.dragon.hunger<35);
       // meat in the bowl, timer running: he dances by the bowl, happy
-      drawDragon(c,eating?688:752,500,0.5,def,{t,lively:!asleep,dance:eating,ready:S.dragon.accompany&&!asleep&&!eating,sleep:asleep});
+      drawDragon(c,eating?672:740,502,0.66,def,{t,lively:!asleep,dance:eating,ready:S.dragon.accompany&&!asleep&&!eating,sleep:asleep}); // big enough to see on a phone
       if(asleep){c.font='bold 18px system-ui';c.fillStyle='#7a5a9a';
         c.fillText('Z',786+Math.sin(t*1.6)*3,416-Math.sin(t*1.6)*6);}
       else if(S.dragon.accompany){c.font='16px system-ui';c.fillStyle='#c96a9a';
@@ -4446,7 +4446,8 @@ function frame(now){
   if(S&&!$('game').classList.contains('hidden')){
     try{updateBowl();updateSleep(dt);updateTravel(dt);updateGather(dt);if(!travel)updateInteractive(dt);updateBattle(dt);}
     catch(e){console.error(e);}
-    drawScene();drawMap();drawBattle();drawCharWindow();
+    try{drawScene();}catch(e){console.error(e);}
+    try{drawMap();drawBattle();drawCharWindow();}catch(e){console.error(e);}
     if(profileSnapshot&&!$('profileOverlay').classList.contains('hidden'))
       drawEquipmentWindow($('profileCanvas'),{app:safeApp(profileSnapshot.app),armor:profileSnapshot.armor||{},
         sword:!!profileSnapshot.sword,shieldTier:profileSnapshot.shield|0,
@@ -4476,8 +4477,7 @@ function startGame(fresh){ensureRings();ensureBowl();updateBowl();ensureQuestIte
     S.quest=map[clamp(S.quest|0,0,7)];S.questCount=0;S.questState='none';S.questVersion=2;}
   if(!S.questState){const q=QUESTS[S.quest];S.questState=(q&&S.questCount>=q.need)?'ready':'active';}
   $('game').classList.remove('hidden');buildLocList();
-  loc=S.loc&&LOCS[S.loc]?S.loc:'room';
-  if(loc==='sky'&&!S.dragon.accompany)loc='room';
+  loc='room';S.loc='room'; // page reload always wakes you at home, dragon and bowl timer in sight
   if(isNoDragonLoc(loc))S.dragon.accompany=false;
   connect();arriveLoc(loc);refresh(); // online first: a scene error must never block the socket
   if(fresh)say('🔮 Маг из шара','Вот ты и очнулся дома, '+S.nick+'. Я говорю с тобой из волшебного шара. Твой дракон ждёт на заднем дворе, голодный и сонный в своём гнёздышке. У меня для тебя первый квест, а дороги отсюда ведут ступенчато, от места к месту.');
