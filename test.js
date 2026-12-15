@@ -99,7 +99,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch7')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch9')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -515,6 +515,52 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
       !ambA.msgs.some(m=>m.t==='ambientReward'&&m.id===ambMsg.id));
   }
   ambA.ws.close();ambB.ws.close();ambC.ws.close();
+  // batch: death costs durability + 20 coins, helmet unequip sticks,
+  // no whetstone, sword repair/sharpen to +3, item pictures everywhere,
+  // equipment slots clickable, eggs never pile up past a pair
+  ok('death: gear durability drops and rescue costs 20 coins',
+    html.includes('const rescue=Math.min(20,S.coins)')&&
+    html.includes('S.gearDur[id]=clamp(gearDur(id)-ri(16,25),0,100)')&&
+    html.includes('Тебя вытащили с поля боя')&&html.includes('function armorRepairCost')&&
+    html.includes('function durFactor'));
+  ok('unequip helmet stays off (migration only once)',
+    html.includes('if(!S.gearMigrated)')&&html.includes('S.armor[slot]=false;ensureGear()'));
+  ok('no whetstone; smith repairs sword and sharpens to +3 expensively',
+    !html.includes('Точильный камень')&&html.includes('Починить меч')&&
+    html.includes('Наточить меч')&&html.includes('SHARPEN_COSTS=[120,220,360]')&&
+    html.includes('swordDamageMul()')&&html.includes('Починить броню'));
+  ok('all items are picture files in assets',
+    ['helmet1','helmet3','armor2','boots3','sword','shield2','ribbons','saddle','ring','meat','crystal','flower','apple','egg']
+      .every(n=>require('fs').existsSync('assets/item-'+n+'.webp'))&&
+    html.includes("GEAR_CATALOG.forEach(g=>loadSprite('item-'+g.id))")&&
+    html.includes('function drawItemImg')&&!html.includes("c.arc(headX,headY-8*s"));
+  ok('equipment slots in rider window clickable with item detail',
+    html.includes('function showCharItem')&&html.includes('charItemDetail')&&
+    html.includes('EQUIP_SLOTS.find')&&html.includes('нажми на окошко снаряжения'));
+  ok('eggs: pair a day max, old backlog trimmed, no catch-up',
+    html.includes('YARD_EGGS_MAX=2')&&html.includes('if(S.yardEggs>YARD_EGGS_MAX)S.yardEggs=YARD_EGGS_MAX')&&
+    html.includes('S.lastEggAt=Date.now(); // next egg in 12 hours'));
+  ok('cold magic cabinet at home: basket under window, lid, sparkles, holds 50 meat',
+    html.includes('const COLD_BOX_MAX=50')&&html.includes('function openColdBox')&&
+    html.includes('function putColdBox')&&html.includes('function takeColdBox')&&
+    html.includes('Холодный магический шкафчик')&&html.includes('assets/cold-box.webp')&&
+    require('fs').existsSync('assets/cold-box.webp')&&
+    html.includes("drawSprite(c,loadSprite('cold-box'),cbx,cby,159,false)")&&
+    html.includes('snowflakes drifting over the lid'));
+  ok('meat is heavy, bag weight limits taking from the cabinet',
+    html.includes('meat:2.5')&&html.includes('function coldBoxFit')&&
+    html.includes('Math.floor((BAG_LIMIT_KG-bagWeight())/ITEM_WEIGHTS.meat')&&
+    html.includes('Math.min(n,S.meat,COLD_BOX_MAX-S.coldBoxMeat)')&&
+    html.includes('Math.min(n,S.coldBoxMeat,fit)'));
+  const prof2=await client('Снаряжённый');
+  prof2.ws.send(JSON.stringify({t:'hello',nick:'Снаряжённый',level:5,dragonColor:'green',
+    armor:{helmet:true},gear:{helmet:'helmet3',armor:'armor2',boots:'evil1'},sword:true,swordPlus:3}));
+  await wait(400);
+  const pres=[...prof2.msgs].reverse().find(m=>m.t==='presence');
+  const me=pres&&pres.players.find(x=>x.nick==='Снаряжённый');
+  ok('server shares exact gear pieces and sword +3, rejects bad ids',
+    !!me&&me.gear.helmet==='helmet3'&&me.gear.armor==='armor2'&&!me.gear.boots&&me.swordPlus===3);
+  prof2.ws.close();
   clients.forEach(c=>c.ws.close());srv.kill();
   console.log(pass+'/'+(pass+fail)+' PASS');
   process.exit(fail?1:0);

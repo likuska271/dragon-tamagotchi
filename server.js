@@ -87,7 +87,10 @@ function cleanProfile(m,player){
   player.app={gender:app.gender==='boy'?'boy':'girl',hair:clampInt(app.hair,0,3),
     color:clampInt(app.color,0,8),face:0};
   player.armor={};ARMOR_KEYS.forEach(k=>{if(m.armor&&m.armor[k])player.armor[k]=true;});
-  player.sword=!!m.sword;
+  // exact worn pieces (slot + tier 1-3) so profiles show the real item pictures
+  player.gear={};ARMOR_KEYS.forEach(k=>{const id=m.gear&&m.gear[k];
+    if(typeof id==='string'&&new RegExp('^'+k+'[123]$').test(id)){player.gear[k]=id;player.armor[k]=true;}});
+  player.sword=!!m.sword;player.swordPlus=clampInt(m.swordPlus,0,3);
   player.shield=clampInt(m.shield,0,3);
   player.rings=(Array.isArray(m.rings)?m.rings:[]).slice(0,3)
     .map(r=>r&&RING_KINDS.includes(r.kind)?{kind:r.kind,tier:clampInt(r.tier||1,1,3)}:null);
@@ -96,8 +99,8 @@ function cleanProfile(m,player){
   player.luck=clampInt(m.luck,0,9);
 }
 function publicPlayer(p){return{id:p.id,nick:p.nick,level:p.level,loc:p.loc,
-  dragon:p.dragonColor,dragonLevel:p.dragonLevel,app:p.app,armor:p.armor,
-  sword:p.sword,shield:p.shield,rings:p.rings,dragonGear:p.dragonGear};}
+  dragon:p.dragonColor,dragonLevel:p.dragonLevel,app:p.app,armor:p.armor,gear:p.gear||{},
+  sword:p.sword,swordPlus:p.swordPlus||0,shield:p.shield,rings:p.rings,dragonGear:p.dragonGear};}
 // who is online at all, on any location, for the online window
 function presence(){return [...clients.values()].map(publicPlayer);}
 function broadcastAll(obj){for(const ws of clients.keys())send(ws,obj);}
@@ -255,7 +258,7 @@ function roomState(room){const fighting=new Set();
   battles:[...battles.values()].filter(b=>b.roomId===room.id)
     .map(b=>battleCircle(b,room)).filter(Boolean),
   resources:room.resources,warnings:room.warnings||[],chests:room.chests||[],
-  players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level,app:p.app,armor:p.armor,sword:p.sword,inBattle:!!p.battleId}))};}
+  players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level,app:p.app,armor:p.armor,gear:p.gear||{},sword:p.sword,inBattle:!!p.battleId}))};}
 function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)send(ws,roomState(room));}
 // ---------- the world lives in the chat ----------
 // Every so often a grey, atmospheric line appears in the chat for one
