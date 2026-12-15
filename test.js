@@ -100,7 +100,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch21')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch22')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -700,7 +700,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch21',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch22',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -1158,7 +1158,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("spikyTurtle:{name:'шипастая черепаха'")&&html.includes('spiky turtle')&&
     require('fs').existsSync(__dirname+'/assets/mob-spikyTurtle.webp')&&
     html.includes('hen whole: gentle bob and peck, legs never torn in halves')&&
-    !html.includes('hens step top-top')&&html.includes('?v=batch21'));
+    !html.includes('hens step top-top')&&html.includes('?v=batch22'));
   ok('batch19 server: turtle spawns/rewards/hp and trunk collision match client',
     srvSrc.includes("forest2:['boar','wolf','spikyTurtle','golem']")&&
     srvSrc.includes("forest3:['wolf','spikyTurtle','harpy','wolf']")&&
@@ -1177,7 +1177,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('dungeon rocks solid whole too')&&
     html.includes("dungeon1:'map-dungeon-ground'")&&
     html.includes('В пещере каменные ходы, а не тропинки')&&
-    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch21'));
+    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch22'));
   ok('batch20 server: cave walls/rocks and dungeon props solid, spawns match client',
     srvSrc.includes('const CAVE_WALLS=')&&srvSrc.includes('dark cave walls solid')&&
     srvSrc.includes('cave rocks solid whole: walk around them, never fade')&&
@@ -1205,8 +1205,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     require('fs').existsSync(__dirname+'/assets/tavern-ale.webp')&&
     require('fs').existsSync(__dirname+'/assets/tavern-card-back.webp')&&
     html.includes("city:{room:30,tavern:10")&&html.includes("tavern:{city:10}")&&
-    html.includes("['🍺 Таверна',13,68,()=>goLoc('tavern')]")&&
-    html.includes("['🍺 Хозяин таверны',77,58,()=>openTavern()]")&&
+    html.includes("['🍺 Таверна',32,41,()=>goLoc('tavern')]")&&
+    html.includes("['🍺 Хозяин таверны',77,46,()=>openTavern()]")&&
     html.includes('Привет, всадник! Скучаешь?')&&
     html.includes('Угостишься элем или развлечёшься с другими всадниками?')&&
     html.includes('Hello, rider! Bored?')&&html.includes('id="tavernCard"')&&
@@ -1221,6 +1221,27 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('typed stake survives lobby list refreshes')&&
     srvSrc.includes('function tavernCreate')&&srvSrc.includes('function tavernJoin')&&
     srvSrc.includes('tavernEscrow')&&srvSrc.includes('tavernSettled'));
+  ok('batch22: tavern bot button, innkeeper label above his head, tavern label between healer and market',
+    html.includes('🤖 Сыграть с ботом')&&html.includes('function tavernPlayBot')&&
+    html.includes("sendWS({t:'tavernBot'")&&html.includes('id=\"tavernBotBtn\"')&&
+    html.includes('id=\"tavernBotWaitBtn\"')&&html.includes('Play with a bot')&&
+    html.includes("['🍺 Хозяин таверны',77,46,()=>openTavern()]")&&
+    html.includes('label above his head, never over the man')&&
+    html.includes("['🍺 Таверна',32,41,()=>goLoc('tavern')]")&&
+    html.includes('between the healer label and the market label')&&
+    srvSrc.includes('function tavernBot')&&srvSrc.includes('function scheduleTavernBot')&&
+    srvSrc.includes('🤖 Бот-всадник')&&srvSrc.includes("m.t==='tavernBot'"));
+  ok('batch22: people and things themselves are clickable, intuitive without text',
+    html.includes('the people and things themselves are clickable')&&
+    html.includes("{invisible:true,w:15,h:42,aria:'Страж'}")&&
+    html.includes("{invisible:true,w:12,h:28,aria:'Лекарь'}")&&
+    html.includes("{invisible:true,w:13,h:30,aria:'Старейшина'}")&&
+    html.includes("{invisible:true,w:13,h:38,aria:'Хозяин таверны'}")&&
+    html.includes("aria:'Оружейник'}")&&html.includes("aria:'Лавка брони'}")&&
+    html.includes("aria:'Лавка с едой'}")&&html.includes("aria:'Лавка для дракона'}")&&
+    html.includes("['',64,85,()=>feedDragon(),{invisible:true,w:11,h:14,aria:'Миска'}]")&&
+    html.includes("aria:'Волшебный шар'}")&&html.includes("aria:'Холодный магический шкафчик'}")&&
+    html.includes("aria:'🧰 Сундук'}")&&html.includes('hotspot.invisible:hover'));
   ok('batch21: chests by the house off the path, plain Chest labels, drag chest-bag',
     html.includes("['__chest1__',38,50,()=>openStorage(0)]")&&
     html.includes("['__chest2__',60,50,()=>openStorage(1)]")&&
@@ -1289,6 +1310,32 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     const forfeit=await waitFor(tA,m=>m.t==='tavernSettled'&&m.result==='forfeitWin');
     ok('tavern arm: leaving mid-game gives both stakes to the opponent',
       !!forfeit&&forfeit.delta===12);
+    // play with a bot: same escrow, bot moves by itself, fair settlement
+    const escBotBefore=tA.msgs.filter(m=>m.t==='tavernEscrow').length;
+    tA.ws.send(JSON.stringify({t:'tavernBot',game:'cards',stake:4,coins:100}));
+    const botEsc=await waitFor(tA,m=>m.t==='tavernEscrow'&&m.stake===4,8000);
+    ok('tavern bot: stake on the table against the bot rider',
+      !!botEsc&&botEsc.delta===-4&&botEsc.oppNick.includes('Бот')&&
+      tA.msgs.filter(m=>m.t==='tavernEscrow').length===escBotBefore+1);
+    const botGameId=botEsc&&botEsc.gameId;
+    for(let round=0;round<3;round++){
+      await waitFor(tA,m=>m.t==='tavernGame'&&m.gameId===botGameId&&
+        m.round===round+1&&m.phase==='pick',9000);
+      tA.ws.send(JSON.stringify({t:'tavernAction',card:round}));
+      await wait(500);}
+    const botSet=await waitFor(tA,m=>m.t==='tavernSettled'&&m.gameId===botGameId,12000);
+    ok('tavern bot cards: bot plays all three turns and settles fairly',
+      !!botSet&&[0,4,8].includes(botSet.delta)&&botSet.oppNick.includes('Бот')&&
+      botSet.mySticks.length===3&&botSet.oppSticks.length===3);
+    // bot arm wrestling starts; leaving gives the stake to the bot
+    tA.ws.send(JSON.stringify({t:'tavernBot',game:'arm',stake:3,coins:100}));
+    const botArmEsc=await waitFor(tA,m=>m.t==='tavernEscrow'&&m.stake===3,8000);
+    await waitFor(tA,m=>m.t==='tavernGame'&&m.gameId===(botArmEsc&&botArmEsc.gameId)&&m.game==='arm',8000);
+    tA.ws.send(JSON.stringify({t:'tavernLeave'}));
+    const botArmSet=await waitFor(tA,m=>m.t==='tavernSettled'&&
+      m.gameId===(botArmEsc&&botArmEsc.gameId),8000);
+    ok('tavern bot arm: game starts, leaving loses the stake to the bot',
+      !!botArmEsc&&!!botArmSet&&botArmSet.delta===0&&botArmSet.result==='lose');
     for(const c of [tA,tB])c.ws.send(JSON.stringify({t:'loc',loc:'forest'}));await wait(400);}
   { // cave room: few creatures, all on the passage; dungeon guards posted
     const cC=dropA;

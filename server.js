@@ -821,7 +821,7 @@ function tavernSnapshot(g,player){
 function sendTavernGame(g){g.players.forEach(p=>sendToPlayer(p,tavernSnapshot(g,p)));}
 function finishTavernGame(g,winnerIdx,reason){
   if(g.finished)return;g.finished=true;g.phase='finished';
-  clearTimeout(g.timer);
+  clearTimeout(g.timer);clearTimeout(g.botTimer);
   g.players.forEach((p,i)=>{
     p.tavernGameId=null;
     const delta=winnerIdx==null?g.stake:(i===winnerIdx?g.stake*2:0);
@@ -863,7 +863,22 @@ function startTavernRound(g){
       g.players.forEach((p,i)=>{if(!g.acted[i])tavernArmResult(g,i,false,true);});},
       900+duration*3+2500);
   }
-  sendTavernGame(g);}
+  sendTavernGame(g);scheduleTavernBot(g);}
+function scheduleTavernBot(g){
+  // the bot rider plays by the same rules: cards are a random unused
+  // card, arm wrestling lands on green about half the time; it moves
+  // after a human-looking pause, never instantly
+  if(g.botIdx==null||g.finished)return;
+  clearTimeout(g.botTimer);
+  const round=g.round,idx=g.botIdx;
+  const delay=g.game==='cards'?900+Math.random()*1100:1300+Math.random()*1600;
+  g.botTimer=setTimeout(()=>{
+    if(g.finished||g.round!==round||g.acted[idx]||!tavernGames.has(g.id))return;
+    if(g.game==='cards'){
+      const open=g.hands[idx].map((c,i)=>c.used?-1:i).filter(i=>i>=0);
+      if(open.length)tavernCardPick(g,idx,open[Math.floor(Math.random()*open.length)],true);
+    }else tavernArmResult(g,idx,Math.random()<0.52,true);
+  },delay);}
 function tavernRoundDone(g){
   clearTimeout(g.timer);
   const done=g.game==='cards'?g.round>=3:
@@ -898,7 +913,8 @@ function startTavernGame(lobby,guest){
   tavernLobbies.delete(lobby.id);host.tavernLobbyId=null;guest.tavernLobbyId=null;
   const g={id:'tg'+(nextId++),game:lobby.game,stake:lobby.stake,
     players:[host,guest],scores:[0,0],sticks:[[],[]],round:1,phase:'start',
-    acted:[false,false],finished:false,timer:null,message:null};
+    acted:[false,false],finished:false,timer:null,botTimer:null,message:null,
+    botIdx:guest.isBot?1:(host.isBot?0:null)};
   if(g.game==='cards'){
     const colors=DRAGON_IDS.slice();
     const deal=()=>{const hand=[];for(let i=0;i<3;i++)
@@ -930,6 +946,22 @@ function tavernJoin(player,m){
     tavernError(player,'gone');broadcastTavernList();return;}
   if(clampInt(m.coins,0,100000000)<lobby.stake){tavernError(player,'noCoins');return;}
   startTavernGame(lobby,player);}
+function tavernBot(player,m){
+  // play with a bot rider instead of waiting for another rider:
+  // same stake, same escrow/settlement, the bot just has no purse
+  if(player.loc!=='tavern'){tavernError(player,'notTavern');return;}
+  if(player.tavernGameId){tavernError(player,'busy');return;}
+  const game=TAVERN_GAMES.includes(m.game)?m.game:null;
+  const stake=clampInt(m.stake,0,TAVERN_MAX_STAKE);
+  if(!game||stake<1){tavernError(player,'badStake');return;}
+  if(clampInt(m.coins,0,100000000)<stake){tavernError(player,'noCoins');return;}
+  if(player.tavernLobbyId){ // waiting challenge turns into the bot game
+    const l=tavernLobbies.get(player.tavernLobbyId);
+    if(l&&l.host===player)tavernLobbies.delete(l.id);
+    player.tavernLobbyId=null;}
+  const bot={id:'bot'+(nextId++),nick:'🤖 Бот-всадник',level:player.level||1,
+    loc:'tavern',isBot:true,tavernLobbyId:null,tavernGameId:null};
+  startTavernGame({id:'tl'+(nextId++),game,stake,host:player},bot);}
 function tavernCancel(player){
   if(!player.tavernLobbyId)return;
   const l=tavernLobbies.get(player.tavernLobbyId);
@@ -1017,6 +1049,7 @@ wss.on('connection',ws=>{
     else if(m.t==='tavernList'){if(player.loc==='tavern')send(ws,{t:'tavernList',lobbies:tavernLobbyList()});}
     else if(m.t==='tavernCreate')tavernCreate(player,m);
     else if(m.t==='tavernJoin')tavernJoin(player,m);
+    else if(m.t==='tavernBot')tavernBot(player,m);
     else if(m.t==='tavernCancel')tavernCancel(player);
     else if(m.t==='tavernAction')tavernAction(player,m);
     else if(m.t==='tavernLeave')leaveTavern(player,'leave');
