@@ -33,13 +33,13 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   }
   ok('no invisible ambush in client',!html.includes('maybeAmbush')&&!html.includes('ambushTimer')&&html.includes('visibleAggroMob'));
   ok('danger ring is true aggro radius',html.includes('MOB_AGGRO_R=82')&&html.includes('c.arc(m.x,m.y,R,0,7)')&&
-    html.includes('const R=aggroR(),dist=Math.hypot(m.x-pos.x,m.y-pos.y)'));
+    html.includes('const R=aggroR()')&&html.includes('riders.map(r=>Math.hypot(m.x-r.x,m.y-r.y))'));
   ok('attack after two seconds inside ring, leaving resets',html.includes('AGGRO_DELAY=2')&&
     html.includes('function updateAggro')&&html.includes('endsAt:now+AGGRO_DELAY*1000')&&
     html.includes('aggro.left=Math.max(0,(aggro.endsAt-now)/1000)')&&
     html.includes('if(!m){aggro=null;return;}')&&html.includes('через две секунды'));
   ok('red ring never burns without a countdown: sticky target, pale near ring',
-    html.includes('sticky target')&&html.includes('const counting=inside&&aggro&&aggro.mobId===m.id')&&
+    html.includes('sticky target')&&html.includes('const counting=m.aggroLeftMs!=null')&&
     html.includes('bright red ONLY while the two-second countdown')&&
     html.includes('if(battle||m.inBattle)return;')&&!html.includes('else if(near){c.font'));
   ok('monsters attack the dragon, dragon HP bar beside rider HP',
@@ -99,7 +99,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch12')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch13')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -264,7 +264,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('function bagWeight')&&html.includes('Вес сумки')&&
     html.includes('dragonBeside:S.dragon.accompany?dragonDef():null')&&
     html.includes('taken along: the dragon stands beside the rider')&&
-    !html.includes('На интерактивной карте видно')&&html.includes('loot not always')&&html.includes('much more HP: battles last')&&html.includes('smaller blows, longer fights')&&html.includes('health jar during battle')&&html.includes('data-k="heal"')&&html.includes('bare fists barely hurt bones')&&html.includes('unarmoured riders really feel bites')&&html.includes('mirror the picture toward where it walks')&&html.includes('creature mirrors toward where it walks'));
+    !html.includes('На интерактивной карте видно')&&html.includes('loot not always')&&html.includes('much more HP: battles last')&&html.includes('smaller blows, longer fights')&&html.includes('health jar during battle')&&html.includes('data-k="heal"')&&html.includes('bare fists barely hurt bones')&&html.includes('unarmoured riders really feel bites')&&html.includes('mirror the picture toward where it walks')&&html.includes('creature mirrors and hops toward where it walks'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
   ok('room image served',img.status===200);
   // assets are served dynamically, no name whitelist: every image file
@@ -301,13 +301,14 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('7 players split into 2+ rooms',Object.keys(counts).length>=2);
   const roomMsg=await waitFor(clients[0],m=>m.t==='room');
   ok('room has mobs',roomMsg&&roomMsg.mobs.length>=3);
-  ok('resources are scarce, at most 5',roomMsg&&roomMsg.resources.length>=3&&roomMsg.resources.length<=5);
-  ok('world is 1600x800, mobs/resources inside it',roomMsg&&roomMsg.mobs.length>=8&&
-    roomMsg.mobs.every(m=>m.x>=0&&m.x<=1600&&m.y>=0&&m.y<=800)&&roomMsg.resources.every(r=>r.x>=0&&r.x<=1600&&r.y>=0&&r.y<=800));
+  ok('resources are scarce, at most 10 on the bigger map',roomMsg&&roomMsg.resources.length>=3&&roomMsg.resources.length<=10);
+  ok('world is 3200x1600, twice as big, mobs/resources inside it',roomMsg&&roomMsg.mobs.length>=16&&
+    roomMsg.mobs.every(m=>m.x>=0&&m.x<=3200&&m.y>=0&&m.y<=1600)&&roomMsg.resources.every(r=>r.x>=0&&r.x<=3200&&r.y>=0&&r.y<=1600)&&
+    html.includes('const WORLD_W=3200,WORLD_H=1600')&&html.includes('<canvas id="map" width="3200" height="1600">'));
   // mobs spread over the whole map: one per 400x400 home zone, not clustered in the middle
-  const mobZones=roomMsg?roomMsg.mobs.map(m=>Math.floor(m.x/400)+Math.floor(m.y/400)*4):[];
-  ok('mobs spread over all 8 map zones',new Set(mobZones).size===8);
-  ok('mobs not concentrated in the middle',roomMsg&&roomMsg.mobs.filter(m=>m.x>600&&m.x<1000&&m.y>300&&m.y<500).length<=2);
+  const mobZones=roomMsg?roomMsg.mobs.map(m=>Math.floor(m.x/400)+Math.floor(m.y/400)*8):[];
+  ok('mobs spread over map zones',new Set(mobZones).size>=14);
+  ok('mobs not concentrated in the middle',roomMsg&&roomMsg.mobs.filter(m=>m.x>1200&&m.x<2000&&m.y>600&&m.y<1000).length<=4);
   ok('entry point not on a mob',roomMsg&&roomMsg.players.every(p=>roomMsg.mobs.every(m=>Math.hypot(m.x-p.x,m.y-p.y)>=200)));
   for(const a of ['rider-girl-0.webp','rider-girl-1.webp','rider-girl-2.webp','rider-girl-3.webp','rider-boy-0.webp','rider-boy-1.webp','rider-boy-2.webp','rider-boy-3.webp']){
     const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+a);
@@ -362,7 +363,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   const coopMob=coopRoom.mobs[0];
   clients[0].ws.send(JSON.stringify({t:'pos',x:coopMob.x,y:coopMob.y}));
   clients[1].ws.send(JSON.stringify({t:'pos',x:coopMob.x+30,y:coopMob.y}));
-  clients[3].ws.send(JSON.stringify({t:'pos',x:coopMob.x<800?1550:50,y:coopMob.y<400?750:50}));
+  clients[3].ws.send(JSON.stringify({t:'pos',x:coopMob.x<1600?3150:50,y:coopMob.y<800?1550:50}));
   await wait(250);
   // far rider cannot start a battle from across the map either
   clients[3].ws.send(JSON.stringify({t:'battleStart',enemies:[{mobId:coopMob.id,type:coopMob.type,hp:100}]}));
@@ -426,7 +427,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   clients[0].ws.send(JSON.stringify({t:'lootAnnounce',mobType:'wolf',meat:999,coins:5,
     loot:{kind:'ring',ring:{kind:'ember',tier:99}}}));
   const lootLocal=await waitFor(clients[6],m=>m.t==='chat'&&m.msg.kind==='loot'&&
-    m.msg.mobType==='wolf'&&m.msg.nick==='Игрок0');
+    m.msg.mobType==='wolf'&&m.msg.nick==='Игрок0'&&m.msg.meat===99);
   ok('local loot announcement reaches world, values clamped',!!lootLocal&&
     lootLocal.msg.meat===99&&lootLocal.msg.loot.ring.tier===3);
   const end1=await waitFor(clients[1],m=>m.t==='battleEnd'&&m.battleId===started.battleId);
@@ -666,7 +667,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch12',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch13',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -735,6 +736,64 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
       !homeOther.msgs.some(m=>m.t==='ambientTaken'&&m.id===homeCoin.id));
   }
   homeA.ws.close();homeB.ws.close();
+  // batch: one shared map for all, creatures attack other riders too,
+  // dropped items anyone can pick up, XP bars visible
+  ok('XP bars for rider and dragon visible in HUD',
+    html.includes('id="xpBar"')&&html.includes('id="dxpBar"')&&
+    html.includes('⭐XP')&&html.includes('🐉⭐XP')&&
+    html.includes("(S.xp||0)/(S.level*60)")&&html.includes("(S.dragon.xp||0)/(S.dragon.level*55)"));
+  ok('drop item from bag onto map, anyone picks it up, chat says who dropped',
+    html.includes('Выкинуть на карту')&&html.includes('function dropBagItem')&&
+    html.includes("sendWS({t:'dropItem',item})")&&html.includes("sendWS({t:'pickupDrop',id:drop.id})")&&
+    html.includes('roomDrops.forEach')&&html.includes('выкинул: '));
+  const dropA=await client('ВыкинулА'),dropB=await client('ПоднялБ');
+  for(const [c,nick] of [[dropA,'ВыкинулА'],[dropB,'ПоднялБ']]){
+    c.ws.send(JSON.stringify({t:'hello',nick,level:1,dragonColor:'green'}));
+    c.ws.send(JSON.stringify({t:'loc',loc:'forest'}));}
+  await wait(500);
+  const roomA=[...dropA.msgs].reverse().find(m=>m.t==='room');
+  const roomB=[...dropB.msgs].reverse().find(m=>m.t==='room');
+  ok('two riders share one interactive map room',!!roomA&&!!roomB&&roomA.room===roomB.room&&
+    roomB.players.some(p=>p.nick==='ВыкинулА'));
+  const meA=roomA.players.find(p=>p.nick==='ВыкинулА');
+  dropB.ws.send(JSON.stringify({t:'pos',x:meA.x+40,y:meA.y}));await wait(200);
+  dropA.ws.send(JSON.stringify({t:'dropItem',item:{kind:'ring',ring:{kind:'ember',tier:2}}}));
+  const accepted=await waitFor(dropA,m=>m.t==='dropAccepted');
+  ok('drop accepted by server',!!accepted&&accepted.item.kind==='ring');
+  const dropSeen=await waitFor(dropB,m=>m.t==='room'&&(m.drops||[]).some(d=>d.id===accepted.id));
+  ok('other rider sees the dropped item on the map',!!dropSeen);
+  const dropChat=await waitFor(dropB,m=>m.t==='chat'&&m.msg.kind==='drop'&&m.msg.nick==='ВыкинулА');
+  ok('world chat says who dropped what',!!dropChat&&dropChat.msg.item.ring.kind==='ember'&&dropChat.msg.loc==='forest');
+  dropB.ws.send(JSON.stringify({t:'pickupDrop',id:accepted.id}));
+  const picked=await waitFor(dropB,m=>m.t==='dropPickup'&&m.id===accepted.id);
+  ok('other rider picks the item up',!!picked&&picked.item.ring.tier===2&&picked.by==='ВыкинулА');
+  await wait(300);
+  const roomAfterPick=[...dropA.msgs].reverse().find(m=>m.t==='room');
+  ok('picked item gone from the map for everyone',!!roomAfterPick&&
+    !(roomAfterPick.drops||[]).some(d=>d.id===accepted.id));
+  // creature attacks a standing other rider: server aggro countdown,
+  // battle starts for that rider, neighbour sees the orange circle
+  const aggroRoom=[...dropB.msgs].reverse().find(m=>m.t==='room');
+  const aggroMob=aggroRoom.mobs.find(m=>!m.inBattle);
+  dropB.ws.send(JSON.stringify({t:'pos',x:aggroMob.x,y:aggroMob.y}));
+  const counting=await waitFor(dropA,m=>m.t==='room'&&
+    m.mobs.some(x=>x.id===aggroMob.id&&x.aggroLeftMs!=null),3000);
+  ok('neighbour sees red-ring countdown on the other rider',!!counting);
+  const aggroBattle=await waitFor(dropB,m=>m.t==='battleStarted'&&
+    m.enemies.some(e=>e.mobId===aggroMob.id),5000);
+  ok('creature attacks the standing other rider after two seconds',!!aggroBattle);
+  const aggroCircle=await waitFor(dropA,m=>m.t==='room'&&aggroBattle&&
+    (m.battles||[]).some(b=>b.id===aggroBattle.battleId),3000);
+  ok('neighbour sees orange circle of that battle and can step in',!!aggroCircle);
+  ok('battle animation richer: run cycle, sword trail, falling defeated, dragon flap',
+    html.includes('run cycle: sway + step squash')&&html.includes('sword trail afterimages')&&
+    html.includes('defeated fall over, not vanish')&&html.includes('wing-flap illusion')&&
+    html.includes('fire stream trail')&&html.includes('topples over when defeated'));
+  ok('map animation richer: walking dust, hopping creatures, orbiting battle swords',
+    html.includes('function mapMoving')&&html.includes('dust puffs under walking feet')&&
+    html.includes('swords orbit the battle circle')&&html.includes('rider mirrors and runs'));
+  dropB.ws.send(JSON.stringify({t:'battleLeave'}));
+  dropA.ws.close();dropB.ws.close();
   clients.forEach(c=>c.ws.close());srv.kill();
   console.log(pass+'/'+(pass+fail)+' PASS');
   process.exit(fail?1:0);

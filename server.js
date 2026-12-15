@@ -23,7 +23,8 @@ const RES_TYPES={forest:['herb','mushroom','flower'],forest2:['mushroom','herb',
   dungeon3:['crystal','crystal','flower','mushroom'],sky:['crystal','flower','herb']};
 // Dungeon labyrinth walls (same layout the client draws and collides with):
 // stone walls with door gaps left/right, stairs down at the far end.
-const DUNGEON_WALLS=[[386,0,28,620],[786,180,28,620],[1186,0,28,620],[0,386,250,28],[550,386,236,28],[814,386,236,28],[1350,386,250,28],[180,120,28,180],[580,560,28,180],[980,80,28,180],[1400,560,28,180],[120,180,200,24],[520,620,200,24],[920,180,200,24],[1320,620,200,24],[620,120,24,180],[1020,500,24,180],[220,560,180,24],[1200,120,180,24]];
+const WORLD_W=3200,WORLD_H=1600; // interactive map twice as big again: room to spread out
+const DUNGEON_WALLS=[[772,0,56,1240],[1572,360,56,1240],[2372,0,56,1240],[0,772,500,56],[1100,772,472,56],[1628,772,472,56],[2700,772,500,56],[360,240,56,360],[1160,1120,56,360],[1960,160,56,360],[2800,1120,56,360],[240,360,400,48],[1040,1240,400,48],[1840,360,400,48],[2640,1240,400,48],[1240,240,48,360],[2040,1000,48,360],[440,1120,360,48],[2400,240,360,48]];
 const isDungeon=loc=>loc&&loc.startsWith('dungeon');
 function inWall(x,y,pad){pad=pad||0;return DUNGEON_WALLS.some(w=>x>w[0]-pad&&x<w[0]+w[2]+pad&&y>w[1]-pad&&y<w[1]+w[3]+pad);}
 let nextId=1,nextRoom=1;
@@ -137,10 +138,10 @@ function announceLootWorld(nick,loc,fields){
   broadcastAll({t:'chat',msg});
   return msg;
 }
-// The interactive world is 1600x800, split into a 4x2 grid of home zones.
+// The interactive world is 3200x1600, split into an 8x4 grid of home zones.
 // Each mob lives and wanders in its own zone, so mobs stay spread over the
 // whole map instead of drifting together into the middle.
-function zonePoint(zone){const col=zone%4,row=Math.floor(zone/4);
+function zonePoint(zone){const col=zone%8,row=Math.floor(zone/8);
   return{x:col*400+50+Math.random()*300,y:row*400+50+Math.random()*300};}
 const MOB_SPAWN_MIN_DIST=260; // a mob never appears on or right next to a rider
 const MOB_SPAWN_WARN_MS=3500; // warning sign/circle on the map before the mob appears
@@ -163,7 +164,7 @@ function chooseSpawnPoint(zone,avoid,loc){
 function spawnMob(loc,zone,avoid,point,type){const types=MOB_TYPES[loc];
   const p=point||chooseSpawnPoint(zone,avoid,loc);if(!p)return null;
   let t=zonePoint(zone);for(let i=0;i<40&&isDungeon(loc)&&inWall(t.x,t.y,42);i++)t=zonePoint(zone);
-  return{id:'m'+(nextId++),type:type||types[Math.floor(Math.random()*types.length)],zone,x:p.x,y:p.y,vx:0,vy:0,tx:t.x,ty:t.y,change:12000+Math.random()*8000,spawnAt:Date.now()};}
+  return{id:'m'+(nextId++),type:type||types[Math.floor(Math.random()*types.length)],zone,x:p.x,y:p.y,vx:0,vy:0,tx:p.x,ty:p.y,change:2600,spawnAt:Date.now()};} // stands a moment where it appeared
 function roomPlayerPoints(room){return [...clients.values()].filter(p=>p.room===room.id).map(p=>({x:p.x,y:p.y}));}
 // Respawn is never sudden: first a warning sign/circle shows on the map for a
 // few seconds at the exact spot, then the mob appears there with an effect.
@@ -190,13 +191,13 @@ function scheduleMobRespawn(room,zone,delay){
   },delay);
 }
 const GATHER_TIME={herb:3,mushroom:4,flower:5,crystal:7};
-const RES_MAX=5; // mushrooms and flowers are scarce now, not a carpet
+const RES_MAX=10; // bigger map, still scarce: not a carpet
 function spawnRes(loc,existing){const types=RES_TYPES[loc];const type=types[Math.floor(Math.random()*types.length)];
   const rare=Math.random()<0.16+((LOC_DEPTH[loc]||1)-1)*0.07; // deeper: rare finds more often, slower to gather
   // spread resources out too: of several random spots keep the one farthest
   // from the resources already on the map
   let best=null,bestDist=-1;
-  for(let i=0;i<60;i++){const p={x:60+Math.random()*1480,y:60+Math.random()*680};
+  for(let i=0;i<60;i++){const p={x:60+Math.random()*3080,y:60+Math.random()*1480};
     if(isDungeon(loc)&&inWall(p.x,p.y,46))continue;
     const d=existing&&existing.length?Math.min(...existing.map(r=>Math.hypot(r.x-p.x,r.y-p.y))):1e9;
     if(d>bestDist){bestDist=d;best=p;}}
@@ -206,7 +207,7 @@ function spawnRes(loc,existing){const types=RES_TYPES[loc];const type=types[Math
 // one, rarely two, hidden in far corners of the labyrinth. They never
 // respawn in the same room, and a rider who opened one cannot open
 // another for a long while, so chests cannot be farmed run after run.
-const CHEST_SPOTS=[[150,110],[700,110],[1100,720],[1480,110],[150,720],[700,720],[1100,110],[1480,720],[480,300],[880,560],[1280,300]];
+const CHEST_SPOTS=[[300,220],[1400,220],[2200,1440],[2960,220],[300,1440],[1400,1440],[2200,220],[2960,1440],[960,600],[1760,1120],[2560,600]];
 const CHEST_CHANCE={dungeon1:[0.72,0.23],dungeon2:[0.65,0.28],dungeon3:[0.58,0.32]}; // [none, one], rest = two
 const CHEST_COOLDOWN_MS=30*60*1000;
 const chestOpenedAt=new Map(); // nick -> time of last opened chest
@@ -239,9 +240,9 @@ function openChest(player,id){
     meat:chestMeat,crystals:chestCrystals,loot});
   broadcastRoom(room);
 }
-function makeRoom(loc,avoid){const room={id:loc+'-'+(nextRoom++),loc,players:new Set(),mobs:[],resources:[],warnings:[],chests:rollChests(loc)};
-  const mobCount=isDungeon(loc)?11:8; // dungeon floors are crowded and hard
-  for(let i=0;i<mobCount;i++){const mob=spawnMob(loc,i%8,avoid);if(mob)room.mobs.push(mob);} // one mob per home zone, all over the map, never on the entering rider
+function makeRoom(loc,avoid){const room={id:loc+'-'+(nextRoom++),loc,players:new Set(),mobs:[],resources:[],warnings:[],chests:rollChests(loc),drops:[]};
+  const mobCount=isDungeon(loc)?22:16; // bigger map: one creature per home zone, dungeon floors crowded and hard
+  for(let i=0;i<mobCount;i++){const mob=spawnMob(loc,i%32,avoid);if(mob)room.mobs.push(mob);} // spread over the whole map, never on the entering rider
   for(let i=0;i<RES_MAX;i++)room.resources.push(spawnRes(loc,room.resources));
   rooms.set(room.id,room);return room;}
 // Entering a dangerous location also never drops you on top of a mob:
@@ -249,11 +250,11 @@ function makeRoom(loc,avoid){const room={id:loc+'-'+(nextRoom++),loc,players:new
 function chooseEntryPoint(room){
   // arrive at the path entrance: left end for deeper forest and dungeon
   // floors (stairs up behind you, labyrinth ahead), never inside a wall
-  const pref=isDungeon(room.loc)?{x:120,y:470}:
-    (room.loc==='forest2'||room.loc==='forest3')?{x:140,y:400}:{x:800,y:400};
+  const pref=isDungeon(room.loc)?{x:240,y:940}:
+    (room.loc==='forest2'||room.loc==='forest3')?{x:280,y:800}:{x:1600,y:800};
   if(minDistTo(pref,room.mobs)>190&&!inWall(pref.x,pref.y,30))return pref;
   let best=pref,bestDist=minDistTo(best,room.mobs);
-  for(let i=0;i<120;i++){const p={x:80+Math.random()*1440,y:80+Math.random()*640};
+  for(let i=0;i<120;i++){const p={x:80+Math.random()*3040,y:80+Math.random()*1440};
     if(isDungeon(room.loc)&&inWall(p.x,p.y,34))continue;
     const d=minDistTo(p,room.mobs);if(d>bestDist){bestDist=d;best=p;}}
   return best;
@@ -262,7 +263,9 @@ function assignRoom(player){
   leaveRoom(player);
   if(PRIVATE_LOCS.has(player.loc)||!DANGEROUS.has(player.loc)){player.room=null;return null;}
   let open=[...rooms.values()].filter(r=>r.loc===player.loc&&r.players.size<5);
-  let room=open.length?open[Math.floor(Math.random()*open.length)]:makeRoom(player.loc,[{x:player.x,y:player.y}]);
+  // one shared map for everyone (up to five): join the fullest open
+  // room, never scatter friends into separate copies of the location
+  let room=open.length?open.sort((a,b)=>b.players.size-a.players.size)[0]:makeRoom(player.loc,[{x:player.x,y:player.y}]);
   room.players.add(player.id);player.room=room.id;
   const entry=chooseEntryPoint(room);player.x=entry.x;player.y=entry.y;
   return room;
@@ -287,15 +290,75 @@ function roomState(room){const fighting=new Set();
   for(const b of battles.values())if(b.roomId===room.id)for(const e of b.enemies.values())if(e.hp>0)fighting.add(e.mobId);
   return{t:'room',room:room.id,loc:room.loc,
   mobs:room.mobs.map(m=>({...m,inBattle:fighting.has(m.id),
+    aggroLeftMs:m.aggroSince?Math.max(0,2000-(Date.now()-m.aggroSince)):null,
     chasing:[...clients.values()].some(p=>p.room===room.id&&p.chaseUntil>Date.now()&&
       p.chaseMobIds&&p.chaseMobIds.has(m.id))})),
   // ongoing battles on this map, each with its big orange circle around
   // the fighting rider(s) and creatures: everyone in the room sees it
   battles:[...battles.values()].filter(b=>b.roomId===room.id)
     .map(b=>battleCircle(b,room)).filter(Boolean),
-  resources:room.resources,warnings:room.warnings||[],chests:room.chests||[],
+  resources:room.resources,warnings:room.warnings||[],chests:room.chests||[],drops:room.drops||[],
   players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level,app:p.app,armor:p.armor,gear:p.gear||{},sword:p.sword,inBattle:!!p.battleId}))};}
 function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)send(ws,roomState(room));}
+// ---------- dropped items on the interactive map ----------
+// A rider can drop an item from the bag onto the shared map; it lies
+// there as its picture for everyone in the room, anyone can walk up
+// and pick it up (first one wins), and world chat says who dropped
+// what. Descriptors are strictly whitelisted, like loot.
+const DROP_STACK=['meat','eggs','herb','mushroom','flower','crystal','apple','healthJar'];
+const GEAR_IDS=[];ARMOR_KEYS.forEach(k=>[1,2,3].forEach(t=>GEAR_IDS.push(k+t)));
+function cleanDropItem(item){
+  if(!item||typeof item!=='object')return null;
+  if(item.kind==='stack'&&DROP_STACK.includes(item.stack))return{kind:'stack',stack:item.stack};
+  if(item.kind==='gear'&&GEAR_IDS.includes(item.gear))
+    return{kind:'gear',gear:item.gear,dur:clampInt(item.dur==null?100:item.dur,0,100)};
+  if(item.kind==='sword')return{kind:'sword',plus:clampInt(item.plus,0,3),
+    dur:clampInt(item.dur==null?100:item.dur,0,100)};
+  if(item.kind==='shield'&&item.shield)
+    return{kind:'shield',shield:{tier:clampInt(item.shield.tier||1,1,3),
+      dur:clampInt(item.shield.dur==null?100:item.shield.dur,0,100)}};
+  if(item.kind==='ring'&&item.ring&&RING_KINDS.includes(item.ring.kind))
+    return{kind:'ring',ring:{kind:item.ring.kind,tier:clampInt(item.ring.tier||1,1,3)}};
+  if(item.kind==='dragonGear'&&DRAGON_GEAR.includes(item.dragonGear))
+    return{kind:'dragonGear',dragonGear:item.dragonGear};
+  return null;
+}
+function announceDropWorld(player,item){
+  const msg={id:'c'+(nextId++),nick:player.nick,loc:player.loc,
+    time:new Date().toISOString(),kind:'drop',item};
+  worldChat.push(msg);if(worldChat.length>100)worldChat.shift();
+  broadcastAll({t:'chat',msg});
+}
+function dropItem(player,m){
+  const room=player.room&&rooms.get(player.room);
+  const item=cleanDropItem(m.item);
+  if(!room||!item||player.battleId){sendToPlayer(player,{t:'dropError'});return;}
+  if((room.drops||[]).length>=60){sendToPlayer(player,{t:'dropError',reason:'full'});return;}
+  const now=Date.now();
+  player.dropAt=(player.dropAt||[]).filter(t=>now-t<10000);
+  if(player.dropAt.length>=10){sendToPlayer(player,{t:'dropError',reason:'fast'});return;}
+  player.dropAt.push(now);
+  const drop={id:'d'+(nextId++),
+    x:Math.round(Math.max(30,Math.min(WORLD_W-30,player.x+34))),
+    y:Math.round(Math.max(40,Math.min(WORLD_H-30,player.y+18))),
+    item,by:player.nick,byId:player.id,at:now};
+  room.drops.push(drop);
+  sendToPlayer(player,{t:'dropAccepted',id:drop.id,item});
+  announceDropWorld(player,item); // chat history: who dropped what
+  broadcastRoom(room);
+}
+function pickupDrop(player,id){
+  const room=player.room&&rooms.get(player.room);
+  if(!room||player.battleId)return;
+  const i=(room.drops||[]).findIndex(d=>d.id===id);
+  if(i<0){sendToPlayer(player,{t:'dropGone',id});return;}
+  const drop=room.drops[i];
+  if(Math.hypot(drop.x-player.x,drop.y-player.y)>110){
+    sendToPlayer(player,{t:'dropFar',id});return;} // walk up to it first
+  room.drops.splice(i,1); // first rider there gets it
+  sendToPlayer(player,{t:'dropPickup',id,item:drop.item,by:drop.by});
+  broadcastRoom(room);
+}
 // ---------- the world lives in the chat ----------
 // Every so often a grey, atmospheric line appears in the chat for one
 // occupied location (rotating, so every place lives): somebody
@@ -472,6 +535,9 @@ function startBattleSession(player,m){
     sendToPlayer(player,{t:'battleError',reason:'far'});return;}
   // clicking a creature somebody already fights joins that battle
   for(const b of battles.values())if(b.roomId===room.id&&foes.some(f=>b.enemies.has(f.mob.id))){joinBattle(player,b);return;}
+  createBattleSession(player,room,foes);
+}
+function createBattleSession(player,room,foes){
   const b={id:'b'+(nextId++),roomId:room.id,loc:room.loc,initiator:player,
     participants:new Map([[player.id,player]]),everParticipants:new Map([[player.id,player]]),enemies:new Map()};
   for(const f of foes)b.enemies.set(f.mob.id,{mobId:f.mob.id,type:f.mob.type,
@@ -519,6 +585,40 @@ function battleHit(player,m){
     endBattleSession(b);
   }else if(room)broadcastRoom(room);
 }
+// Creatures attack EVERY rider on the shared map, not only the one
+// whose screen you are looking at: the server watches every rider in
+// the room. Standing inside a creature's red ring for two seconds
+// starts its battle (orange circle for everyone else, who may step
+// in); stepping out resets the countdown. The countdown is in the
+// room state, so neighbours see the ring filling around that rider.
+const MOB_HP={rat:42,boar:70,wolf:86,bat:48,golem:140,harpy:95,skeleton:105,
+  skeletonMage:88,imp:78,ghoul:145,wraith:115,boneKnight:210};
+function aggroTick(room){
+  const fighting=new Set();
+  for(const b of battles.values())if(b.roomId===room.id)
+    for(const e of b.enemies.values())if(e.hp>0)fighting.add(e.mobId);
+  const R=isDungeon(room.loc)?98:82,now=Date.now();
+  const riders=[...clients.values()].filter(p=>p.room===room.id&&!p.battleId);
+  for(const m of room.mobs){
+    if(fighting.has(m.id)){m.aggroPlayerId=null;m.aggroSince=0;continue;}
+    let best=null,bd=R;
+    for(const p of riders){const d=Math.hypot(m.x-p.x,m.y-p.y);
+      if(d<bd){bd=d;best=p;}}
+    if(!best){m.aggroPlayerId=null;m.aggroSince=0;continue;}
+    if(m.aggroPlayerId!==best.id){m.aggroPlayerId=best.id;m.aggroSince=now;continue;}
+    if(now-m.aggroSince<2000)continue;
+    // two seconds inside the ring: the creature attacks that rider;
+    // really nearby neighbours join, like a clicked battle
+    m.aggroPlayerId=null;m.aggroSince=0;
+    const depth=LOC_DEPTH[room.loc]||1,dung=isDungeon(room.loc);
+    const scale=2.3*(1+(best.level-1)*0.12+(depth-1)*0.38+(room.loc==='sky'?0.2:0))*(dung?1.35:1);
+    const foes=room.mobs.filter(x=>!fighting.has(x.id)&&
+        Math.hypot(x.x-m.x,x.y-m.y)<=175&&Math.hypot(x.x-best.x,x.y-best.y)<=280)
+      .sort((a,b2)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b2.x-m.x,b2.y-m.y))
+      .slice(0,4).map(mob=>({mob,hp:Math.round((MOB_HP[mob.type]||80)*scale)}));
+    if(foes.length&&!best.battleId)createBattleSession(best,room,foes);
+  }
+}
 setInterval(()=>{ // wander mobs, broadcast interactive rooms
   for(const room of rooms.values()){
     // creatures in a battle stay put, so the orange circle stays around
@@ -526,7 +626,9 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
     const fighting=new Set();
     for(const b of battles.values())if(b.roomId===room.id)
       for(const e of b.enemies.values())if(e.hp>0)fighting.add(e.mobId);
+    aggroTick(room);
     for(const m of room.mobs){if(fighting.has(m.id))continue;
+      if(m.aggroSince)continue; // counting down on a rider: it stays, ring honest
       const prey=[...clients.values()].find(p=>p.room===room.id&&
         p.chaseUntil>Date.now()&&p.chaseMobIds&&p.chaseMobIds.has(m.id));
       if(prey){ // already touched by the red ring: catch up on the road
@@ -549,7 +651,7 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
 wss.on('connection',ws=>{
   const player={id:'p'+(nextId++),nick:'Всадник',level:1,dragonColor:'green',dragonLevel:1,
     app:{gender:'girl',hair:0,color:0,face:0},armor:{},sword:false,shield:0,
-    rings:[null,null,null],dragonGear:[],luck:0,loc:'room',room:null,battleId:null,x:800,y:400,lastChat:0,
+    rings:[null,null,null],dragonGear:[],luck:0,loc:'room',room:null,battleId:null,x:1600,y:800,lastChat:0,
     chaseUntil:0,chaseMobIds:null};
   clients.set(ws,player);
   send(ws,{t:'welcome',id:player.id});
@@ -558,7 +660,7 @@ wss.on('connection',ws=>{
     if(m.t==='hello'){cleanProfile(m,player);broadcastPresence();}
     else if(m.t==='loc'&&LOCATIONS.includes(m.loc)){
       leaveBattle(player);player.chaseUntil=0;player.chaseMobIds=null;
-      player.loc=m.loc;player.x=800;player.y=400;
+      player.loc=m.loc;player.x=1600;player.y=800;
       const room=assignRoom(player);
       send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:worldChat,players:presence()});
       if(room)send(ws,roomState(room));
@@ -569,7 +671,7 @@ wss.on('connection',ws=>{
       const msg={id:'c'+(nextId++),nick:player.nick,text,time:new Date().toISOString(),loc:player.loc};
       worldChat.push(msg);if(worldChat.length>100)worldChat.shift();
       broadcastAll({t:'chat',msg});}
-    else if(m.t==='pos'&&player.room){player.x=Math.max(10,Math.min(1590,+m.x||800));player.y=Math.max(10,Math.min(790,+m.y||400));}
+    else if(m.t==='pos'&&player.room){player.x=Math.max(10,Math.min(3190,+m.x||1600));player.y=Math.max(10,Math.min(1590,+m.y||800));}
     else if(m.t==='gather'&&player.room){player.gather={id:m.id,at:Date.now()};}
     else if(m.t==='collect'&&player.room&&rooms.has(player.room)){const room=rooms.get(player.room);
       const i=room.resources.findIndex(r=>r.id===m.id);if(i>=0){const r=room.resources[i];
@@ -591,6 +693,8 @@ wss.on('connection',ws=>{
         announceLootWorld(player.nick,player.loc,{mobType:m.mobType,
           meat:m.meat,coins:m.coins,loot:m.loot});}}
     else if(m.t==='chest')openChest(player,m.id);
+    else if(m.t==='dropItem')dropItem(player,m);
+    else if(m.t==='pickupDrop')pickupDrop(player,m.id);
     else if(m.t==='ambientGrab')ambientGrab(player,m.id);
     else if(m.t==='travelChase')startChase(player,m.seconds);
     else if(m.t==='battleStart'){player.chaseUntil=0;player.chaseMobIds=null;startBattleSession(player,m);}
