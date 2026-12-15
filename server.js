@@ -35,7 +35,7 @@ const MOB_TYPES={forest:['rat','boar','wolf'],forest2:['boar','wolf','wolf','gol
   dungeon3:['skeletonMage','ghoul','wraith','boneKnight','skeleton'],
   sky:['harpy','wolf','golem']};
 const RES_TYPES={forest:['herb','mushroom','flower'],forest2:['mushroom','herb','crystal','flower'],
-  forest3:['crystal','flower','mushroom','crystal'],cave:['crystal','mushroom','herb'],
+  forest3:['rareHerb','flower','mushroom','rareHerb'],cave:['crystal','mushroom','herb'],
   dungeon1:['crystal','mushroom','herb'],dungeon2:['crystal','crystal','mushroom'],
   dungeon3:['crystal','crystal','flower','mushroom'],sky:['crystal','flower','herb']};
 // Dungeon labyrinth walls (same layout the client draws and collides with):
@@ -166,7 +166,8 @@ function announceLootWorld(nick,loc,fields){
     chest:!!fields.chest,
     meat:clampInt(fields.meat||0,0,99),coins:clampInt(fields.coins||0,0,9999),
     crystals:clampInt(fields.crystals||0,0,99),
-    loot:cleanLootDescriptor(fields.loot)};
+    loot:cleanLootDescriptor(fields.loot),
+    trophy:['ratTail','claw'].includes(fields.trophy)?fields.trophy:null};
   worldChat.push(msg);if(worldChat.length>100)worldChat.shift();
   broadcastAll({t:'chat',msg});
   return msg;
@@ -229,7 +230,7 @@ function scheduleMobRespawn(room,zone,delay){
     },MOB_SPAWN_WARN_MS);
   },delay);
 }
-const GATHER_TIME={herb:3,mushroom:4,flower:5,crystal:7};
+const GATHER_TIME={herb:3,mushroom:4,flower:5,crystal:7,rareHerb:6};
 const RES_MAX=10; // bigger map, still scarce: not a carpet
 function spawnRes(loc,existing){const types=RES_TYPES[loc];const type=types[Math.floor(Math.random()*types.length)];
   const rare=Math.random()<0.16+((LOC_DEPTH[loc]||1)-1)*0.07; // deeper: rare finds more often, slower to gather
@@ -349,7 +350,7 @@ function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)sen
 // there as its picture for everyone in the room, anyone can walk up
 // and pick it up (first one wins), and world chat says who dropped
 // what. Descriptors are strictly whitelisted, like loot.
-const DROP_STACK=['meat','eggs','herb','mushroom','flower','crystal','apple','healthJar'];
+const DROP_STACK=['meat','eggs','herb','mushroom','flower','crystal','apple','healthJar','ratTail','claw','rareHerb','parcel'];
 const GEAR_IDS=[];ARMOR_KEYS.forEach(k=>[1,2,3].forEach(t=>GEAR_IDS.push(k+t)));
 function cleanDropItem(item){
   if(!item||typeof item!=='object')return null;
@@ -615,15 +616,19 @@ function battleHit(player,m){
   const reward={meat:Math.random()<0.72?baseReward.meat+(depth>=3&&baseReward.meat?1:0):0,
     coins:Math.random()<0.8?Math.round(baseReward.coins*(1+(depth-1)*0.45)):0}; // loot not always, coins scarcer
   const loot=winner?rollBattleLoot(e.type,winner.luck,depth):null;
+  // trophies for the mage: rat tails from rats, claws from the rest,
+  // not from every creature
+  const trophy=winner?(e.type==='rat'?(Math.random()<0.45?'ratTail':null)
+    :(Math.random()<0.35?'claw':null)):null;
   const sharePct={};for(const [id,v] of Object.entries(shares))sharePct[id]=Math.round(v*100);
   const lootMsg={t:'battleLoot',battleId:b.id,mobId:e.mobId,type:e.type,
     winnerId,winnerNick:winner?winner.nick:null,eligible,shares:sharePct,
-    meat:reward.meat,coins:reward.coins,loot};
+    meat:reward.meat,coins:reward.coins,loot,trophy};
   sendBattle(b,lootMsg);
   if(winner&&!b.participants.has(winner.id))sendToPlayer(winner,lootMsg);
   // the whole world sees the victory and what dropped, in world chat
   announceLootWorld(winner?winner.nick:b.initiator.nick,b.loc,
-    {mobType:e.type,meat:winner?reward.meat:0,coins:winner?reward.coins:0,loot});
+    {mobType:e.type,meat:winner?reward.meat:0,coins:winner?reward.coins:0,loot,trophy});
   if([...b.enemies.values()].every(x=>x.dead)){
     sendBattle(b,{t:'battleEnd',battleId:b.id,win:true});
     endBattleSession(b);
@@ -740,7 +745,7 @@ wss.on('connection',ws=>{
       if(MOB_TYPE_IDS.includes(m.mobType)&&player.lootAnnounceAt.length<8){
         player.lootAnnounceAt.push(now);
         announceLootWorld(player.nick,player.loc,{mobType:m.mobType,
-          meat:m.meat,coins:m.coins,loot:m.loot});}}
+          meat:m.meat,coins:m.coins,loot:m.loot,trophy:m.trophy});}}
     else if(m.t==='chest')openChest(player,m.id);
     else if(m.t==='dropItem')dropItem(player,m);
     else if(m.t==='pickupDrop')pickupDrop(player,m.id);

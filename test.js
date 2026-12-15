@@ -98,7 +98,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('no counter layer over her, legs visible')&&
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
-    html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
+    html.includes("['💗 Лекарь Агата',13,46")&&html.includes("['👴 Старейшина',69,37")&&
     !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch14')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
@@ -123,7 +123,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('three ring slots on one hand',html.includes('rings:[null,null,null]')&&html.includes('кольца на руку')&&html.includes('три кольца'));
   ok('loot rings drop and equip from bag',html.includes('function rollLoot')&&html.includes('function equipRing')&&html.includes('Выпало кольцо'));
   ok('shield slot, shop, loot and equip',html.includes("['shield','🛡️','Щит'")&&html.includes('function equipShield')&&
-    html.includes('Крепкий щит')&&html.includes('удары заметно смягчаются')&&html.includes('Выпал щит')&&html.includes('S.shield.tier*0.06'));
+    html.includes('Крепкий щит')&&html.includes('броня заметно растёт')&&html.includes('Выпал щит')&&html.includes('a worn shield is armour too'));
   ok('bag icon is a neutral pouch, no pink backpack',!html.includes('🎒')&&html.includes('class="bagIco"'));
   ok('bag shows only owned items, no zeroes',html.includes('if(S[a[0]]>0)out.push'));
   ok('starting location is your home, mage speaks from crystal ball',html.includes("room:{name:'🏠 Твой дом'")&&
@@ -257,7 +257,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('SLEEP_SECONDS=60')&&html.includes('function updateSleep')&&html.includes('health comes back by itself, but slowly')&&
     html.includes('fullness drains')&&html.includes('while he fusses around the house awake')&&
     html.includes('курлык-курлык')&&html.includes("aria:'Голубь'")&&
-    html.includes('Собери в лесу 6 вещей')&&html.includes("goal:'herb',need:6")&&
+    html.includes('Собери в лесу 6 вещей')&&html.includes("goal:'gather6',need:6")&&
     html.includes('function clawFx')&&html.includes('claw marks of a bite')&&
     html.includes('Твоя сумка — продать')&&html.includes("dragonGear:[['crystal'")&&
     html.includes('GEAR_CATALOG')&&html.includes('Рыцарские штаны')&&html.includes('BAG_LIMIT_KG=20')&&
@@ -874,7 +874,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('detail.innerHTML=itemDetailHTML(sel)+'));
   ok('market and forest pictures have a city button, healer bottom-left has home button',
     html.includes("market:[['🏘 В город',50,10,()=>goLoc('city')]")&&
-    html.includes("forest:[['🏘 В город',18,42,()=>goLoc('city')]")&&
+    html.includes("forest:[['🏘 В город',12,92,()=>goLoc('city')]")&&
     html.includes("['🏠 Твой дом',13,96,()=>goLoc('room')]"));
   ok('phone battle: location label hidden, joystick left, jump and strikes right',
     html.includes('#scene.battleActive #locTitle{display:none}')&&
@@ -884,7 +884,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('.battlePad [data-k=up]{grid-column:2;grid-row:1}')&&
     html.includes('.battlePad [data-k=left]{grid-column:1;grid-row:2}')&&
     html.includes('.battlePad [data-k=right]{grid-column:3;grid-row:2}')&&
-    html.includes('.battlePad [data-k=down]{grid-column:2;grid-row:3}')&&
+    html.includes('.battlePad [data-k=down]{grid-column:2;grid-row:2}')&&
     html.includes('releasing one thumb never cancels the other'));
   ok('rescue charged into debt: balance minus, chat debt, future money repays',
     html.includes('const rescue=20;S.coins-=rescue;')&&
@@ -940,6 +940,75 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     ok('server entrance spawn by origin for all location pairs',allEntrances);
     ent.ws.close();
   }
+
+  ok('joystick pyramid: up on top, left-down-right under it; forest city button low in the corner',
+    html.includes('joystick as a pyramid: up on top, left-down-right in a row under it')&&
+    html.includes('grid-template-rows:repeat(2,56px)')&&
+    html.indexOf('data-k="down"')<html.indexOf('data-k="right"')&&
+    html.includes("forest:[['🏘 В город',12,92,()=>goLoc('city')]"));
+  ok('shield: armour grows, visible in battle, block not 100%, full-block chance, rarer crits',
+    html.includes('a worn shield is armour too')&&
+    html.includes('const shieldPart=S.shield?S.shield.tier*durFactor')&&
+    html.includes('a worn shield is visible in battle on the arm')&&
+    html.includes('pose.shieldTier>0')&&
+    html.includes('a full block exists only with a worn shield raised')&&
+    html.includes('Math.random()<0.10+shieldTier*0.08')&&
+    html.includes('hits still pass through, just smaller: block is not 100%')&&
+    html.includes('d*=shieldTier?0.55:0.75')&&
+    html.includes('behind a raised shield crits land far rarer')&&
+    html.includes('blocking?(shieldTier?0.04:0.08):0.12')&&
+    !html.includes('if(b.block>0){d*=0.3;'));
+  ok('quest chain with story logic, named merchants, no early sky crag',
+    html.includes("const NPC_NAMES={smith:'Брон',armor:'Вера',food:'Мира',dragonGear:'Ларс',healer:'Агата'}")&&
+    html.includes("goal:'gather6',need:6")&&html.includes("goal:'parcel',need:1")&&
+    html.includes("goal:'armor',need:1")&&html.includes("goal:'fistWin',need:2")&&
+    html.includes("goal:'sword',need:1")&&html.includes("goal:'trophy',need:3")&&
+    html.includes("goal:'visitHealer',need:1")&&html.includes("goal:'rareHerb',need:3")&&
+    !html.includes("goal:'sky'")&&!html.includes("goal:'skyWin'")&&!html.includes("goal:'caveWin'")&&
+    html.includes('the mage takes exactly one of the six gathered things, a random')&&
+    html.includes('Это то, что мне надо было, спасибо')&&
+    html.includes('Остальное иди продай на рынок Мире')&&
+    html.includes('Привет от мага? Спасибо, милый всадник!')&&
+    html.includes('должно хватить. Иди на рынок к Вере и купи себе броню')&&
+    html.includes('ты смог кулаками победить двух монстров! Наверное, тебе не понравилось')&&
+    html.includes('сходи к оружейнику Брону на рынок и купи меч')&&
+    html.includes('questVersion!==2')&&
+    html.includes('🗡 Брон · оружейник')&&html.includes('🍖 Мира · мясо и еда')&&
+    html.includes('💗 Лекарь Агата'));
+  ok('trophies drop not from every creature, rare herbs only in the thicket',
+    html.includes('function rollTrophy(mobType)')&&
+    html.includes("mobType==='rat')return Math.random()<0.45?'ratTail':null")&&
+    html.includes("Math.random()<0.35?'claw':null")&&
+    html.includes('function applyTrophy(t)')&&
+    html.includes("rareHerb:6")&&html.includes("questProgress('rareHerb'")&&
+    html.includes("loadSprite('item-rare-herb')")&&
+    html.includes("'item-rat-tail'")&&html.includes("'item-claw'")&&
+    html.includes("'item-parcel'")&&html.includes("'item-rare-herb'"));
+  ok('sound toggle by the language button, off means no sounds at all',
+    html.includes("const SOUND_KEY='dragonTamagotchiSound'")&&
+    html.includes("sbtn.id='soundBtn'")&&
+    html.includes("sbtn.textContent=soundOn?'🔊':'🔇'")&&
+    html.includes('right:104px')&&
+    html.includes('if(!soundOn)return; // sound off: no sounds at all')&&
+    html.includes('if(!soundOn||!audioCtx')&&
+    html.includes('speechSynthesis.cancel()'));
+  ok('English NPCs speak with different voices',
+    html.includes('function voiceNpc(name,text)')&&
+    html.includes("if(!soundOn||LANG!=='en'||!window.speechSynthesis)return;")&&
+    html.includes('const NPC_VOICES=[')&&
+    html.includes('each with his or her own voice')&&
+    html.includes("u.lang='en-US'")&&html.includes('voiceNpc(name,text);'));
+  ok('sounds: hits, gathering, travel, fountain, forest, market, calm home music, yard hens',
+    html.includes('function sfxHit(kind)')&&html.includes("sfxHit('punch')")&&
+    html.includes("sfxHit('sword')")&&html.includes('function sfxGather(kind)')&&
+    html.includes('sfxGather(g.kind)')&&html.includes('function sfxTravel()')&&
+    html.includes('function sfxFountain()')&&html.includes('sfxFountain();')&&
+    html.includes('function ambientStep()')&&
+    html.includes('calm music at home')&&html.includes('hens clucking in the yard')&&
+    html.includes('fountain water and distant birds')&&
+    html.includes('market murmur, an occasional coin')&&
+    html.includes('forest: birds and soft wind')&&
+    html.includes('function sfxCluck()'));
   await wait(500);
   dropA.ws.send(JSON.stringify({t:'chat',text:'/money'}));
   dropA.ws.send(JSON.stringify({t:'chat',text:'/rename СекретныйНик'}));

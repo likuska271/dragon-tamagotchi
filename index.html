@@ -57,11 +57,12 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 .shopItem{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #eadff2}
 #battleBtns{display:flex;gap:14px;margin-top:10px;justify-content:space-between;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
 #battleBtns button{min-width:58px;min-height:56px;padding:12px 10px;font-size:20px;touch-action:none}
-.battlePad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,56px);gap:6px;flex:0 0 auto}
-.battlePad [data-k=up]{grid-column:2;grid-row:1}.battlePad [data-k=left]{grid-column:1;grid-row:2}.battlePad [data-k=right]{grid-column:3;grid-row:2}.battlePad [data-k=down]{grid-column:2;grid-row:3}
+.battlePad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,56px);gap:6px;flex:0 0 auto}
+/* joystick as a pyramid: up on top, left-down-right in a row under it */
+.battlePad [data-k=up]{grid-column:2;grid-row:1}.battlePad [data-k=left]{grid-column:1;grid-row:2}.battlePad [data-k=down]{grid-column:2;grid-row:2}.battlePad [data-k=right]{grid-column:3;grid-row:2}
 .battleActions{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,60px);gap:7px;flex:0 0 auto}
 .battleActions button{min-height:60px;font-size:23px}.battleActions [data-k=jump]{font-size:28px}
-@media(max-width:620px){#battleBtns{gap:8px}.battlePad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:5px}.battleActions{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,56px);gap:5px}#battleBtns button{min-width:52px;min-height:52px;padding:8px 4px}.battleActions button{min-height:56px}}
+@media(max-width:620px){#battleBtns{gap:8px}.battlePad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px}.battleActions{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,56px);gap:5px}#battleBtns button{min-width:52px;min-height:52px;padding:8px 4px}.battleActions button{min-height:56px}}
 #battleBtns button.noSword{opacity:.38;filter:grayscale(1);cursor:not-allowed}#battleBtns button.cd{opacity:.42;filter:grayscale(.55)}
 #battleBanner{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#8f1d2d99 100%);animation:bannerFlash .45s ease-in-out 4 alternate}
 @keyframes bannerFlash{from{opacity:.55}to{opacity:1}}
@@ -215,8 +216,8 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
       <div class="battlePad" aria-label="Джойстик перемещения">
         <button data-k="up" aria-label="Вверх">▲</button>
         <button data-k="left" aria-label="Влево">◀</button>
-        <button data-k="right" aria-label="Вправо">▶</button>
         <button data-k="down" aria-label="Вниз">▼</button>
+        <button data-k="right" aria-label="Вправо">▶</button>
       </div>
       <div class="battleActions" aria-label="Прыжок и удары">
         <button data-k="jump" aria-label="Прыжок">⤒</button>
@@ -450,7 +451,106 @@ Object.assign(I18N,{
 ". Я говорю с тобой из волшебного шара в твоём доме.":". I speak to you from the crystal ball in your home.",
 "✏️ Напиши: /rename НовыйНик":"✏️ Type: /rename NewNick",
 "✏️ Ты уже":"✏️ You already are","✏️ Теперь ты":"✏️ You are now",
-"Неизвестная команда. Команды: /speed, /money, /hp, /rename НовыйНик.":"Unknown command. Commands: /speed, /money, /hp, /rename NewNick."
+"Неизвестная команда. Команды: /speed, /money, /hp, /rename НовыйНик.":"Unknown command. Commands: /speed, /money, /hp, /rename NewNick.",
+"Звук: включён":"Sound: on",
+"Звук: выключен":"Sound: off",
+"Звук":"Sound",
+"🐀 хвост крысы":"🐀 rat tail",
+"🦴 коготь монстра":"🦴 monster claw",
+"Брон":"Bron",
+"Вера":"Vera",
+"Мира":"Mira",
+"Ларс":"Lars",
+"Агата":"Agata",
+"Собери в лесу 6 вещей: травы, грибы или цветы вперемешку — и принеси их мне, домой к шару.":"Gather 6 things in the forest: herbs, mushrooms or flowers in any mix — and bring them to me, home to the ball.",
+"монеты, остальное продашь на рынке":"coins, sell the rest at the market",
+"Остальное продай на рынке Мире, торговке еды, и передай ей привет от меня. Она что-то передаст обратно — принеси это мне домой.":"Sell the rest at the market to Mira, the food trader, and give her my regards. She will send something back — bring it home to me.",
+"монеты, хватит на броню":"coins, enough for armour",
+"Иди на рынок к Вере и купи себе броню: любую часть или щит. В лес без брони ходить глупо.":"Go to Vera at the market and buy yourself armour: any piece or a shield. Going to the forest without armour is foolish.",
+"Теперь в лес: победи 2 лесных зверей кулаками, без меча. Сам поймёшь, каково это.":"Now to the forest: defeat 2 forest beasts with your fists, no sword. You will understand how it feels.",
+"монеты на меч":"coins for a sword",
+"Сходи на рынок к оружейнику Брону и купи меч. С кулаками далеко не уйдёшь.":"Go to Bron the weaponsmith at the market and buy a sword. Fists will not take you far.",
+"Теперь ты готов в бой. Иди подальше, глубже в лес, и собери 3 трофея: хвосты крыс и когти монстров вперемешку. Падают они не с каждого зверя, придётся постараться. Принесёшь мне — дам золото.":"Now you are ready for battle. Go farther, deeper into the forest, and collect 3 trophies: rat tails and monster claws in any mix. They do not drop from every beast, you will have to try. Bring them to me and I will give you gold.",
+"золото":"gold",
+"Зайди в городе к лекарю Агате. У неё к тебе дело, она сама всё расскажет.":"Visit healer Agata in the city. She has a task for you and will tell you herself.",
+"банка здоровья":"a health jar",
+"Мне нужны редкие травы, они растут только в самой чаще леса. Собери 3 пучка и принеси мне, в город. Осторожно: в чаще звери злее.":"I need rare herbs, they grow only in the very thicket of the forest. Gather 3 bunches and bring them to me in the city. Careful: the beasts are meaner in the thicket.",
+"монеты и банка здоровья":"coins and a health jar",
+"Небесный утёс подождёт: оседлать дракона ты сможешь ещё не скоро.":"The Sky Crag will wait: you will not be able to saddle your dragon for a long while yet.",
+"лекарь Агата":"healer Agata",
+"маг":"the mage",
+"📜 Квест выполнен! Вернись в город и сдай его лекарю Агате.":"📜 Quest complete! Return to the city and hand it in to healer Agata.",
+"Дело сделано. Возвращайся в город: лекарь Агата ждёт тебя у своей лавки.":"The deed is done. Return to the city: healer Agata is waiting by her shop.",
+"📜 Маг ждёт хоть одну вещь из леса: собери траву, гриб или цветок и возвращайся.":"📜 The mage is waiting for at least one thing from the forest: gather an herb, a mushroom or a flower and come back.",
+"Ты пришёл с пустыми руками, ":"You came empty-handed, ",
+". Собери в лесу хоть одну вещь — траву, гриб или цветок — и принеси мне.":". Gather at least one thing in the forest — an herb, a mushroom or a flower — and bring it to me.",
+"травы":"herbs",
+"гриб":"a mushroom",
+"цветок":"a flower",
+"О, ":"Oh, ",
+"! Это то, что мне надо было, спасибо. Вот тебе денежка за неё. Остальное иди продай на рынок Мире, торговке еды, и передай ей привет от меня. Она что-то передаст обратно — принесёшь мне.":"! This is just what I needed, thank you. Here is a coin for it. Sell the rest at the market to Mira, the food trader, and give her my regards. She will send something back — bring it to me.",
+"Свёрток от Миры, отлично! И привет она передала, вижу. Вот тебе денежки — должно хватить. Иди на рынок к Вере и купи себе броню, в лес без брони не ходят.":"A parcel from Mira, excellent! And she sent her regards, I see. Here are some coins — it should be enough. Go to Vera at the market and buy yourself armour; nobody goes to the forest without armour.",
+"Броня сидит хорошо. Теперь в лес: победи двух зверей кулаками. Сам поймёшь, почему я так просил.":"The armour fits well. Now to the forest: defeat two beasts with your fists. You will understand why I asked.",
+"Молодец, ты смог кулаками победить двух монстров! Наверное, тебе не понравилось. Вот тебе денежка — сходи к оружейнику Брону на рынок и купи меч.":"Well done, you defeated two monsters with your fists! You probably did not enjoy it. Here are some coins — go to Bron the weaponsmith at the market and buy a sword.",
+"Меч в руке — совсем другое дело. Теперь ты готов в бой: иди подальше, глубже в лес, и собери мне хвосты крыс и когти монстров.":"A sword in hand is a different matter. Now you are ready for battle: go farther, deeper into the forest, and collect rat tails and monster claws for me.",
+"Хвосты и когти, как заказывал! Вот тебе золото за трофеи. А теперь зайди в городе к лекарю Агате, у неё к тебе дело.":"Tails and claws, as ordered! Here is gold for the trophies. Now visit healer Agata in the city, she has a task for you.",
+"Вот и ты, всадник. Маг говорил, что ты придёшь. Держи банку здоровья — и послушай, у меня к тебе дело с редкими травами.":"Here you are, rider. The mage said you would come. Take a health jar — and listen, I have a task about rare herbs.",
+"Редкие травы из самой чащи! Ты настоящий всадник. Вот монеты и банка здоровья, береги себя и дракона.":"Rare herbs from the very thicket! You are a true rider. Here are coins and a health jar; take care of yourself and your dragon.",
+"Награда твоя: ":"Your reward: ",
+"! Ты на нужном пути, дракону с тобой повезло.":"! You are on the right path; your dragon is lucky to have you.",
+"Спасибо, ":"Thank you, ",
+". Сделаешь — возвращайся ко мне в город и сдавай квест мне, сам он не засчитается.":". When it is done, come back to me in the city and hand the quest in to me; it will not count by itself.",
+"Сделаешь — ":"When it is done, ",
+"иди к лекарю Агате в город и сдавай квест ей":"go to healer Agata in the city and hand the quest in to her",
+"возвращайся домой и сдавай его мне через шар":"return home and hand it in to me through the ball",
+", сам он не засчитается.":", it will not count by itself.",
+"Локации идут ступенчато: дом, город, рынок и лес, потом глубже в лес и пещера. Дорога занимает время, сразу везде не появишься.":"Locations come step by step: home, city, market and forest, then deeper into the forest and the cave. The road takes time; you cannot appear everywhere at once.",
+"В пещеру дракона не пускают, там качается сам всадник. А Небесный утёс подождёт: оседлать дракона ты сможешь ещё не скоро, когда он вырастет большим.":"Dragons are not allowed into the cave; the rider grows stronger there alone. And the Sky Crag will wait: you will not saddle your dragon for a long while, until he grows big.",
+"Лекарь Агата предлагает дело:":"Healer Agata offers a task:",
+"Сначала послушай лекаря Агату в городе, потом нажми «Взять квест».":"First listen to healer Agata in the city, then press “Take quest”.",
+"Вернись в город и сдай квест лекарю Агате, чтобы получить награду и следующий.":"Return to the city and hand the quest in to healer Agata to get the reward and the next one.",
+"Сделаешь — сдай квест ":"When it is done, hand the quest in to ",
+"лекарю Агате в городе":"healer Agata in the city",
+"магу через волшебный шар дома":"the mage through the crystal ball at home",
+"Хвосты крыс":"Rat tails",
+"трофей из леса: маг даст за хвосты и когти золото":"a forest trophy: the mage gives gold for tails and claws",
+"Когти монстров":"Monster claws",
+"Редкие травы":"Rare herbs",
+"растут только в чаще леса, лекарь Агата их очень ждёт":"they grow only in the forest thicket; healer Agata is waiting for them",
+"Свёрток Миры":"Mira's parcel",
+"Мира передала его для мага: отнеси домой и сдай через шар":"Mira sent it for the mage: take it home and hand it in through the ball",
+"🌿 редкие травы":"🌿 rare herbs",
+"🎁 свёрток Миры":"🎁 Mira's parcel",
+"🗡 Брон · оружейник":"🗡 Bron · weaponsmith",
+"🛡 Вера · броня":"🛡 Vera · armour",
+"🍖 Мира · мясо и еда":"🍖 Mira · meat and food",
+"🐉 Ларс · для дракона":"🐉 Lars · for the dragon",
+"🗡 Брон":"🗡 Bron",
+"🛡 Вера":"🛡 Vera",
+"🍖 Мира":"🍖 Mira",
+"🐉 Ларс":"🐉 Lars",
+"💗 Лекарь Агата":"💗 Healer Agata",
+"Лекарь Агата в городе ждёт тебя, ":"Healer Agata is waiting for you in the city, ",
+". У неё дело с редкими травами из чащи, она сама всё расскажет.":". She has a task about rare herbs from the thicket and will tell you herself.",
+"Вижу в шаре: дело сделано. Сдавай квест лекарю Агате в городе, она ждёт.":"I see in the ball: the deed is done. Hand the quest in to healer Agata in the city; she is waiting.",
+"Сделаешь — сдавай его лекарю Агате в городе.":"When it is done, hand it in to healer Agata in the city.",
+"! Вижу, дело сделано. Сдавай квест, я всё приму и награжу.":"! I see the deed is done. Hand in the quest; I will accept everything and reward you.",
+". У меня к тебе дело. Сначала послушай, что нужно сделать:":". I have a task for you. First listen to what needs doing:",
+"Сделаешь — возвращайся ко мне в город и сдавай его мне.":"When it is done, come back to me in the city and hand it in to me.",
+"Привет от мага? Спасибо, милый всадник! Продавай свои травы и грибы здесь, у меня. А магу передай вот этот свёрток, он поймёт. И привет ему обратно!":"Regards from the mage? Thank you, dear rider! Sell your herbs and mushrooms here, with me. And give the mage this parcel; he will understand. And my regards back to him!",
+"! Мясо свежее, курочки весёлые, травы и грибы покупаю с радостью.":"! The meat is fresh, the hens are merry, and I gladly buy herbs and mushrooms.",
+"Здравствуй, всадник. Мечи точу, мечи чиню. Кулаками монстров не навоюешься.":"Hello, rider. I sharpen swords and repair swords. You will not beat monsters with fists.",
+". Броня по частям, щиты крепкие. В лес без брони не ходят.":". Armour piece by piece, sturdy shields. Nobody goes to the forest without armour.",
+"Здравствуй, всадник. Для дракона у меня всё самое лучшее, а кольца покупаю дорого.":"Hello, rider. I have the very best for your dragon, and I buy rings at a good price.",
+"🛡 Вера · лавка брони":"🛡 Vera · armour shop",
+"🐉 Ларс · снаряжение дракона":"🐉 Lars · dragon gear",
+"💥 Крит! Ай!":"💥 Crit! Ouch!",
+"🛡️ Блок!":"🛡️ Block!",
+"броня растёт, удары смягчаются, поднятый щит иногда отбивает удар совсем":"armour grows, blows are softened, a raised shield sometimes blocks a blow completely",
+"броня заметно растёт, удары смягчаются, поднятый щит чаще отбивает удар совсем и реже пропускает криты":"armour grows noticeably, blows are softened, a raised shield blocks a blow completely more often and lets fewer crits through",
+"броня сильно растёт, удары смягчаются, поднятый щит часто отбивает удар совсем и редко пропускает криты":"armour grows a lot, blows are softened, a raised shield often blocks a blow completely and rarely lets crits through",
+"броня заметно растёт, поднятый щит чаще отбивает удар совсем":"armour grows noticeably, a raised shield blocks a blow completely more often",
+"🛡️ Крепкий щит надет: броня выросла, в бою щит виден на руке.":"🛡️ Sturdy shield equipped: your armour grew, and the shield shows on your arm in battle."
 });
 const I18N_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
 const I18N_RES=I18N_KEYS.map(k=>new RegExp((/^[А-Яа-яЁё]/.test(k)?'(?<![А-Яа-яЁё])':'')+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/[А-Яа-яЁё]$/.test(k)?'(?![А-Яа-яЁё])':''),'g'));
@@ -467,6 +567,8 @@ function trChat(s){
   for(const k of CHAT_TR_KEYS)if(s.includes(k))s=s.split(k).join(I18N[k]||k);
   return s;
 }
+const SOUND_KEY='dragonTamagotchiSound';
+let soundOn=localStorage.getItem(SOUND_KEY)!=='off'; // off means: no sounds at all
 (function installI18n(){
   const tc=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
   Object.defineProperty(Node.prototype,'textContent',{configurable:true,enumerable:tc.enumerable,get:tc.get,
@@ -504,6 +606,17 @@ function trChat(s){
   btn.style.cssText='position:fixed;bottom:10px;right:10px;z-index:200;padding:7px 12px;font-size:14px;opacity:.92'; // language at the very bottom, not in the prominent top corner
   btn.onclick=()=>{localStorage.setItem(LANG_KEY,LANG==='en'?'ru':'en');location.reload();};
   document.body.appendChild(btn);
+  const sbtn=document.createElement('button');
+  sbtn.id='soundBtn';sbtn.type='button';
+  sbtn.textContent=soundOn?'🔊':'🔇';
+  sbtn.title=soundOn?'Звук: включён':'Звук: выключен';
+  sbtn.setAttribute('aria-label','Звук');
+  sbtn.style.cssText='position:fixed;bottom:10px;right:104px;z-index:200;padding:7px 12px;font-size:14px;opacity:.92';
+  sbtn.onclick=()=>{soundOn=!soundOn;localStorage.setItem(SOUND_KEY,soundOn?'on':'off');
+    sbtn.textContent=soundOn?'🔊':'🔇';sbtn.title=soundOn?'Звук: включён':'Звук: выключен';
+    if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();
+    if(soundOn&&typeof ensureAudio==='function')ensureAudio();};
+  document.body.appendChild(sbtn);
 })();
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
@@ -569,7 +682,8 @@ const GEAR_CATALOG=[
 ].map(a=>({id:a[0],slot:a[1],ico:a[2],name:a[3],level:a[4],price:a[5],weight:a[6],bonus:a[7],tier:+a[0].slice(-1)}));
 const GEAR_BY_ID={};GEAR_CATALOG.forEach(g=>GEAR_BY_ID[g.id]=g);
 const BAG_LIMIT_KG=20; // the bag is not rubber: every thing has weight
-const ITEM_WEIGHTS={meat:2.5,eggs:0.1,herb:0.1,mushroom:0.15,flower:0.05,crystal:0.4,apple:0.2,healthJar:0.7,coins:0};
+const ITEM_WEIGHTS={meat:2.5,eggs:0.1,herb:0.1,mushroom:0.15,flower:0.05,crystal:0.4,apple:0.2,healthJar:0.7,ratTail:0.1,claw:0.1,rareHerb:0.1,parcel:0.3,coins:0};
+function ensureQuestItems(){if(!S)return;['ratTail','claw','rareHerb','parcel'].forEach(k=>{if(!(S[k]>0))S[k]=0;});}
 function ensureGear(){if(!S)return;
   if(!S.gearOwned||typeof S.gearOwned!=='object')S.gearOwned={};
   if(!S.equipped||typeof S.equipped!=='object')S.equipped={};
@@ -598,8 +712,11 @@ function ensureGear(){if(!S)return;
 }
 function gearDur(id){ensureGear();return S.gearDur[id]==null?100:S.gearDur[id];}
 function durFactor(dur){return dur<=0?0:0.35+0.65*dur/100;} // broken gear protects nothing
-function armorProtection(){ensureGear();
-  return Object.values(S.equipped).reduce((n,id)=>n+(GEAR_BY_ID[id]?GEAR_BY_ID[id].tier*durFactor(gearDur(id)):0),0);}
+function armorProtection(){ensureGear();ensureShield();
+  // a worn shield is armour too: wearing it raises your protection
+  // even before you raise it, and a broken shield protects nothing
+  const shieldPart=S.shield?S.shield.tier*durFactor(S.shield.dur==null?100:S.shield.dur):0;
+  return Object.values(S.equipped).reduce((n,id)=>n+(GEAR_BY_ID[id]?GEAR_BY_ID[id].tier*durFactor(gearDur(id)):0),0)+shieldPart;}
 function swordPlus(){ensureGear();return S.swordPlus||0;}
 function swordDur(){ensureGear();return S.swordDur==null?100:S.swordDur;}
 function swordDamageMul(){return (1+0.18*swordPlus())*(0.45+0.55*swordDur()/100);}
@@ -633,9 +750,9 @@ const RINGS={
 function ringImg(kind){return 'assets/item-ring-'+kind+'.webp?v=batch14';}
 const RING_QUALITY=['','обычное','редкое','сияющее']; // words only, no numbers in UI
 const SHIELDS=[null,
- {name:'Деревянный щит',bonus:'удары смягчаются'},
- {name:'Крепкий щит',bonus:'удары заметно смягчаются'},
- {name:'Сияющий щит',bonus:'удары сильно смягчаются'}]; // protection in words, no numbers in UI
+ {name:'Деревянный щит',bonus:'броня растёт, удары смягчаются, поднятый щит иногда отбивает удар совсем'},
+ {name:'Крепкий щит',bonus:'броня заметно растёт, удары смягчаются, поднятый щит чаще отбивает удар совсем и реже пропускает криты'},
+ {name:'Сияющий щит',bonus:'броня сильно растёт, удары смягчаются, поднятый щит часто отбивает удар совсем и редко пропускает криты'}]; // protection in words, no numbers in UI
 function ensureShield(){if(!S)return;
   if(!S.shield||!SHIELDS[S.shield.tier])S.shield=null;
   if(!Array.isArray(S.bagShields))S.bagShields=[];
@@ -660,12 +777,12 @@ function ensureYard(){if(!S)return;
     if(S.yardEggs<YARD_EGGS_MAX)S.yardEggs+=1; // one egg, however many hens, however long away
     S.lastEggAt=Date.now(); // next egg in 12 hours from now: no backlog
   }}
-function collectEggs(){ensureYard();
+function collectEggs(){ensureYard();sfxCluck();
   if(S.yardEggs<1){say('Курочки','Яиц пока нет. Курочки несут со временем, загляни во двор чуть позже.');return;}
   if(!canCarry(S.yardEggs*ITEM_WEIGHTS.eggs)){say('Курочки','Сумка переполнена по весу. Продай или выбрось что-нибудь тяжёлое.');return;}const n=S.yardEggs;S.eggs+=n;S.yardEggs=0;S.lastEggAt=Date.now();
   say('Яйца','🥚 Собрано яиц: '+n+'. Они в сумке, продать можно на рынке.');
   toast('🥚 Собрано яиц: '+n);refresh();}
-function chickensTalk(){ensureYard();
+function chickensTalk(){ensureYard();sfxCluck();
   say('Курочки','Курочек во дворе: '+S.chickens+' из '+CHICKENS_MAX+'. Яиц ждёт в курятнике: '+S.yardEggs+'. Они несут яйца со временем: собирай кнопкой «Собрать яйца», продавай на рынке. Курочек можно приобрести на рынке, в лавке еды, но во дворе помещается шесть курочек. Разводить курочек будем дальше.');}
 function equipShield(idx){
   ensureShield();const sh=S.bagShields[idx];if(!sh)return;
@@ -751,6 +868,18 @@ function rollLootDescriptor(mobType,depth){
   }
   return loot;
 }
+// Trophies for the mage: rat tails from rats, monster claws from the
+// rest. They drop not from every creature, about a third of the time.
+function rollTrophy(mobType){
+  if(mobType==='rat')return Math.random()<0.45?'ratTail':null;
+  return Math.random()<0.35?'claw':null;
+}
+function trophyLabel(t){return t==='ratTail'?'🐀 хвост крысы':t==='claw'?'🦴 коготь монстра':'';}
+function applyTrophy(t){
+  if(t!=='ratTail'&&t!=='claw')return'';
+  ensureQuestItems();S[t]++;questProgress('trophy',1);
+  return trophyLabel(t);
+}
 function rollLoot(mobType,depth){
   const loot=rollLootDescriptor(mobType,depth);
   return loot?applyLootDescriptor(loot):null;
@@ -780,15 +909,25 @@ function unequipRing(slot){
   toast('💍 '+ringLabel(ring)+' снято в сумку.');
   save();refresh();
 }
+// Quest chain with a story logic, no sky crag yet: the rider cannot
+// saddle the dragon for a long while. Feed the dragon, gather for the
+// mage, sell the rest to Mira and carry her parcel back, buy armour
+// from Vera, learn that fists are not enough, buy a sword from Bron,
+// hunt trophies deeper in the forest, then healer Agata sends you
+// into the thicket for rare herbs. Merchants and the healer have names.
+const NPC_NAMES={smith:'Брон',armor:'Вера',food:'Мира',dragonGear:'Ларс',healer:'Агата'};
 const QUESTS=[
- {text:'Покорми дракона мясом из миски дома. Голодный дракон спит дома и с собой не пойдёт.',goal:'feed',need:1,reward:'монеты и мясо'},
- {text:'Собери в лесу 6 вещей: травы, грибы или цветы вперемешку. Как наберётся шесть — возвращайся к шару.',goal:'herb',need:6,reward:'монеты'},
- {text:'Победи 2 лесных зверей. Можно самому, а можно с сытым драконом — он сам решит, как помочь.',goal:'forestWin',need:2,reward:'мясо и монеты'},
- {text:'Купи на рынке любую часть брони или щит: шлем, броню, штаны, перчатки, ботинки, наручи или щит.',goal:'armor',need:1,reward:'монеты'},
- {text:'Спустись в пещеру без дракона и победи там монстра. Там качается сам всадник.',goal:'caveWin',need:1,reward:'монеты и мясо'},
- {text:'Накорми дракона очень хорошо и пролети с ним на Небесный утёс. Туда пешком не попасть.',goal:'sky',need:1,reward:'кристалл и монеты'},
- {text:'Победи существо на Небесном утёсе вместе с драконом. Там растёт уже дракон.',goal:'skyWin',need:1,reward:'много монет и мяса'},
- {text:'Ты и дракон — настоящая пара. Продолжайте приключения, корми дракона и береги его.',goal:'none',need:999,reward:'—'}];
+ {text:'Покорми дракона мясом из миски дома. Голодный дракон спит дома и с собой не пойдёт.',goal:'feed',need:1,reward:'монеты и мясо',from:'mage',handIn:'mage'},
+ {text:'Собери в лесу 6 вещей: травы, грибы или цветы вперемешку — и принеси их мне, домой к шару.',goal:'gather6',need:6,reward:'монеты, остальное продашь на рынке',from:'mage',handIn:'mage'},
+ {text:'Остальное продай на рынке Мире, торговке еды, и передай ей привет от меня. Она что-то передаст обратно — принеси это мне домой.',goal:'parcel',need:1,reward:'монеты, хватит на броню',from:'mage',handIn:'mage'},
+ {text:'Иди на рынок к Вере и купи себе броню: любую часть или щит. В лес без брони ходить глупо.',goal:'armor',need:1,reward:'монеты',from:'mage',handIn:'mage'},
+ {text:'Теперь в лес: победи 2 лесных зверей кулаками, без меча. Сам поймёшь, каково это.',goal:'fistWin',need:2,reward:'монеты на меч',from:'mage',handIn:'mage'},
+ {text:'Сходи на рынок к оружейнику Брону и купи меч. С кулаками далеко не уйдёшь.',goal:'sword',need:1,reward:'монеты',from:'mage',handIn:'mage'},
+ {text:'Теперь ты готов в бой. Иди подальше, глубже в лес, и собери 3 трофея: хвосты крыс и когти монстров вперемешку. Падают они не с каждого зверя, придётся постараться. Принесёшь мне — дам золото.',goal:'trophy',need:3,reward:'золото',from:'mage',handIn:'mage'},
+ {text:'Зайди в городе к лекарю Агате. У неё к тебе дело, она сама всё расскажет.',goal:'visitHealer',need:1,reward:'банка здоровья',from:'mage',handIn:'healer'},
+ {text:'Мне нужны редкие травы, они растут только в самой чаще леса. Собери 3 пучка и принеси мне, в город. Осторожно: в чаще звери злее.',goal:'rareHerb',need:3,reward:'монеты и банка здоровья',from:'healer',handIn:'healer'},
+ {text:'Ты и дракон — настоящая пара. Продолжайте приключения, корми дракона и береги его. Небесный утёс подождёт: оседлать дракона ты сможешь ещё не скоро.',goal:'none',need:999,reward:'—',from:'mage',handIn:'mage'}];
+function questGiverName(q){return q&&(q.from==='healer'||q.handIn==='healer')?'лекарь Агата':'маг';}
 let S=null, loc='room', ws=null, myId=null, roomId=null, roomPlayers=[], roomMobs=[], roomRes=[], roomWarnings=[], roomBattles=[], roomChests=[], roomDrops=[], presenceList=[];
 const battleCircleArmed=new Set(); // battles whose orange circle I am outside of: stepping in joins
 let travel=null, gather=null, pendingChest=null, pendingAttack=null; // mobId clicked from afar: walk up close first, battle only point-blank
@@ -1066,7 +1205,7 @@ Object.keys(MOBS).forEach(m=>loadSprite('mob-'+m));
 ['smith','armor','food','dragon'].forEach(k=>{loadSprite('market-merchant-'+k);loadSprite('market-stall-'+k);});
 // every item is a picture file in assets/ (item-*.webp), never an emoji or code drawing
 GEAR_CATALOG.forEach(g=>loadSprite('item-'+g.id));
-['sword','shield1','shield2','shield3','dragon-breastplate','saddle','ring','ring-ember','ring-leaf','ring-stone','ring-wind','ring-luck','ring-heart','meat','herb','mushroom','crystal','flower','apple','coins','egg']
+['sword','shield1','shield2','shield3','dragon-breastplate','saddle','ring','ring-ember','ring-leaf','ring-stone','ring-wind','ring-luck','ring-heart','meat','herb','mushroom','crystal','flower','apple','coins','egg','rat-tail','claw','rare-herb','parcel']
   .forEach(n=>loadSprite('item-'+n));
 function drawItemImg(c,name,cx,cy,h,flip,rot){
   const im=loadSprite(name);if(!spriteReady(im))return false;
@@ -1129,7 +1268,11 @@ function drawRider(c,x,y,s,app,pose,armor){
     // the sword picture itself, swung in a wide arc by the strike
     drawItemImg(c,'item-sword',hx+face*(30+(pose.sword||0)*26)*s,hy-(26+(pose.sword||0)*20)*s,
       (92+(pose.sword||0)*22)*s,face<0,face*(0.55-(pose.sword||0)*2.1));}
-  if(pose.block>0)drawItemImg(c,'item-shield'+(pose.shieldTier||2),x+lungeX+face*36*s,y-h*0.58,86*s,face<0);
+  // a worn shield is visible in battle on the arm; pressing block
+  // pulls it in close in front of the rider, bigger, as drawn before
+  if(pose.shieldTier>0){
+    if(pose.block>0)drawItemImg(c,'item-shield'+pose.shieldTier,x+lungeX+face*40*s,y-h*0.58,92*s,face<0);
+    else drawItemImg(c,'item-shield'+pose.shieldTier,x+lungeX+face*16*s,y-h*0.44,62*s,face<0,face*0.12);}
 }
 function drawDragon(c,x,y,s,def,pose){
   pose=pose||{};const h=150*s,face=pose.face||1,
@@ -1266,7 +1409,7 @@ function newSave(nick,app){
   // one or two strong talents, rest modest: feels individual, never shown as numbers
   const keys=Object.keys(talents).sort(()=>Math.random()-0.5);
   talents[keys[0]]=rnd(0.85,1);if(Math.random()<0.6)talents[keys[1]]=rnd(0.7,0.95);
-  return{nick,app,level:1,xp:0,hp:100,coins:60,meat:2,herb:0,mushroom:0,flower:0,crystal:0,apple:0,eggs:0,chickens:1,yardEggs:0,lastEggAt:Date.now(),bowlMeat:0,bowlEatUntil:0,coldBoxMeat:0,sword:false,swordPlus:0,swordDur:100,gearDur:{},gearMigrated:true,
+  return{nick,app,level:1,xp:0,hp:100,coins:60,meat:2,herb:0,mushroom:0,flower:0,crystal:0,apple:0,eggs:0,ratTail:0,claw:0,rareHerb:0,parcel:0,questVersion:2,chickens:1,yardEggs:0,lastEggAt:Date.now(),bowlMeat:0,bowlEatUntil:0,coldBoxMeat:0,sword:false,swordPlus:0,swordDur:100,gearDur:{},gearMigrated:true,
     armor:{},dragonGear:{},shield:null,bagShields:[],healthJar:0,rings:[null,null,null],bagRings:[],quest:0,questCount:0,questState:'none',loc:'room',
     dragon:{colorId:def.id,level:1,xp:0,hp:100,hunger:25,bond:0,awake:false,accompany:false,talents,name:''},
     stats:{forestWin:0,caveWin:0,skyWin:0}};
@@ -1287,7 +1430,7 @@ $('enterBtn').onclick=()=>{$('intro').classList.add('hidden');startGame(true);};
 function maxHp(){return 150+(S.level-1)*18;} // more HP: a whole fight takes time
 function dragonMaxHp(){return 150+(S.dragon.level-1)*20;}
 function armorCount(){return ARMOR.filter(a=>S.armor[a[0]]).length;}
-function say(name,text){$('dialogueName').textContent=name;$('dialogueText').textContent=text;}
+function say(name,text){$('dialogueName').textContent=name;$('dialogueText').textContent=text;voiceNpc(name,text);}
 function addXp(n){S.xp+=n;while(S.xp>=S.level*60){S.xp-=S.level*60;S.level++;S.hp=maxHp();toast('⭐ Уровень всадника вырос! Теперь '+S.level);}}
 function addDragonXp(n){if(!S.dragon.accompany&&loc!=='room')return;S.dragon.xp+=n;
   while(S.dragon.xp>=S.dragon.level*55){S.dragon.xp-=S.dragon.level*55;S.dragon.level++;S.dragon.hp=dragonMaxHp();toast('🐉 Дракон вырос! Уровень '+S.dragon.level);}}
@@ -1297,8 +1440,10 @@ function questProgress(goal,n){
   const q=QUESTS[S.quest];if(!q||q.goal!==goal||S.questState!=='active')return;
   S.questCount+=n||1;
   if(S.questCount>=q.need){S.questState='ready';
-    toast('📜 Квест выполнен! Вернись домой и сдай его магу через волшебный шар — он похвалит и даст следующий.');
-    say('📜 Квест готов','Дело сделано. Возвращайся домой: маг уже смотрит из шара и ждёт твоего рассказа.');}
+    if(q.handIn==='healer'){toast('📜 Квест выполнен! Вернись в город и сдай его лекарю Агате.');
+      say('📜 Квест готов','Дело сделано. Возвращайся в город: лекарь Агата ждёт тебя у своей лавки.');}
+    else{toast('📜 Квест выполнен! Вернись домой и сдай его магу через волшебный шар — он похвалит и даст следующий.');
+      say('📜 Квест готов','Дело сделано. Возвращайся домой: маг уже смотрит из шара и ждёт твоего рассказа.');}}
   save();refresh();
 }
 // Strong hunger is announced in the chat. Even when fullness hits
@@ -1331,36 +1476,75 @@ function updateDragonHungerNotice(){
 }
 function handInQuest(){
   const q=QUESTS[S.quest];if(!q||S.questState!=='ready')return;
+  ensureQuestItems();
+  let praise=null;
   if(q.goal==='feed'){S.coins+=25;S.meat+=1;}
-  else if(q.goal==='herb')S.coins+=35;
-  else if(q.goal==='forestWin'){S.coins+=40;S.meat+=2;}
-  else if(q.goal==='armor')S.coins+=30;
-  else if(q.goal==='caveWin'){S.coins+=55;S.meat+=2;}
-  else if(q.goal==='sky'){S.coins+=60;S.crystal+=1;}
-  else if(q.goal==='skyWin'){S.coins+=110;S.meat+=4;}
+  else if(q.goal==='gather6'){
+    // the mage takes exactly one of the six gathered things, a random
+    // one: "oh, this is just what I needed" — the rest is for the market
+    const kinds=['herb','mushroom','flower'].filter(k=>S[k]>0);
+    if(!kinds.length){toast('📜 Маг ждёт хоть одну вещь из леса: собери траву, гриб или цветок и возвращайся.');
+      say('🔮 Маг из шара','Ты пришёл с пустыми руками, '+S.nick+'. Собери в лесу хоть одну вещь — траву, гриб или цветок — и принеси мне.');return;}
+    const bag=[];kinds.forEach(k=>{for(let i=0;i<S[k];i++)bag.push(k);});
+    const taken=bag[ri(0,bag.length-1)];S[taken]--;S.coins+=15;
+    const takenName={herb:'травы',mushroom:'гриб',flower:'цветок'}[taken];
+    praise='О, '+takenName+'! Это то, что мне надо было, спасибо. Вот тебе денежка за неё. Остальное иди продай на рынок Мире, торговке еды, и передай ей привет от меня. Она что-то передаст обратно — принесёшь мне.';}
+  else if(q.goal==='parcel'){if(S.parcel>0)S.parcel--;S.coins+=75;
+    praise='Свёрток от Миры, отлично! И привет она передала, вижу. Вот тебе денежки — должно хватить. Иди на рынок к Вере и купи себе броню, в лес без брони не ходят.';}
+  else if(q.goal==='armor'){S.coins+=20;
+    praise='Броня сидит хорошо. Теперь в лес: победи двух зверей кулаками. Сам поймёшь, почему я так просил.';}
+  else if(q.goal==='fistWin'){S.coins+=85;
+    praise='Молодец, ты смог кулаками победить двух монстров! Наверное, тебе не понравилось. Вот тебе денежка — сходи к оружейнику Брону на рынок и купи меч.';}
+  else if(q.goal==='sword'){S.coins+=25;
+    praise='Меч в руке — совсем другое дело. Теперь ты готов в бой: иди подальше, глубже в лес, и собери мне хвосты крыс и когти монстров.';}
+  else if(q.goal==='trophy'){
+    let left=3;['ratTail','claw'].forEach(k=>{const take=Math.min(S[k],left);S[k]-=take;left-=take;});
+    S.coins+=90;
+    praise='Хвосты и когти, как заказывал! Вот тебе золото за трофеи. А теперь зайди в городе к лекарю Агате, у неё к тебе дело.';}
+  else if(q.goal==='visitHealer'){S.healthJar+=1;
+    praise='Вот и ты, всадник. Маг говорил, что ты придёшь. Держи банку здоровья — и послушай, у меня к тебе дело с редкими травами.';}
+  else if(q.goal==='rareHerb'){S.rareHerb=Math.max(0,S.rareHerb-3);S.coins+=70;S.healthJar+=1;
+    praise='Редкие травы из самой чащи! Ты настоящий всадник. Вот монеты и банка здоровья, береги себя и дракона.';}
   S.quest++;S.questCount=0;S.questState='none';addXp(25);
   toast('📜 Квест сдан! Награда: '+q.reward);
-  say('🔮 Маг из шара','Молодец, '+S.nick+'! Ты на нужном пути, дракону с тобой повезло. Награда твоя: '+q.reward+'.\n\nКогда будешь готов, возьми через шар следующий квест.');
-  save();refresh();showMageMenu();
+  if(q.handIn==='healer')say('💗 Лекарь Агата',(praise||('Молодец, '+S.nick+'!'))+'\n\nНаграда твоя: '+q.reward+'.');
+  else say('🔮 Маг из шара',(praise||('Молодец, '+S.nick+'! Ты на нужном пути, дракону с тобой повезло.'))+'\n\nНаграда твоя: '+q.reward+'. Когда будешь готов, возьми через шар следующий квест.');
+  save();refresh();if(q.handIn==='healer')showHealerMenu();else showMageMenu();
 }
 function takeQuest(){
   const q=QUESTS[S.quest];if(!q||S.questState!=='none')return;
+  ensureQuestItems();
   S.questState='active';S.questCount=0;
   if(q.goal==='armor'&&(armorCount()>0||S.shield))S.questCount=q.need;
+  if(q.goal==='sword'&&S.swordOwned)S.questCount=q.need;
+  if(q.goal==='parcel'&&S.parcel>0)S.questCount=q.need;
+  if(q.goal==='gather6')S.questCount=Math.min(q.need,S.herb+S.mushroom+S.flower);
+  if(q.goal==='trophy')S.questCount=Math.min(q.need,S.ratTail+S.claw);
+  if(q.goal==='rareHerb')S.questCount=Math.min(q.need,S.rareHerb);
   if(S.questCount>=q.need)S.questState='ready';
   // the task itself was already explained before the button: taking
   // the quest only confirms it, it does not reveal the task after
-  say('🔮 Маг из шара','Квест взят, '+S.nick+'.\n\nСделаешь — возвращайся домой и сдавай его мне через шар, сам он не засчитается.');
-  save();refresh();showMageMenu();
+  if(q.from==='healer')say('💗 Лекарь Агата','Спасибо, '+S.nick+'. Сделаешь — возвращайся ко мне в город и сдавай квест мне, сам он не засчитается.');
+  else say('🔮 Маг из шара','Квест взят, '+S.nick+'.\n\nСделаешь — '+(q.handIn==='healer'?'иди к лекарю Агате в город и сдавай квест ей':'возвращайся домой и сдавай его мне через шар')+', сам он не засчитается.');
+  save();refresh();if(q.from==='healer')showHealerMenu();else showMageMenu();
+}
+function showHealerMenu(){
+  const menu=$('mageMenu');menu.classList.remove('hidden');menu.innerHTML='';
+  const q=QUESTS[S.quest];
+  const mk=(label,fn,disabled,cls)=>{const b=document.createElement('button');b.textContent=label;b.disabled=!!disabled;
+    if(cls)b.className=cls;b.onclick=fn;menu.appendChild(b);};
+  if(S.questState==='ready'&&q&&q.handIn==='healer')mk('📜 Сдать квест',handInQuest,false,'gold');
+  else if(S.questState==='none'&&q&&q.goal!=='none'&&q.from==='healer')mk('🗺 Взять квест',takeQuest,false,'primary');
+  const close=document.createElement('button');close.textContent='✖';close.onclick=()=>menu.classList.add('hidden');menu.appendChild(close);
 }
 let mageTalkIdx=0;
 function mageTalk(){
   const lines=[
    'Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Таланты у каждого свои, и цифр мы не пишем: дракон не таблица.',
    'Голодный дракон спит на заднем дворе. Кормить его надо очень хорошо, мясо дорогое, поэтому многое делай сам, а дракона береги для неба и трудных боёв.',
-   'Локации идут ступенчато: дом, город, рынок и лес, потом пещера и утёс. Дорога занимает время, сразу везде не появишься.',
+   'Локации идут ступенчато: дом, город, рынок и лес, потом глубже в лес и пещера. Дорога занимает время, сразу везде не появишься.',
    'Цветочки и грибочки растут в лесу, между деревьями. Собирать их небезопасно: зверь может подойти вплотную, и тогда придётся драться. Держись подальше от красных колец.',
-   'В пещеру дракона не пускают, там качается сам всадник. А на Небесный утёс пешком не попасть, только на сытом драконе.'];
+   'В пещеру дракона не пускают, там качается сам всадник. А Небесный утёс подождёт: оседлать дракона ты сможешь ещё не скоро, когда он вырастет большим.'];
   say('🔮 Маг из шара',lines[mageTalkIdx++%lines.length]);showMageMenu();
 }
 function showMageMenu(){
@@ -1369,8 +1553,8 @@ function showMageMenu(){
   const q=QUESTS[S.quest];
   const mk=(label,fn,disabled,cls)=>{const b=document.createElement('button');b.textContent=label;b.disabled=!!disabled;
     if(cls)b.className=cls;b.onclick=fn;menu.appendChild(b);};
-  if(S.questState==='ready')mk('📜 Сдать квест',handInQuest,false,'gold');
-  else if(S.questState==='none'&&q&&q.goal!=='none')mk('🗺 Взять квест',takeQuest,false,'primary');
+  if(S.questState==='ready'&&q&&q.handIn==='mage')mk('📜 Сдать квест',handInQuest,false,'gold');
+  else if(S.questState==='none'&&q&&q.goal!=='none'&&q.from==='mage')mk('🗺 Взять квест',takeQuest,false,'primary');
   mk('💬 Поговорить',mageTalk,false);
   const close=document.createElement('button');close.textContent='✖';close.onclick=()=>menu.classList.add('hidden');menu.appendChild(close);
 }
@@ -1407,9 +1591,9 @@ function refresh(){
   $('hudInv').textContent='🪙 '+S.coins+(S.coins<0?' · долг':'')+' · 🍖 '+S.meat;
   const q=QUESTS[S.quest];
   $('questText').innerHTML=!q?'—':S.questState==='none'?(q.goal==='none'?'Квеста пока нет. Дома в волшебном шаре ждёт маг — у него всегда найдётся дело.':
-    '<b>Маг предлагает дело:</b><br>'+q.text+'<br>Награда: '+q.reward+'<br><span class="small">Сначала послушай мага через шар, потом нажми «Взять квест».</span>'):
-    S.questState==='ready'?'<b>✅ Квест выполнен!</b><br>'+q.text+'<br>Вернись домой и сдай квест магу через волшебный шар, чтобы получить награду и следующий.':
-    ('<b>'+q.text+'</b>'+(q.need<999?'<br>Прогресс: '+Math.min(S.questCount,q.need)+' / '+q.need:'')+'<br>Награда: '+q.reward+'<br><span class="small">Сделаешь — сдай квест магу через волшебный шар дома.</span>');
+    '<b>'+(q.from==='healer'?'Лекарь Агата предлагает дело:':'Маг предлагает дело:')+'</b><br>'+q.text+'<br>Награда: '+q.reward+'<br><span class="small">'+(q.from==='healer'?'Сначала послушай лекаря Агату в городе, потом нажми «Взять квест».':'Сначала послушай мага через шар, потом нажми «Взять квест».')+'</span>'):
+    S.questState==='ready'?'<b>✅ Квест выполнен!</b><br>'+q.text+'<br>'+(q.handIn==='healer'?'Вернись в город и сдай квест лекарю Агате, чтобы получить награду и следующий.':'Вернись домой и сдай квест магу через волшебный шар, чтобы получить награду и следующий.'):
+    ('<b>'+q.text+'</b>'+(q.need<999?'<br>Прогресс: '+Math.min(S.questCount,q.need)+' / '+q.need:'')+'<br>Награда: '+q.reward+'<br><span class="small">Сделаешь — сдай квест '+(q.handIn==='healer'?'лекарю Агате в городе':'магу через волшебный шар дома')+'.</span>');
   $('dragonText').innerHTML='<b>'+def.name[0].toUpperCase()+def.name.slice(1)+' дракон</b> с '+def.island+'.<br>'+def.story+'<br>Он '+def.habit+'.<br>'+
     (S.dragon.accompany?(S.dragon.hunger<=0?'🍖 Сытость закончилась, но он ещё минутку с тобой: покорми его или успей добежать куда надо.':
        S.dragon.hunger<35?'🍖 Он с тобой, но сильно проголодался. Покорми его мясом из сумки.':
@@ -1445,11 +1629,15 @@ function itemDetailHTML(it,allowDrop){ // dropping is only from your own bag, ne
    '</div></div>';
 }
 function bagEntries(){
-  ensureGear();ensureRings();const out=[];
+  ensureGear();ensureRings();ensureQuestItems();const out=[];
   const stack=[['meat','🍖','Мясо','сытость дракона: нажми мясо в сумке и покорми дракона где угодно, дома можно из миски. Мясо тяжёлое, лишнее храни дома в холодном магическом шкафчике','item-meat'],
    ['eggs','🥚','Яйца','продать на рынке','item-egg'],['herb','🌿','Травы','продать на рынке','item-herb'],
    ['mushroom','🍄','Грибы','продать на рынке','item-mushroom'],['flower','🌸','Цветы','продать на рынке','item-flower'],
-   ['crystal','💎','Кристаллы','продать в лавке для дракона','item-crystal']];
+   ['crystal','💎','Кристаллы','продать в лавке для дракона','item-crystal'],
+   ['ratTail','🐀','Хвосты крыс','трофей из леса: маг даст за хвосты и когти золото','item-rat-tail'],
+   ['claw','🦴','Когти монстров','трофей из леса: маг даст за хвосты и когти золото','item-claw'],
+   ['rareHerb','🌿','Редкие травы','растут только в чаще леса, лекарь Агата их очень ждёт','item-rare-herb'],
+   ['parcel','🎁','Свёрток Миры','Мира передала его для мага: отнеси домой и сдай через шар','item-parcel']];
   stack.forEach(a=>{if(S[a[0]]>0)out.push({key:a[0],ico:a[1],name:a[2],count:S[a[0]],desc:a[3],
     img:'assets/'+a[4]+'.webp?v=batch14',
     weight:Math.round(S[a[0]]*ITEM_WEIGHTS[a[0]]*10)/10,
@@ -1494,7 +1682,7 @@ function bagItemSize(it){ // realistic sizes inside the bag, UO style:
   if(it.key.startsWith('ring:'))return 40;
   if(it.key==='sword')return 134;
   if(it.key.startsWith('dg:'))return 126;
-  return{meat:80,eggs:54,herb:68,mushroom:60,flower:64,crystal:58,apple:56,healthJar:64}[it.key]||72;}
+  return{meat:80,eggs:54,herb:68,mushroom:60,flower:64,crystal:58,apple:56,healthJar:64,ratTail:62,claw:58,rareHerb:64,parcel:66}[it.key]||72;}
 function bagCellDims(it,scale){
   // picture plus a full two-line label under it: the label wraps
   // inside the cell instead of being cut off at the bottom or by
@@ -1616,7 +1804,7 @@ function renderBag(){
 let pendingDrop=null,pendingPickup=null;
 function dropDescriptorFor(it){
   const k=it.key;
-  if(['meat','eggs','herb','mushroom','flower','crystal','apple','healthJar'].includes(k))
+  if(['meat','eggs','herb','mushroom','flower','crystal','apple','healthJar','ratTail','claw','rareHerb','parcel'].includes(k))
     return{kind:'stack',stack:k};
   if(k.startsWith('gear:'))return{kind:'gear',gear:k.slice(5),dur:gearDur(k.slice(5))};
   if(k==='sword')return{kind:'sword',plus:swordPlus(),dur:swordDur()};
@@ -1641,7 +1829,8 @@ function removeDroppedFromBag(item){
 function dropItemLabel(item){
   if(!item)return'';
   if(item.kind==='stack')return{meat:'🍖 мясо',eggs:'🥚 яйца',herb:'🌿 травы',mushroom:'🍄 грибы',
-    flower:'🌸 цветы',crystal:'💎 кристаллы',apple:'🍎 яблоко',healthJar:'🫙 банка здоровья'}[item.stack]||item.stack;
+    flower:'🌸 цветы',crystal:'💎 кристаллы',apple:'🍎 яблоко',healthJar:'🫙 банка здоровья',
+    ratTail:'🐀 хвост крысы',claw:'🦴 коготь монстра',rareHerb:'🌿 редкие травы',parcel:'🎁 свёрток Миры'}[item.stack]||item.stack;
   if(item.kind==='gear'&&GEAR_BY_ID[item.gear])return GEAR_BY_ID[item.gear].ico+' '+GEAR_BY_ID[item.gear].name;
   if(item.kind==='sword')return'🗡 меч всадника'+(item.plus?' +'+item.plus:'');
   if(item.kind==='shield')return'🛡️ '+shieldLabel(item.shield);
@@ -1652,7 +1841,7 @@ function dropItemLabel(item){
 function dropItemImg(item){
   if(!item)return null;
   if(item.kind==='stack')return item.stack==='healthJar'?'assets/health-jar.webp?v=batch14':
-    'assets/item-'+({meat:'meat',eggs:'egg',herb:'herb',mushroom:'mushroom',flower:'flower',crystal:'crystal',apple:'apple'}[item.stack])+'.webp?v=batch14';
+    'assets/item-'+({meat:'meat',eggs:'egg',herb:'herb',mushroom:'mushroom',flower:'flower',crystal:'crystal',apple:'apple',ratTail:'rat-tail',claw:'claw',rareHerb:'rare-herb',parcel:'parcel'}[item.stack])+'.webp?v=batch14';
   if(item.kind==='gear')return'assets/item-'+item.gear+'.webp?v=batch14';
   if(item.kind==='sword')return'assets/item-sword.webp?v=batch14';
   if(item.kind==='shield')return'assets/item-shield'+item.shield.tier+'.webp?v=batch14';
@@ -1704,16 +1893,16 @@ function guardTalk(){say('Страж','За городом лес. Там цве
 const HOTSPOTS={
  room:[['🔮 Волшебный шар',40,60,()=>talkMage()],['🛏 Кровать',18,72,()=>rest()],['🚪 Дверь в город',57,40,()=>goLoc('city')],['🌿 Задний двор',12,90,()=>goLoc('yard')],['__bowl__',64,72,()=>feedDragon()],['❄️ Холодный магический шкафчик',84,60,()=>openColdBox()],['__dragonHome__',80,90,()=>dragonHome()]],
  yard:[['🏠 В дом',50,15,()=>goLoc('room')],['🥚 Собрать яйца',20,35,()=>collectEggs()],['🐔 Курочки',33,63,()=>chickensTalk()],['🐉 Гнездо дракона',73,52,()=>dragonNest()]],
- city:[['💗 Лекарь',13,46,()=>healer()],
+ city:[['💗 Лекарь Агата',13,46,()=>healer()],
        ['🛒 Рынок',53,38,()=>goLoc('market')],
        ['👴 Старейшина',69,37,()=>say('Старейшина','Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Сила и таланты у каждого свои, и цифр мы не пишем: дракон не таблица.')],
        ['🛡 Страж',86,53,()=>guardTalk()],
        ['',86,74,()=>guardTalk(),{invisible:true,w:12,h:36,aria:'🛡 Страж'}],
        ['🌲 Лес',86,96,()=>goLoc('forest')],
-       ['',38,70,()=>say('Голубь','курлык-курлык'),{invisible:true,w:9,h:10,aria:'Голубь'}],['',63,69,()=>say('Голубь','курлык-курлык'),{invisible:true,w:9,h:10,aria:'Голубь'}],['',50,76,()=>{S.hp=clamp(S.hp+12,0,maxHp());say('Фонтан','Вода пахнет дождём и мятой. Немного легче.');refresh();},{invisible:true,w:46,h:28,aria:'Фонтан'}],
+       ['',38,70,()=>say('Голубь','курлык-курлык'),{invisible:true,w:9,h:10,aria:'Голубь'}],['',63,69,()=>say('Голубь','курлык-курлык'),{invisible:true,w:9,h:10,aria:'Голубь'}],['',50,76,()=>{sfxFountain();S.hp=clamp(S.hp+12,0,maxHp());say('Фонтан','Вода пахнет дождём и мятой. Немного легче.');refresh();},{invisible:true,w:46,h:28,aria:'Фонтан'}],
        ['🏠 Твой дом',13,96,()=>goLoc('room')]], // under the healer, bottom-left on the picture
- market:[['🏘 В город',50,10,()=>goLoc('city')],['🗡 Оружейник',14,94,()=>openShop('smith')],['🛡 Броня',38,91,()=>openShop('armor')],['🍖 Мясо и еда',62,91,()=>openShop('food')],['🐉 Для дракона',86,94,()=>openShop('dragonGear')]],
- forest:[['🏘 В город',18,42,()=>goLoc('city')],['🌲 Глубже в лес',50,38,()=>goLoc('forest2')],['🕳 Пещера',82,42,()=>goLoc('cave')]],
+ market:[['🏘 В город',50,10,()=>goLoc('city')],['🗡 Брон · оружейник',14,94,()=>openShop('smith')],['🛡 Вера · броня',38,91,()=>openShop('armor')],['🍖 Мира · мясо и еда',62,91,()=>openShop('food')],['🐉 Ларс · для дракона',86,94,()=>openShop('dragonGear')]],
+ forest:[['🏘 В город',12,92,()=>goLoc('city')],['🌲 Глубже в лес',50,38,()=>goLoc('forest2')],['🕳 Пещера',82,42,()=>goLoc('cave')]],
  forest2:[['🌲🌲 В чащу леса',56,40,()=>goLoc('forest3')]],
  forest3:[['🌲 Обратно из чащи',24,42,()=>goLoc('forest2')]],
  cave:[['🏰 В подземелье',72,52,()=>goLoc('dungeon1')],['🌑 Осмотреться',40,62,()=>explore()]],
@@ -1753,7 +1942,7 @@ function requestTravel(id){
   const touched=!LOCS[loc].safe&&roomMobs.some(m=>!m.inBattle&&
     Math.hypot(m.x-pos.x,m.y-pos.y)<aggroR());
   const chaseWindow=touched?rnd(5,7):0;
-  travel={from:loc,to:id,dur,left:dur,elapsed:0,chaseWindow};
+  sfxTravel();travel={from:loc,to:id,dur,left:dur,elapsed:0,chaseWindow};
   if(!chaseWindow)aggro=null; // a running countdown continues into the chase
   if(chaseWindow)sendWS({t:'travelChase',seconds:chaseWindow});
   gather=null;$('gatherRing').classList.add('hidden');
@@ -1773,7 +1962,7 @@ function updateTravel(dt){
   $('travelBar').style.width=(done*100)+'%';
   $('travelText').textContent=(travel.to==='sky'?'🐉 Летишь на драконе: ':'🚶 Идёшь: ')+LOCS[travel.to].name+' · ещё '+Math.max(0,Math.ceil(travel.left))+' сек';
   if(travel.left<=0){const to=travel.to,from=travel.from;travel=null;aggro=null;sendWS({t:'travelChase',seconds:0});
-    $('travelOverlay').classList.add('hidden');arriveLoc(to,from);}
+    $('travelOverlay').classList.add('hidden');sfxArrive();arriveLoc(to,from);}
 }
 function dragonHomeLabel(){
   if(!S)return'🪺 Спит · покорми';
@@ -1839,14 +2028,19 @@ function arriveLoc(id,from){
     dungeon3:'Самая глубь подземелья. Здесь темно, холодно и очень тихо — тишина перед чем-то большим.',
     sky:'Ветер гуляет над облаками, сакуры роняют лепестки, а внизу далеко-далеко зеленеет лес.'};
   say(LOCS[id].name,greet[id]);
-  if(id==='sky')questProgress('sky',1);
   sendWS({t:'loc',loc:id,from:from||null});
   refresh();
 }
 function talkMage(){
   mageBallGlowUntil=Date.now()+6000; // the ball flares: the mage is speaking
   const q=QUESTS[S.quest];
-  if(S.questState==='ready')say('🔮 Маг из шара','Вижу в шаре: дело сделано, '+S.nick+'. Сдавай квест, похвалю и награжу.');
+  if(q&&q.from==='healer'&&S.questState==='none')
+    say('🔮 Маг из шара','Лекарь Агата в городе ждёт тебя, '+S.nick+'. У неё дело с редкими травами из чащи, она сама всё расскажет.');
+  else if(q&&q.handIn==='healer'&&S.questState==='ready')
+    say('🔮 Маг из шара','Вижу в шаре: дело сделано. Сдавай квест лекарю Агате в городе, она ждёт.');
+  else if(q&&q.handIn==='healer'&&S.questState==='active')
+    say('🔮 Маг из шара','Твой квест: '+q.text+'\n\nСделаешь — сдавай его лекарю Агате в городе.');
+  else if(S.questState==='ready')say('🔮 Маг из шара','Вижу в шаре: дело сделано, '+S.nick+'. Сдавай квест, похвалю и награжу.');
   else if(S.questState==='active')say('🔮 Маг из шара','Твой квест: '+(q?q.text:'')+'\n\nСделаешь — возвращайся домой и сдавай его мне через шар.');
   else if(q&&q.goal!=='none')say('🔮 Маг из шара','Здравствуй, '+S.nick+'. Я говорю с тобой из волшебного шара в твоём доме.\n\nУ меня есть для тебя дело. Сначала послушай, что нужно сделать:\n\n'+q.text+'\n\nНаграда: '+q.reward+'.\n\nЕсли готов, нажми «Взять квест».');
   else say('🔮 Маг из шара','Здравствуй, '+S.nick+'. Я говорю с тобой из волшебного шара в твоём доме.');
@@ -2007,11 +2201,21 @@ function wakeUp(rested){
   save();refresh();}
 $('sleepWake').onclick=()=>wakeUp(false);
 function healer(){
-  say('Лекарь','Здравствуй, '+S.nick+'. У меня есть банки здоровья: одна банка полностью лечит либо тебя, либо твоего дракона — кого именно, выберешь сам, когда будешь её использовать. Банка ляжет в твою сумку.');
-  openShop('healer');
+  const q=QUESTS[S.quest];
+  if(q&&q.goal==='visitHealer'&&S.questState==='active')questProgress('visitHealer',1);
+  const q2=QUESTS[S.quest];
+  if(q2&&q2.handIn==='healer'&&S.questState==='ready')
+    say('💗 Лекарь Агата','Здравствуй, '+S.nick+'! Вижу, дело сделано. Сдавай квест, я всё приму и награжу.');
+  else if(q2&&q2.from==='healer'&&S.questState==='none')
+    say('💗 Лекарь Агата','Здравствуй, '+S.nick+'. У меня к тебе дело. Сначала послушай, что нужно сделать:\n\n'+q2.text+'\n\nНаграда: '+q2.reward+'.\n\nЕсли готов, нажми «Взять квест».');
+  else if(q2&&q2.from==='healer'&&S.questState==='active')
+    say('💗 Лекарь Агата','Твой квест: '+q2.text+'\n\nСделаешь — возвращайся ко мне в город и сдавай его мне.');
+  else
+    say('💗 Лекарь Агата','Здравствуй, '+S.nick+'. У меня есть банки здоровья: одна банка полностью лечит либо тебя, либо твоего дракона — кого именно, выберешь сам, когда будешь её использовать. Банка ляжет в твою сумку.');
+  openShop('healer');showHealerMenu();
 }
-const GATHER_TIME={herb:3,mushroom:4,flower:5,crystal:7};
-const GATHER_NAME={herb:'🌿 траву',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'};
+const GATHER_TIME={herb:3,mushroom:4,flower:5,crystal:7,rareHerb:6};
+const GATHER_NAME={herb:'🌿 траву',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл',rareHerb:'🌿 редкие травы'};
 function startGather(kind,id,x,y,rare,picture){
   if(gather||battle||travel)return;
   let dur=(GATHER_TIME[kind]||4)*(rare?2.6:1); // a really cool flower takes a long time
@@ -2020,7 +2224,7 @@ function startGather(kind,id,x,y,rare,picture){
   target=null;
   if(id)sendWS({t:'gather',id});
   const ring=$('gatherRing');ring.classList.remove('hidden');
-  $('gatherLbl').textContent=rare?'✨':({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎'})[kind];
+  $('gatherLbl').textContent=rare?'✨':({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎',rareHerb:'🌿'})[kind];
   ring.style.left=(picture?x:50)+'%';ring.style.top=(picture?y:62)+'%';
   say('Сбор',(rare?'✨ Редкая находка! Собирать её долго, а вокруг опасно… ':'Ты собираешь: '+GATHER_NAME[kind]+'. Это занимает время, не двигайся.'));
 }
@@ -2037,7 +2241,7 @@ function updateGather(dt){
   // gathering is interrupted only by the honest ring countdown in
   // updateAggro: two seconds inside a red ring, then the creature attacks
   if(gather.left>0)return;
-  const g=gather;gather=null;$('gatherRing').classList.add('hidden');
+  const g=gather;gather=null;$('gatherRing').classList.add('hidden');sfxGather(g.kind);
   // one ring only: remove the resource locally at once and do not auto-start
   // a second ring while standing on the same spot
   if(g.id){gatheredIds.add(g.id);roomRes=roomRes.filter(r=>r.id!==g.id);}
@@ -2046,7 +2250,8 @@ function updateGather(dt){
   if(g.id&&ws&&ws.readyState===1){sendWS({t:'collect',id:g.id});} // server confirms and sends the item
   else{const n=g.rare?2:1;S[g.kind]+=n;
     say('Находка','Ты собрал: '+GATHER_NAME[g.kind]+(g.rare?' ×2, редкая!':'')+'. Продать можно на рынке.');
-    if(g.kind==='herb'||g.kind==='flower'||g.kind==='mushroom')questProgress('herb',1);refresh();}
+    if(g.kind==='herb'||g.kind==='flower'||g.kind==='mushroom')questProgress('gather6',g.rare?2:1);
+    if(g.kind==='rareHerb')questProgress('rareHerb',g.rare?2:1);refresh();}
 }
 function explore(){say('Дорога','Тропинки ведут дальше, а между деревьями растут цветочки и грибочки. Существа бродят рядом — подходи осторожно или обходи стороной.');
   $('mapCard').scrollIntoView({behavior:'smooth',block:'center'});}
@@ -2055,16 +2260,29 @@ function explore(){say('Дорога','Тропинки ведут дальше,
 // gives, its level and weight, then buy. Under the seller, your own
 // bag: click a thing, see its price, sell it.
 let selectedShopKey=null,selectedShopQty=1,selectedShopQtyKey=null;
+let lastShopKind=null;
 function openShop(kind){
-  ensureGear();ensureRings();
+  ensureGear();ensureRings();ensureQuestItems();
+  const freshOpen=$('shopCard').classList.contains('hidden')||lastShopKind!==kind;
+  lastShopKind=kind;
+  if(freshOpen&&kind==='food'){
+    const q=QUESTS[S.quest];
+    if(q&&q.goal==='parcel'&&S.questState==='active'&&S.parcel===0){
+      S.parcel=1;questProgress('parcel',1);
+      say('🍖 Мира','Привет от мага? Спасибо, милый всадник! Продавай свои травы и грибы здесь, у меня. А магу передай вот этот свёрток, он поймёт. И привет ему обратно!');
+    }else say('🍖 Мира','Здравствуй, '+S.nick+'! Мясо свежее, курочки весёлые, травы и грибы покупаю с радостью.');
+  }
+  if(freshOpen&&kind==='smith')say('🗡 Брон','Здравствуй, всадник. Мечи точу, мечи чиню. Кулаками монстров не навоюешься.');
+  if(freshOpen&&kind==='armor')say('🛡 Вера','Здравствуй, '+S.nick+'. Броня по частям, щиты крепкие. В лес без брони не ходят.');
+  if(freshOpen&&kind==='dragonGear')say('🐉 Ларс','Здравствуй, всадник. Для дракона у меня всё самое лучшее, а кольца покупаю дорого.');
   const card=$('shopCard');card.classList.remove('hidden');const box=$('shopItems');box.innerHTML='';
-  const titles={smith:'🗡 Оружейник',armor:'🛡 Лавка брони',food:'🍖 Мясо и еда',dragonGear:'🐉 Снаряжение дракона',healer:'💗 Лекарь'};
+  const titles={smith:'🗡 Брон · оружейник',armor:'🛡 Вера · лавка брони',food:'🍖 Мира · мясо и еда',dragonGear:'🐉 Ларс · снаряжение дракона',healer:'💗 Лекарь Агата'};
   $('shopTitle').textContent=titles[kind];
   const buy=[];
   const addBuy=(key,ico,name,price,weight,desc,fn,owned,img,level,label,extra)=>buy.push(Object.assign({key,ico,name,price,weight,desc,bonus:desc,fn,owned:!!owned,img,level,count:1,label},extra||{}));
   if(kind==='smith'){
     addBuy('sword','🗡','Меч всадника',80,1.8,'удары мечом сильнее кулака',
-      ()=>{S.swordOwned=true;S.sword=true;S.swordDur=100;toast('🗡 Меч твой. В бою кнопка меча бьёт сильнее кулака.');},
+      ()=>{S.swordOwned=true;S.sword=true;S.swordDur=100;toast('🗡 Меч твой. В бою кнопка меча бьёт сильнее кулака.');questProgress('sword',1);},
       S.swordOwned,'assets/item-sword.webp?v=batch14',1,null,{plus:swordPlus(),dur:S.swordOwned?swordDur():null});
     // no whetstone any more: the smith repairs the sword and sharpens
     // it up to +3, and sharpening costs good money
@@ -2086,9 +2304,9 @@ function openShop(kind){
         questProgress('armor',1);},S.gearOwned[g.id],'assets/item-'+g.id+'.webp?v=batch14',g.level,null,
         {dur:S.gearOwned[g.id]?gearDur(g.id):null}));
     ensureShield();
-    addBuy('shield2','🛡️','Крепкий щит',60,2.4,'удары заметно смягчаются',()=>{
+    addBuy('shield2','🛡️','Крепкий щит',60,2.4,'броня заметно растёт, поднятый щит чаще отбивает удар совсем',()=>{
       const sh={tier:2};
-      if(!S.shield){S.shield=sh;toast('🛡️ Крепкий щит надет: удары заметно смягчаются.');}
+      if(!S.shield){S.shield=sh;toast('🛡️ Крепкий щит надет: броня выросла, в бою щит виден на руке.');}
       else{S.bagShields.push(sh);toast('🛡️ Крепкий щит в сумке, надень его оттуда.');}
       questProgress('armor',1);
     },(S.shield&&S.shield.tier>=2)||S.bagShields.some(sh=>sh.tier>=2),'assets/item-shield2.webp?v=batch14',2);
@@ -2214,19 +2432,140 @@ function openShop(kind){
   }
   card.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+
+// ---------- sounds: hits, gathering, roads, fountain, places ----------
+// All synthesized with WebAudio, no audio files. The 🔊/🔇 icon by the
+// language button at the bottom turns every sound off at once,
+// including NPC voices and the rustle warning.
+let masterGain=null;
+function audioReady(){return soundOn&&audioCtx&&audioCtx.state==='running';}
+function tone(freq,dur,type,vol,slideTo,delay){
+  if(!audioReady())return;const t0=audioCtx.currentTime+(delay||0);
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t0);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),t0+dur);
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.08,t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(masterGain||audioCtx.destination);o.start(t0);o.stop(t0+dur+0.05);
+}
+function noiseHit(dur,vol,freq,delay,type){
+  if(!audioReady())return;const t0=audioCtx.currentTime+(delay||0);
+  if(!noiseBuf){noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+    const d=noiseBuf.getChannelData(0);let last=0;
+    for(let i=0;i<d.length;i++){const white=Math.random()*2-1;
+      last=(last+0.03*white)/1.03;d[i]=white*0.55+last*1.6;}}
+  const src=audioCtx.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+  src.playbackRate.value=0.85+Math.random()*0.4;
+  const f=audioCtx.createBiquadFilter();f.type=type||'bandpass';f.Q.value=0.8;
+  f.frequency.setValueAtTime(freq||900,t0);
+  const g=audioCtx.createGain();g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.1,t0+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.connect(f);f.connect(g);g.connect(masterGain||audioCtx.destination);
+  src.start(t0);src.stop(t0+dur+0.05);
+}
+function sfxHit(kind){ // strike sounds: fist thud, sword swish, special sparkle
+  if(kind==='sword'){noiseHit(0.22,0.12,2400,0,'highpass');tone(620,0.16,'triangle',0.05,180);}
+  else if(kind==='special'){tone(880,0.35,'sine',0.09,1560);tone(1320,0.3,'sine',0.06,1980,0.07);}
+  else{tone(150,0.16,'sine',0.16,70);noiseHit(0.12,0.10,500);}
+}
+function sfxHurt(){tone(210,0.2,'sawtooth',0.05,110);noiseHit(0.14,0.08,700);}
+function sfxBlock(){tone(520,0.18,'triangle',0.09,340);noiseHit(0.1,0.06,3200,0,'highpass');}
+function sfxGather(kind){ // herbs, mushrooms, flowers: soft plucked notes
+  const base={herb:523,mushroom:440,flower:659,crystal:784,rareHerb:587}[kind]||523;
+  tone(base,0.35,'triangle',0.07);tone(base*1.25,0.35,'triangle',0.06,null,0.09);
+  tone(base*1.5,0.45,'sine',0.06,null,0.18);
+}
+function sfxTravel(){noiseHit(0.9,0.07,600,0,'lowpass');tone(392,0.5,'sine',0.04,523,0.15);}
+function sfxArrive(){tone(523,0.4,'triangle',0.05);tone(659,0.5,'triangle',0.05,null,0.12);}
+function sfxFountain(){noiseHit(1.1,0.09,2600,0,'highpass');noiseHit(0.8,0.05,1500,0.15);}
+function sfxCluck(){ // a hen: two short clucks
+  tone(720,0.09,'square',0.025,520);tone(760,0.09,'square',0.025,540,0.16);
+  if(Math.random()<0.5)tone(700,0.09,'square',0.02,500,0.32);
+}
+function sfxCoin(){tone(1568,0.12,'square',0.03);tone(2093,0.22,'square',0.03,null,0.07);}
+// calm home music: slow soft chords, a sparse note now and then
+const HOME_CHORDS=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,196,246.9]];
+let ambientTick=0;
+function ambientStep(){
+  if(!audioReady()||!S||typeof loc==='undefined')return;
+  if($('game').classList.contains('hidden'))return;
+  ambientTick++;
+  const r=Math.random();
+  if(loc==='room'){ // calm music at home
+    if(ambientTick%5===0){const ch=HOME_CHORDS[(ambientTick/5|0)%HOME_CHORDS.length];
+      ch.forEach(f=>tone(f,4.4,'sine',0.028));tone(ch[0]/2,4.4,'triangle',0.02);}
+    if(r<0.22)tone([523.3,587.3,659.3,784][ri(0,3)],1.6,'sine',0.03);
+  }else if(loc==='yard'){ // hens clucking in the yard
+    if(r<0.55)sfxCluck();
+    if(ambientTick%6===0)HOME_CHORDS[(ambientTick/6|0)%4].forEach(f=>tone(f,4,'sine',0.016));
+  }else if(loc==='city'){ // fountain water and distant birds
+    if(r<0.5)noiseHit(1.6,0.035,2800,0,'highpass');
+    if(r>0.82)tone(rnd(2400,3200),0.18,'sine',0.018,rnd(1800,2400));
+  }else if(loc==='market'){ // market murmur, an occasional coin
+    noiseHit(1.8,0.045,700,0,'lowpass');
+    if(r>0.8)sfxCoin();
+    if(r<0.18)tone(rnd(500,900),0.14,'triangle',0.015);
+  }else if(isForestLoc(loc)){ // forest: birds and soft wind, deeper is quieter
+    const deep=loc==='forest3'?0.5:loc==='forest2'?0.75:1;
+    if(r<0.5*deep)tone(rnd(2200,3400),0.22,'sine',0.02*deep,rnd(1600,2600));
+    if(r>0.6)noiseHit(2.2,0.03,500,0,'lowpass');
+  }else if(loc==='cave'||isDungeonLoc(loc)){ // drips in the dark
+    if(r<0.4)tone(rnd(900,1300),0.3,'sine',0.03,rnd(500,700));
+    if(ambientTick%7===0)tone(73.4,5,'sine',0.025);
+  }else if(loc==='sky'){ // wind over the clouds
+    noiseHit(2.4,0.05,650,0,'lowpass');
+    if(r>0.85)tone(rnd(1800,2600),0.3,'sine',0.015,rnd(1400,2000));
+  }
+}
+setInterval(ambientStep,950);
+// English NPCs speak aloud, each with his or her own voice: a
+// different system voice where available, plus own pitch and pace.
+const NPC_VOICES=[
+ [/Маг из шара/,{pitch:0.7,rate:0.92}],
+ [/Лекарь Агата/,{pitch:1.15,rate:0.98}],
+ [/Мира/,{pitch:1.3,rate:1.03}],
+ [/Брон/,{pitch:0.55,rate:0.95}],
+ [/Вера/,{pitch:0.95,rate:1.0}],
+ [/Ларс/,{pitch:0.8,rate:1.0}],
+ [/Страж/,{pitch:0.65,rate:0.95}],
+ [/Старейшина/,{pitch:0.6,rate:0.85}]];
+function voiceNpc(name,text){
+  if(!soundOn||LANG!=='en'||!window.speechSynthesis)return;
+  const found=NPC_VOICES.find(v=>v[0].test(name||''));
+  if(!found)return; // only NPCs speak, not locations or the dragon
+  const clean=trText(String(text||'')).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu,'')
+    .replace(/\s+/g,' ').trim().slice(0,320);
+  if(!clean)return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(clean);
+    u.lang='en-US';u.pitch=found[1].pitch;u.rate=found[1].rate;u.volume=0.9;
+    const voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+    if(voices.length){let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))%997;
+      u.voice=voices[h%voices.length];}
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+if(window.speechSynthesis)speechSynthesis.getVoices(); // warm up the voice list
+
 // ---------- rustle sound before a mob appears ----------
 // No label on the map: instead the bushes rustle (synthesized filtered
 // noise, no audio files) where a mob is about to step out. Louder and
 // panned toward the spot when it is closer to you.
 let audioCtx=null,noiseBuf=null;const seenWarnings=new Set();
 function ensureAudio(){try{
-  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(!soundOn)return; // sound off: no sounds at all
+  if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    masterGain=audioCtx.createGain();masterGain.gain.value=0.9;
+    masterGain.connect(audioCtx.destination);}
   if(audioCtx.state==='suspended')audioCtx.resume();
 }catch(e){}}
 window.addEventListener('pointerdown',ensureAudio);
 window.addEventListener('keydown',ensureAudio);
 function playRustle(w){
-  if(!audioCtx||audioCtx.state!=='running')return; // unlocked by first click/key
+  if(!soundOn||!audioCtx||audioCtx.state!=='running')return; // unlocked by first click/key
   const t0=audioCtx.currentTime+0.02,dur=2.4;
   if(!noiseBuf){noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
     const d=noiseBuf.getChannelData(0);let last=0;
@@ -2250,7 +2589,7 @@ function playRustle(w){
   let out=g;
   if(audioCtx.createStereoPanner){const pan=audioCtx.createStereoPanner();
     pan.pan.value=clamp((w.x-pos.x)/1600,-0.8,0.8);g.connect(pan);out=pan;}
-  src.connect(bp);bp.connect(hp);hp.connect(g);out.connect(audioCtx.destination);
+  src.connect(bp);bp.connect(hp);hp.connect(g);out.connect(masterGain||audioCtx.destination);
   src.start(t0);src.stop(t0+dur+0.15);
 }
 // ---------- online ----------
@@ -2322,8 +2661,9 @@ function connect(){
     else if(m.t==='battleError'){
       toast(m.reason==='far'?'⚔ Подойди вплотную к существу — издалека в бой не вступить.'
         :'Не удалось влезть в бой: он уже закончился. Влезай, подойдя в оранжевый круг боя на карте.');}
-    else if(m.t==='collected'){S[m.kind]+=m.n||1;toast('Находка: '+({herb:'🌿 трава',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'})[m.kind]+(m.rare?' ×2, редкая!':''));
-      if(m.kind==='herb'||m.kind==='flower'||m.kind==='mushroom')questProgress('herb',1);refresh();}
+    else if(m.t==='collected'){ensureQuestItems();S[m.kind]=(S[m.kind]||0)+(m.n||1);toast('Находка: '+({herb:'🌿 трава',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл',rareHerb:'🌿 редкие травы'})[m.kind]+(m.rare?' ×2, редкая!':''));
+      if(m.kind==='herb'||m.kind==='flower'||m.kind==='mushroom')questProgress('gather6',m.n||1);
+      if(m.kind==='rareHerb')questProgress('rareHerb',m.n||1);refresh();}
   };
 }
 // ---------- who is online + rider profile pages ----------
@@ -2453,6 +2793,7 @@ function lootChatText(msg){
   if(msg.coins)parts.push('🪙 монеты ×'+msg.coins);
   if(msg.crystals)parts.push('💎 кристалл ×'+msg.crystals);
   const extra=lootDescriptorLabel(msg.loot);if(extra)parts.push(extra);
+  if(msg.trophy)parts.push(trophyLabel(msg.trophy));
   const dropped=parts.length?parts.join(' · '):'ничего';
   const where=msg.loc&&LOCS[msg.loc]?' ('+LOCS[msg.loc].name+')':'';
   if(msg.chest)return en?'🧰 '+msg.nick+where+' opened a chest. Dropped: '+trText(dropped)+'.'
@@ -2461,11 +2802,11 @@ function lootChatText(msg){
   return en?'🏆 '+msg.nick+where+' · victory: '+trText(mob)+'. Dropped: '+trText(dropped)+'.'
     :'🏆 '+msg.nick+where+' · победа: '+mob+'. Выпало: '+dropped+'.';
 }
-function announceLootWorld(mobType,meat,coins,loot){
+function announceLootWorld(mobType,meat,coins,loot,trophy){
   // local-fallback loot (no shared server battle): the whole world
   // still sees it in world chat; offline it stays in your own chat
-  const msg={nick:S.nick,loc:loc,mobType,meat:meat||0,coins:coins||0,loot:loot||null};
-  if(ws&&ws.readyState===1)sendWS({t:'lootAnnounce',mobType,meat:msg.meat,coins:msg.coins,loot:msg.loot});
+  const msg={nick:S.nick,loc:loc,mobType,meat:meat||0,coins:coins||0,loot:loot||null,trophy:trophy||null};
+  if(ws&&ws.readyState===1)sendWS({t:'lootAnnounce',mobType,meat:msg.meat,coins:msg.coins,loot:msg.loot,trophy:msg.trophy});
   else addLootChat(lootChatText(msg));
 }
 function addLootChat(text){
@@ -2589,7 +2930,7 @@ function ambientReward(kind){
   if(!S)return;
   if(kind==='coin'){S.coins+=1;toast('🪙 Монетка твоя: +1');}
   else if(kind==='apple'){S.apple=(S.apple||0)+1;toast('🍎 Яблоко в сумке');}
-  else if(kind==='herb'){S.herb+=1;questProgress('herb',1);toast('🌿 Травы в сумке');}
+  else if(kind==='herb'){S.herb+=1;questProgress('gather6',1);toast('🌿 Травы в сумке');}
   save();refresh();
 }
 // Offline the world still lives: local grey lines for your location,
@@ -3182,8 +3523,9 @@ roomRes.forEach((r,idx)=>{
     c.fillStyle=r.rare?'#f7df9acc':'#ffffff90';c.fill();
     c.strokeStyle=r.rare?'#e8b95a':'#a8d8a8';c.lineWidth=2;c.stroke();
     c.save();c.translate(r.x,r.y+14+bob);c.rotate(Math.sin(t*2.2+idx*1.7)*0.10); // resources sway in the wind
-    c.font=(r.rare?'46px':'40px')+' system-ui';c.textAlign='center';
-    c.fillText({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎'}[r.type]||'✦',0,0);c.restore();c.textAlign='center';
+    if(r.type==='rareHerb'){c.restore();drawSprite(c,loadSprite('item-rare-herb'),r.x,r.y+16+bob,74,false);}
+    else{c.font=(r.rare?'46px':'40px')+' system-ui';c.textAlign='center';
+    c.fillText({herb:'🌿',mushroom:'🍄',flower:'🌸',crystal:'💎'}[r.type]||'✦',0,0);c.restore();c.textAlign='center';}
     if(r.rare){c.font='17px system-ui';c.fillText('✨',r.x+17,r.y-16+bob);}
     c.textAlign='left';});
   // spawn warnings: a sign, a shrinking circle and rustling bushes show
@@ -3467,7 +3809,7 @@ function addBattleAlly(pl){
   if(battle.allies[pl.id])return;
   const spot=ALLY_SPOTS[Object.keys(battle.allies).length%ALLY_SPOTS.length];
   battle.allies[pl.id]={id:pl.id,nick:pl.nick,x:spot[0],y:spot[1],z:0,face:1,
-    app:safeApp(pl.app),armor:pl.armor||{},sword:!!pl.sword,dragon:pl.dragon||pl.dragonColor};
+    app:safeApp(pl.app),armor:pl.armor||{},sword:!!pl.sword,shieldTier:pl.shield|0,dragon:pl.dragon||pl.dragonColor};
 }
 function applyRemoteBattleHit(m){
   if(!battle||battle.sharedId!==m.battleId)return;
@@ -3487,6 +3829,7 @@ function applyBattleLoot(m){
   if(m.winnerId===myId){
     S.meat+=m.meat||0;S.coins+=m.coins||0;
     const extra=applyLootDescriptor(m.loot);
+    if(m.trophy)applyTrophy(m.trophy);
     const parts=[];
     if(m.meat)parts.push('🍖 мясо ×'+m.meat);
     if(m.coins)parts.push('🪙 монеты ×'+m.coins);
@@ -3571,7 +3914,8 @@ function endBattle(){
         meat+=em;coins+=ec;
         const lootDesc=rollLootDescriptor(e.type,b.depth);
         const loot=lootDesc?applyLootDescriptor(lootDesc):null;if(loot)loots.push(loot);
-        announceLootWorld(e.type,em,ec,lootDesc);
+        const trophy=rollTrophy(e.type);if(trophy)applyTrophy(trophy);
+        announceLootWorld(e.type,em,ec,lootDesc,trophy);
         if(e.mobId)sendWS({t:'kill',id:e.mobId});}});
     // co-op: meat, coins and loot were already rolled by the server
     // randomly among participants with at least 30% damage per creature
@@ -3582,9 +3926,10 @@ function endBattle(){
       S.dragon.hunger=clamp(S.dragon.hunger-Math.max(3,9-ringBonus('heart')*1.5),0,100);}
     const n=shared?b.damagedMobIds.size:b.enemies.length;
     if(n>0){
-      if(isForestLoc(b.loc)){S.stats.forestWin+=n;questProgress('forestWin',n);}
-      if(b.loc==='cave'||isDungeonLoc(b.loc)){S.stats.caveWin+=n;questProgress('caveWin',n);}
-      if(b.loc==='sky'){S.stats.skyWin+=n;questProgress('skyWin',n);}}
+      if(isForestLoc(b.loc)){S.stats.forestWin+=n;
+        if(!b.swordUsed)questProgress('fistWin',n);} // fists quest: no sword strikes in the fight
+      if(b.loc==='cave'||isDungeonLoc(b.loc))S.stats.caveWin+=n;
+      if(b.loc==='sky')S.stats.skyWin+=n;}
     say('🏆 Победа','Ты победил: '+b.enemies.map(e=>MOBS[e.type].name).join(', ')+'. '+
       (shared?(b.myDamage<=0?' Ты не успел нанести урона, опыта за этот бой нет.':' Что выпало — смотри в чате.')
        :' Что выпало — смотри в чате.')+
@@ -3628,13 +3973,25 @@ function playerHit(b,dmg,label){
   if(b.dragon&&Math.random()<talents.dodge*0.15){floater(b,b.px,top-118,'🐉 Дракон увёл тебя из-под удара!','#c3a6e8');S.dragon.bond+=0.2;return;}
   if(Math.random()<ringBonus('wind')*0.025){floater(b,b.px,top-118,'🌬️ Кольцо ветра увело тебя!','#c3e6f5');return;}
   ensureShield();
-  let d=dmg*(1-armorProtection()*0.045)*(1-ringBonus('stone')*0.035)*(1-(S.shield?S.shield.tier*0.06:0)); // worn shield softens hits
-  if(b.block>0){d*=0.3; // block sparks fly off the shield bubble
+  const blocking=b.block>0,shieldTier=S.shield?S.shield.tier:0;
+  // a full block exists only with a worn shield raised in front of
+  // you, and even then it is a chance, never a guarantee: without
+  // blocking there is no full block at all
+  if(blocking&&shieldTier&&Math.random()<0.10+shieldTier*0.08){
+    S.shield.dur=clamp((S.shield.dur==null?100:S.shield.dur)-1,0,100);
+    sparkleFx(b,b.px+b.pface*58,top-96,'#c3e6f5',14);ringFx(b,b.px,top-88,'#9fd8ef',84);
+    sfxBlock();floater(b,b.px,top-118,'🛡️ Блок!','#c3e6f5');return;}
+  let d=dmg*(1-armorProtection()*0.045)*(1-ringBonus('stone')*0.035); // worn shield already counts in armour
+  // creatures can crit; behind a raised shield crits land far rarer
+  const crit=Math.random()<(blocking?(shieldTier?0.04:0.08):0.12);
+  if(crit)d*=1.6;
+  if(blocking){d*=shieldTier?0.55:0.75; // hits still pass through, just smaller: block is not 100%
+    if(shieldTier)S.shield.dur=clamp((S.shield.dur==null?100:S.shield.dur)-1,0,100);
     sparkleFx(b,b.px+b.pface*54,top-96,'#c3e6f5',10);ringFx(b,b.px,top-88,'#9fd8ef',76);}
   if(b.dragon)d*=1-talents.guard*0.16;
   if(S.dragonGear['нагрудник']&&b.dragon)d*=0.94;
-  b.php-=d;b.hurt=0.32;b.shake=Math.max(b.shake,5);burst(b,b.px,top-110,'#ef8fb0',14);ringFx(b,b.px,top-86,'#ef8fb0',64);
-  floater(b,b.px,top-112,label||'Укусил! Ай!','#ffb3c2');
+  sfxHurt();b.php-=d;b.hurt=0.32;b.shake=Math.max(b.shake,crit?7:5);burst(b,b.px,top-110,'#ef8fb0',crit?22:14);ringFx(b,b.px,top-86,'#ef8fb0',64);
+  floater(b,b.px,top-112,crit?'💥 Крит! Ай!':(label||'Укусил! Ай!'),crit?'#ff8fa3':'#ffb3c2');
   if(b.php<=0){b.php=0;b.over=1.8;b.win=false;}
 }
 function dragonHit(b,dmg){
@@ -3827,16 +4184,17 @@ function battleAction(kind){
     b.punch=1;b.punchCd=0.95;b.attackCd=0.85;
     punchFx(b,b.px+b.pface*66,b.py-b.pz-86,b.pface);slashFx(b,b.px+b.pface*58,b.py-b.pz-82,b.pface,'#ffffff',false);
     if(e&&dist<112){const hard={skeleton:0.22,skeletonMage:0.3,boneKnight:0.12,golem:0.15,ghoul:0.55,wraith:0.4}[e.type]||1;
-      enemyHit(b,e,(rnd(5,8)+S.level*1.0)*hard,'👊'); // bare fists barely hurt bones and stone
+      sfxHit('punch');enemyHit(b,e,(rnd(5,8)+S.level*1.0)*hard,'👊'); // bare fists barely hurt bones and stone
       if(hard<0.5)floater(b,e.x,e.y-e.z-140,'Кулаками его почти не пробить!','#ffb3c2');}}
   if(kind==='sword'){ // no sword in hand — no sword strike at all
     if(!S.sword){toast('🗡 У тебя нет меча. Купи меч на рынке, а пока бей кулаком 👊');return;}
-    if(b.swordCd<=0&&b.attackCd<=0){b.sword=1;b.swordCd=1.25;b.attackCd=0.95;
+    if(b.swordCd<=0&&b.attackCd<=0){b.sword=1;b.swordCd=1.25;b.attackCd=0.95;b.swordUsed=true;
       slashFx(b,b.px+b.pface*72,b.py-b.pz-88,b.pface,'#c3e6f5',true);
+      sfxHit('sword');
       if(e&&dist<136){enemyHit(b,e,(rnd(9,14)+S.level*1.3)*swordDamageMul(),
         '🗡'+(swordPlus()?' +'+swordPlus():''));
         S.swordDur=clamp(swordDur()-0.5,0,100);}}} // the sword dulls a little with every hit
-  if(kind==='special'&&b.specialCd<=0&&b.attackCd<=0){b.specialCd=6;b.punch=1;b.attackCd=1.1;burst(b,b.px+b.pface*56,b.py-b.pz-72,'#c3a6e8',30);
+  if(kind==='special'&&b.specialCd<=0&&b.attackCd<=0){sfxHit('special');b.specialCd=6;b.punch=1;b.attackCd=1.1;burst(b,b.px+b.pface*56,b.py-b.pz-72,'#c3a6e8',30);
     ringFx(b,b.px,b.py-b.pz-70,'#c3a6e8',150);sparkleFx(b,b.px,b.py-b.pz-96,'#e6dcff',18);
     b.enemies.forEach(x=>{if(x.hp>0&&arenaDist(b.px,b.py,x.x,x.y)<205)
       enemyHit(b,x,rnd(12,17)+swordPlus()*3+S.level*1.7,'✨ Особый удар!');});}
@@ -3903,7 +4261,7 @@ function drawBattle(){
       shadow(al.x,al.y,42*s);
       const def=DRAGONS.find(d=>d.id===al.dragon);
       if(def)drawDragon(c,al.x-al.face*64*s,al.y-26*s,0.62*s,def,{t:sceneT,face:al.face});
-      drawRider(c,al.x,al.y-(al.z||0),1.08*s,al.app,{face:al.face,weapon:al.sword,
+      drawRider(c,al.x,al.y-(al.z||0),1.08*s,al.app,{face:al.face,weapon:al.sword,shieldTier:al.shieldTier||0,
         bob:Math.abs(Math.sin(sceneT*7+al.x))*3},al.armor);
       c.font='bold 15px system-ui';c.textAlign='center';c.fillStyle='#2e6b3e';
       c.strokeStyle='#ffffffcc';c.lineWidth=3;
@@ -4013,7 +4371,11 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-function startGame(fresh){ensureRings();ensureBowl();updateBowl();if(S.app)S.app.face=0; // face variants removed
+function startGame(fresh){ensureRings();ensureBowl();updateBowl();ensureQuestItems();if(S.app)S.app.face=0; // face variants removed
+  if(S.questVersion!==2){ // old chain (cave/sky quests) -> new story chain
+    const map=[0,1,3,3,6,6,6,9];
+    if(S.questState==='ready')S.coins+=30; // reward for the finished old quest is not lost
+    S.quest=map[clamp(S.quest|0,0,7)];S.questCount=0;S.questState='none';S.questVersion=2;}
   if(!S.questState){const q=QUESTS[S.quest];S.questState=(q&&S.questCount>=q.need)?'ready':'active';}
   $('game').classList.remove('hidden');buildLocList();
   loc=S.loc&&LOCS[S.loc]?S.loc:'room';
