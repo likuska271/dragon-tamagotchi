@@ -100,7 +100,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch28')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch29')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -266,7 +266,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     !html.includes('app.face===1')&&!html.includes('app.face===2')&&html.includes('face:0'));
   ok('hints one situational strip under map, no giant window',!html.includes('hintOverlay')&&
     !html.includes('Подсказки всаднику')&&html.includes('id="hintBar"')&&
-    html.indexOf('id="hintBar"')>html.indexOf('id="map"')&&html.includes('const HINTS=[')&&
+    html.indexOf('id="hintBar"')>html.indexOf('id="chatBox"')&&html.indexOf('id="hintBar"')<html.indexOf('id="dialogue"')&&html.includes('const HINTS=[')&&
     html.includes('function updateHint')&&html.includes('function closeHint')&&
     html.includes('HINT_COOLDOWN_MS=15000')&&html.includes('markHintSeen'));
   ok('dragon home button, curled sleep Zzz, ready hopping',html.includes('function dragonHomeLabel')&&
@@ -276,7 +276,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('healer sells health jar with target choice',html.includes('function useHealthJar')&&html.includes("openShop('healer')")&&
     html.includes('id="healDragon"')&&html.includes('Банка здоровья')&&!html.includes('не забывай кормить, всадник'));
   ok('batch: healer under location, red heart jar, sleep, regen, pigeons, quest6, shop cells, armour levels, bag weight, dragon beside rider, hunger at home',
-    html.indexOf('id="shopCard"')>html.indexOf('id="dialogue"')&&html.indexOf('id="shopCard"')<html.indexOf('id="chatBox"')&&
+    html.indexOf('id="chatBox"')<html.indexOf('id="dialogue"')&&html.indexOf('id="shopCard"')>html.indexOf('id="dialogue"')&&
     html.includes('assets/health-jar.webp')&&html.includes('>Лечить себя</button>')&&!html.includes('>🧑 Себя</button>')&&
     html.includes('SLEEP_SECONDS=60')&&html.includes('function updateSleep')&&html.includes('health comes back by itself, but slowly')&&
     html.includes('fullness drains')&&html.includes('while he fusses around the house awake')&&
@@ -700,7 +700,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch28',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch29',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -959,11 +959,12 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('(S.chickens||0)+qty')&&!html.includes("addBuy('meat3'")&&
     html.includes('canCarry(it.weight*q)')&&
     html.includes('"Количество":"Quantity"')&&html.includes('"Итого":"Total"'));
-  ok('interactive map right after the location picture, hint under the map',
+  ok('batch29 layout: chat under the picture, description below, map after',
     html.indexOf('id="scene"')<html.indexOf('id="battleBtns"')&&
-    html.indexOf('id="battleBtns"')<html.indexOf('id="mapCard"')&&
-    html.indexOf('id="mapCard"')<html.indexOf('id="hintBar"')&&
+    html.indexOf('id="battleBtns"')<html.indexOf('id="chatBox"')&&
+    html.indexOf('id="chatBox"')<html.indexOf('id="hintBar"')&&
     html.indexOf('id="hintBar"')<html.indexOf('id="dialogue"')&&
+    html.indexOf('id="dialogue"')<html.indexOf('id="mapCard"')&&
     html.indexOf('id="mapCard"')<html.indexOf('<aside')&&
     html.includes('#mapCard{margin-top:6px;padding:10px 12px}'));
   ok('appear by the entrance you came from, beside the exit, not straight back',
@@ -1158,7 +1159,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("spikyTurtle:{name:'шипастая черепаха'")&&html.includes('spiky turtle')&&
     require('fs').existsSync(__dirname+'/assets/mob-spikyTurtle.webp')&&
     html.includes('hen whole: gentle bob and peck, legs never torn in halves')&&
-    !html.includes('hens step top-top')&&html.includes('?v=batch28'));
+    !html.includes('hens step top-top')&&html.includes('?v=batch29'));
   ok('batch19 server: turtle spawns/rewards/hp and trunk collision match client',
     srvSrc.includes("forest2:['boar','wolf','spikyTurtle','golem']")&&
     srvSrc.includes("forest3:['wolf','spikyTurtle','harpy','wolf']")&&
@@ -1177,7 +1178,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('dungeon rocks solid whole too')&&
     html.includes("dungeon1:'map-dungeon-ground'")&&
     html.includes('В пещере каменные ходы, а не тропинки')&&
-    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch28'));
+    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch29'));
   ok('batch20 server: cave walls/rocks and dungeon props solid, spawns match client',
     srvSrc.includes('const CAVE_WALLS=')&&srvSrc.includes('dark cave walls solid')&&
     srvSrc.includes('cave rocks solid whole: walk around them, never fade')&&
@@ -1247,8 +1248,9 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('id="dragonPortraitBtn"')&&html.includes('id="riderManaFill"')&&
     html.includes('id="dragonHungerFill"')&&html.includes('function maxMana')&&
     html.includes('mana kept for spells later')&&
-    html.indexOf('id="bottomBar"')<html.indexOf('id="chatBox"')&&
-    html.indexOf('id="chatBox"')<html.indexOf('id="bottomIcons"')&&
+    html.indexOf('id="scene"')<html.indexOf('id="chatBox"')&&
+    html.indexOf('id="travelCard"')<html.indexOf('id="bottomBar"')&&
+    html.indexOf('id="bottomBar"')<html.indexOf('id="bottomIcons"')&&
     html.includes('id="bagIconBtn"')&&html.includes('id="questBtn"')&&
     html.includes('id="riderSheet"')&&html.includes('id="dragonSheet"')&&html.includes('id="questSheet"')&&
     html.includes('id="onlinePill"')&&!html.includes('<header>')&&!html.includes('id="hudNick"')&&
@@ -1256,10 +1258,10 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('.hotspot.travel:hover')&&html.includes("aria:'Дверь в город'}")&&
     html.includes("aria:'Проход на рынок'}")&&html.includes("aria:'Проход в таверну'}")&&
     (html.match(/travel:true/g)||[]).length>=20&&
-    html.includes('Rider page')&&html.includes('Dragon hunger')&&html.includes('?v=batch28'));
+    html.includes('Rider page')&&html.includes('Dragon hunger')&&html.includes('?v=batch29'));
   ok('batch24: picture bottom panel, rider visible, dragon home Zzz, gear slots, fantasy bg, faster arm',
-    html.includes('assets/ui-bottom-panel.webp?v=batch28')&&
-    html.includes('assets/page-fantasy-bg.webp?v=batch28')&&
+    html.includes('assets/ui-bottom-panel.webp?v=batch29')&&
+    html.includes('assets/page-fantasy-bg.webp?v=batch29')&&
     !html.includes("background:url('assets/room.webp")&&
     html.includes('the whole rider in the arch, legs and boots visible')&&
     html.includes('rider must be visible')&&
@@ -1270,16 +1272,16 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('function toggleDragonGearSlot')&&
     !html.includes('<b>Твой дракон</b>')&&!html.includes('Во дворе курочек')&&
     !html.includes('data-dg-off')&&
-    html.includes('assets/tavern-arm-bg.webp?v=batch28')&&
+    html.includes('assets/tavern-arm-bg.webp?v=batch29')&&
     html.includes('beautiful tavern table picture behind the spinning arrow')&&
     srvSrc.includes('Math.max(430,760-(g.round-1)*45)')&&
     html.includes('at home')&&html.includes('Breastplate')&&
     html.includes('rgba(255,244,190,0) 80%')&&
     !html.includes('backdrop-filter:brightness(1.08)'));
   ok('batch25: cards 1-7 face down, bag picture, whole portraits, gradient glow, fast arm, strong bot',
-    html.includes('assets/ui-bag.webp?v=batch28')&&
+    html.includes('assets/ui-bag.webp?v=batch29')&&
     require('fs').existsSync(__dirname+'/assets/ui-bag.webp')&&
-    !html.includes('storage-chest-2.webp?v=batch28" alt=""><span class="icoLbl">Сумка')&&
+    !html.includes('storage-chest-2.webp?v=batch29" alt=""><span class="icoLbl">Сумка')&&
     html.includes('#bottomDragonImg{object-fit:contain')&&
     !html.includes('#bottomDragonImg{object-fit:cover')&&
     html.includes('legs and boots visible, never')&&
@@ -1303,7 +1305,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     srvSrc.includes('never peeks at the'));
   ok('batch27: arch portraits back in panel, bottom bar in page, city hotspots restored, cave under rider',
     html.includes('arch windows are part of the bottom panel')&&
-    html.includes('assets/ui-portrait-frame.webp?v=batch28')&&
+    html.includes('assets/ui-portrait-frame.webp?v=batch29')&&
     html.includes('class="portraitFrame"')&&
     !html.includes('separate little windows')&&
     !html.includes('transform:translateY(-6px)')&&
@@ -1319,6 +1321,20 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     !html.includes('depthQueue.push({y:1330')&&
     html.includes('id="riderPortraitBtn"')&&html.includes('id="dragonPortraitBtn"')&&
     html.includes('id="bottomRiderName"')&&html.includes('id="bottomDragonName"'));
+  ok('batch29: screenshot layout, travel and portraits right, chat under picture, phone order',
+    html.includes('layout like her screenshot: picture left, travel and portrait windows right, chat under the picture, description below the chat')&&
+    html.includes('#layout{grid-template-columns:minmax(0,1fr) 350px;align-items:start}')&&
+    html.indexOf('id="chatBox"')<html.indexOf('id="dialogue"')&&
+    html.indexOf('<aside')<html.indexOf('id="onlinePill"')&&
+    html.indexOf('id="onlinePill"')<html.indexOf('id="travelCard"')&&
+    html.indexOf('id="travelCard"')<html.indexOf('id="bottomBar"')&&
+    html.includes('#bottomBar{grid-template-columns:1fr 1fr')&&
+    html.includes('#layout main{display:contents}')&&
+    html.includes('#scene{order:1;min-height:240px}')&&
+    html.includes('.side{order:3;')&&html.includes('#chatBox{order:4}')&&
+    html.includes('#locList{display:grid;grid-template-columns:1fr 1fr}')&&
+    html.includes('"Всадник и дракон":"Rider and dragon"')&&
+    html.includes('?v=batch29'));
   ok('batch21: chests by the house off the path, plain Chest labels, drag chest-bag',
     html.includes("['__chest1__',38,50,()=>openStorage(0)]")&&
     html.includes("['__chest2__',60,50,()=>openStorage(1)]")&&
