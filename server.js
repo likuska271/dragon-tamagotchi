@@ -3,6 +3,7 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const {WebSocketServer}=require('ws');
 const PORT=process.env.PORT||8080, ROOT=__dirname;
 const LOCATIONS=['room','yard','city','tavern','market','forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky'];
+const SKY_DRAGON_LEVEL=10; // the crag is reached by riding the dragon; a small dragon cannot be ridden
 const DANGEROUS=new Set(['forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky']);
 // Entrance spawns, same table as the client: a rider appears on the
 // interactive map beside the entrance they came from (from the city
@@ -400,12 +401,13 @@ function assignRoom(player){
 function leaveRoom(player){if(player.room&&rooms.has(player.room)){const r=rooms.get(player.room);r.players.delete(player.id);if(r.players.size===0)rooms.delete(r.id);}player.room=null;}
 // Chase on departure: only a monster whose red ring had already
 // touched the rider before they stepped to another location runs
-// after them in the first 5-7 seconds of the road. Merely close or
-// far monsters never chase, and leaving by itself starts no battle.
+// after them in the first seconds of the road (no road is longer
+// than five seconds). Merely close or far monsters never chase,
+// and leaving by itself starts no battle.
 const CHASE_TOUCH_R=loc=>isDungeon(loc)?98:82; // same as the client's red ring
 function startChase(player,seconds){
   player.chaseUntil=0;player.chaseMobIds=null;
-  const secs=Math.max(0,Math.min(7,+seconds||0));
+  const secs=Math.max(0,Math.min(5,+seconds||0));
   if(!secs||!player.room||!rooms.has(player.room)||player.battleId)return;
   const room=rooms.get(player.room),R=CHASE_TOUCH_R(room.loc);
   const touched=room.mobs.filter(m=>Math.hypot(m.x-player.x,m.y-player.y)<R);
@@ -1013,16 +1015,23 @@ wss.on('connection',ws=>{
     let m;try{m=JSON.parse(raw);}catch(e){return;}
     if(m.t==='hello'){cleanProfile(m,player);broadcastPresence();}
     else if(m.t==='loc'&&LOCATIONS.includes(m.loc)){
-      if(m.loc!=='tavern')leaveTavern(player,'loc');
+      if(m.dragonLevel!=null)player.dragonLevel=clampInt(m.dragonLevel||1,1,99);
+      // the Sky Crag opens only at dragon level 10, on the server
+      // too: a small dragon cannot be ridden up there, so the rider
+      // is put back in the forest and told why
+      const skyDenied=m.loc==='sky'&&player.dragonLevel<SKY_DRAGON_LEVEL;
+      const targetLoc=skyDenied?'forest':m.loc;
+      if(targetLoc!=='tavern')leaveTavern(player,'loc');
       leaveBattle(player);player.chaseUntil=0;player.chaseMobIds=null;
-      player.loc=m.loc;
-      if(LOCATIONS.includes(m.from)){ // arrived from a neighbour: appear by that entrance
-        const p=entranceSpawn(m.loc,m.from);player.x=p[0];player.y=p[1];
+      player.loc=targetLoc;
+      if(skyDenied){const p=entranceSpawn('forest','sky');player.x=p[0];player.y=p[1];}
+      else if(LOCATIONS.includes(m.from)){ // arrived from a neighbour: appear by that entrance
+        const p=entranceSpawn(targetLoc,m.from);player.x=p[0];player.y=p[1];
       }else if(typeof m.x==='number'&&typeof m.y==='number'){ // reconnect: keep your spot
         player.x=Math.max(10,Math.min(3190,m.x));player.y=Math.max(10,Math.min(1590,m.y));
-      }else{const p=entranceSpawn(m.loc,null);player.x=p[0];player.y=p[1];}
+      }else{const p=entranceSpawn(targetLoc,null);player.x=p[0];player.y=p[1];}
       const room=assignRoom(player);
-      send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:worldChat,players:presence()});
+      send(ws,{t:'loc',loc:player.loc,skyDenied:skyDenied||undefined,room:room?room.id:null,x:player.x,y:player.y,chat:worldChat,players:presence()});
       if(room)send(ws,roomState(room));
       if(player.loc==='tavern')send(ws,{t:'tavernList',lobbies:tavernLobbyList()});
       broadcastPresence();

@@ -909,7 +909,26 @@ Object.assign(I18N,{
 "Нажми, чтобы надеть":"Click to put it on",
 "Этого у дракона пока нет. Загляни в лавку для дракона на рынке.":"The dragon does not have this yet. Visit the dragon shop at the market.",
 "Снято в сумку.":"Taken off into the bag.",
-"Надето на дракона.":"Put on the dragon."
+"Надето на дракона.":"Put on the dragon.",
+"☁️ На Небесный утёс пока нельзя: дракон ещё маленький, его нельзя оседлать. Нужен дракон 10 уровня, а твой пока ":"☁️ The Sky Crag is out of reach for now: your dragon is still too small to ride. You need a level 10 dragon, and yours is level ",
+" уровня. Когда вырастет до 10 уровня, он сможет поднять тебя на утёс.":". When it grows to level 10, it will be able to carry you up to the crag.",
+"🔒 нужен дракон 10 ур.":"🔒 needs a level 10 dragon",
+"🔒 ☁️ На утёс · дракон 10 ур.":"🔒 ☁️ To the crag · dragon lv. 10",
+"через лес, потом на драконе на утёс (нужен дракон 10 уровня)":"through the forest, then on your dragon to the crag (needs a level 10 dragon)",
+"☁️ На Небесном утёсе растёт дракон. Сюда пешком не попасть, только на сытом драконе 10 уровня: маленького дракона ещё нельзя оседлать.":"☁️ Your dragon grows up on the Sky Crag. You cannot walk here, only ride a well-fed level 10 dragon: a small dragon cannot be ridden yet.",
+"Ты и дракон — настоящая пара. Продолжайте приключения, корми дракона и береги его. Небесный утёс подождёт: оседлать дракона ты сможешь, когда он вырастет до 10 уровня.":"You and your dragon are a true pair. Keep adventuring, feed your dragon and take care of it. The Sky Crag will wait: you will be able to ride your dragon when it grows to level 10.",
+"покормить дракона: сытости меньше, чем от мяса; или продать на рынке":"feed your dragon: less filling than meat; or sell at the market",
+"🥚 Яиц в сумке нет.":"🥚 There are no eggs in your bag.",
+"🥚 Ням-ням! Дракон съел яйцо прямо из сумки. Сытости от яйца меньше, чем от мяса.":"🥚 Nom nom! Your dragon ate an egg right from your bag. An egg is less filling than meat.",
+"Ты положил яйцо в миску. Дракончик подошёл и кушает — над миской идёт таймер. Сытости от яйца меньше, чем от мяса.":"You put an egg in the bowl. The little dragon came over and is eating — a timer runs over the bowl. An egg is less filling than meat.",
+"Ты добавил яйцо в миску. Дракончик кушает дальше.":"You added an egg to the bowl. The little dragon keeps eating.",
+"В миске уже много еды. Дай дракончику доесть.":"There is already plenty of food in the bowl. Let the little dragon finish eating.",
+"Он поел, но ещё голоден и сонный. Нужно ещё еды: мяса или яиц.":"It ate, but it is still hungry and sleepy. It needs more food: meat or eggs.",
+"Миска пустая. Накидай в неё мяса или положи яйцо — дракончик подойдёт и будет кушать, над миской пойдёт таймер. Еды у тебя нет: мясо добывай у лесных зверей или покупай на рынке, яйца несут курочки во дворе.":"The bowl is empty. Put meat or an egg in it and the little dragon will come and eat, with a timer over the bowl. You have no food: get meat from forest beasts or buy it at the market, and hens in the yard lay eggs.",
+". Они в сумке: можно покормить дракона или продать на рынке.":". They are in your bag: you can feed your dragon or sell them at the market.",
+"🐔 Курочки несут яйца в курятнике. Яйца можно продать на рынке, а яйцом можно покормить дракона — сытости от яйца меньше, чем от мяса. В лавке еды живут ещё курочки на продажу.":"🐔 Hens lay eggs in the coop. Eggs can be sold at the market, and you can feed an egg to your dragon — an egg is less filling than meat. More hens wait for buyers at the food stall.",
+"🥚 Миска · ест":"🥚 Bowl · eating",
+"Еда уже в миске, дракончик кушает. Подожди, пока доест.":"Food is already in the bowl and the little dragon is eating. Wait until it finishes."
 });
 const I18N_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
 const I18N_RES=I18N_KEYS.map(k=>new RegExp((/^[А-Яа-яЁё]/.test(k)?'(?<![А-Яа-яЁё])':'')+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/[А-Яа-яЁё]$/.test(k)?'(?![А-Яа-яЁё])':''),'g'));
@@ -1142,7 +1161,7 @@ function ensureYard(){if(!S)return;
 function collectEggs(){ensureYard();sfxCluck();
   if(S.yardEggs<1){say('Курочки','Яиц пока нет. Курочки несут со временем, загляни во двор чуть позже.');return;}
   if(!canCarry(S.yardEggs*ITEM_WEIGHTS.eggs)){say('Курочки','Сумка переполнена по весу. Продай или выбрось что-нибудь тяжёлое.');return;}const n=S.yardEggs;S.eggs+=n;S.yardEggs=0; // collecting does not reset the laying timer
-  say('Яйца','🥚 Собрано яиц: '+n+'. Они в сумке, продать можно на рынке.');
+  say('Яйца','🥚 Собрано яиц: '+n+'. Они в сумке: можно покормить дракона или продать на рынке.');
   toast('🥚 Собрано яиц: '+n);refresh();}
 function chickensTalk(){ensureYard();sfxCluck();
   say('Курочки','Курочек во дворе: '+S.chickens+' из '+CHICKENS_MAX+'. Яиц ждёт в курятнике: '+S.yardEggs+'. Они несут яйца со временем: собирай кнопкой «Собрать яйца», продавай на рынке. Чем больше курочек, тем немножко быстрее яйца. Курочек можно приобрести на рынке, в лавке еды, но во дворе помещается шесть курочек. Разводить курочек будем дальше.');}
@@ -1293,22 +1312,36 @@ const QUESTS=[
  {text:'Теперь ты готов в бой. Иди подальше, глубже в лес, и собери 3 трофея вперемешку: хвосты крыс, бивни кабанов, клыки волков, а с монстрика — коготь. Падают они не с каждого зверя, придётся постараться. Принесёшь мне — дам золото.',goal:'trophy',need:3,reward:'золото',from:'mage',handIn:'mage'},
  {text:'Зайди в городе к лекарю. У неё к тебе дело, она сама всё расскажет.',goal:'visitHealer',need:1,reward:'банка здоровья',from:'mage',handIn:'healer'},
  {text:'Мне нужны редкие травы, они растут только в самой чаще леса. Собери 3 пучка и принеси мне, в город. Осторожно: в чаще звери злее.',goal:'rareHerb',need:3,reward:'монеты и банка здоровья',from:'healer',handIn:'healer'},
- {text:'Ты и дракон — настоящая пара. Продолжайте приключения, корми дракона и береги его. Небесный утёс подождёт: оседлать дракона ты сможешь ещё не скоро.',goal:'none',need:999,reward:'—',from:'mage',handIn:'mage'}];
+ {text:'Ты и дракон — настоящая пара. Продолжайте приключения, корми дракона и береги его. Небесный утёс подождёт: оседлать дракона ты сможешь, когда он вырастет до 10 уровня.',goal:'none',need:999,reward:'—',from:'mage',handIn:'mage'}];
 function questGiverName(q){return q&&(q.from==='healer'||q.handIn==='healer')?'лекарь':'маг';}
 let S=null, loc='room', ws=null, myId=null, roomId=null, roomPlayers=[], roomMobs=[], roomRes=[], roomWarnings=[], roomBattles=[], roomChests=[], roomDrops=[], presenceList=[];
 const battleCircleArmed=new Set(); // battles whose orange circle I am outside of: stepping in joins
 let travel=null, gather=null, pendingChest=null, pendingAttack=null; // mobId clicked from afar: walk up close first, battle only point-blank
 // locations are stepped: you can only walk to a neighbour, and the road takes time
-const ROUTES={room:{city:30,yard:10},yard:{room:10},city:{room:30,tavern:10,market:15,forest:30},tavern:{city:10},market:{city:15},
-  forest:{city:30,forest2:20,cave:25,sky:30},forest2:{forest:20,forest3:20},
-  forest3:{forest2:20},cave:{forest:25,dungeon1:15},
-  dungeon1:{cave:15,dungeon2:15},dungeon2:{dungeon1:15,dungeon3:15},
-  dungeon3:{dungeon2:15},sky:{forest:30}};
+// no road takes longer than five seconds any more: the longest
+// hops (home-city, city-forest, forest-crag) are five, short ones two
+const TRAVEL_MAX_SECONDS=5;
+const ROUTES={room:{city:5,yard:2},yard:{room:2},city:{room:5,tavern:2,market:3,forest:5},tavern:{city:2},market:{city:3},
+  forest:{city:5,forest2:3,cave:4,sky:5},forest2:{forest:3,forest3:3},
+  forest3:{forest2:3},cave:{forest:4,dungeon1:3},
+  dungeon1:{cave:3,dungeon2:3},dungeon2:{dungeon1:3,dungeon3:3},
+  dungeon3:{dungeon2:3},sky:{forest:5}};
+// The Sky Crag is reached by riding the dragon, and a small dragon
+// cannot be ridden: the crag opens only at dragon level 10 (the
+// same level the saddle and the big yard nest wait for). Every way
+// in asks skyBlockText(): the location list, the map exit circle,
+// hotspots, a restored save and the server all refuse the same way.
+const SKY_DRAGON_LEVEL=10;
+function skyLevelText(){return '☁️ На Небесный утёс пока нельзя: дракон ещё маленький, его нельзя оседлать. Нужен дракон 10 уровня, а твой пока '+(S&&S.dragon?S.dragon.level:1)+' уровня. Когда вырастет до 10 уровня, он сможет поднять тебя на утёс.';}
+function skyBlockText(){
+  if(!S||!S.dragon||S.dragon.level<SKY_DRAGON_LEVEL)return skyLevelText();
+  if(!(S.dragon.awake&&S.dragon.accompany))return '☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.';
+  return null;}
 const ROUTE_HINT={room:'сначала домой',yard:'через дом, потом на задний двор',city:'через город',market:'через город, потом на рынок',
   tavern:'через город, потом в таверну за лекарем',forest:'через город, потом в лес',forest2:'через лес, потом глубже в лес',
   forest3:'через лес и глубже в лес, потом в чащу',cave:'через лес, потом в пещеру',
   dungeon1:'через пещеру, потом вниз в подземелье',dungeon2:'через первый этаж подземелья, потом ниже',
-  dungeon3:'через второй этаж подземелья, потом ещё ниже',sky:'через лес, потом на драконе на утёс'};
+  dungeon3:'через второй этаж подземелья, потом ещё ниже',sky:'через лес, потом на драконе на утёс (нужен дракон 10 уровня)'};
 const WORLD_W=3200,WORLD_H=1600; // interactive map twice as big again: room to spread out
 const MOB_AGGRO_R=82; // dungeon monsters notice you from farther
 function aggroR(){return isDungeonLoc(loc)?98:MOB_AGGRO_R;} // true attack radius: the red ring is drawn at exactly this radius
@@ -1614,7 +1647,7 @@ const HINTS=[
  {id:'dungeon',when:()=>isDungeonLoc(loc),
   text:'🏰 Подземелье — лабиринт: каменные стены, двери налево и направо, в конце лестница вниз на следующий этаж. Чем ниже, тем сильнее монстры и лучше добыча. Дракон ждёт у входа.'},
  {id:'sky',when:()=>loc==='sky',
-  text:'☁️ На Небесном утёсе растёт дракон. Сюда пешком не попасть, только на сытом драконе.'},
+  text:'☁️ На Небесном утёсе растёт дракон. Сюда пешком не попасть, только на сытом драконе 10 уровня: маленького дракона ещё нельзя оседлать.'},
  {id:'gather',when:()=>!LOCS[loc].safe,
   text:'🌸 Цветы, грибы и кристаллы растут только на интерактивной карте. Сбор занимает время, крутится кружочек, редкая находка собирается дольше.'},
  {id:'exits',when:()=>!LOCS[loc].safe,
@@ -1628,7 +1661,7 @@ const HINTS=[
  {id:'dragonHome',when:()=>loc==='yard'&&S.dragon.hunger>=35,
   text:'🐉 Пока дракон маленький, он живёт дома, у миски. Большое гнездо во дворе ждёт: после 10 уровня дракон вырастет большим и поселится там.'},
  {id:'yardChickens',when:()=>loc==='yard',
-  text:'🐔 Курочки несут яйца в курятнике. Яйца можно продать на рынке, а в лавке еды живут ещё курочки на продажу.'},
+  text:'🐔 Курочки несут яйца в курятнике. Яйца можно продать на рынке, а яйцом можно покормить дракона — сытости от яйца меньше, чем от мяса. В лавке еды живут ещё курочки на продажу.'},
  {id:'city',when:()=>loc==='city',
   text:'🏘 В городе спокойно: у лекаря пахнет травами и банками здоровья, страж следит за дорогой к лесу, а старейшина знает старые истории о драконах.'},
  {id:'market',when:()=>loc==='market',
@@ -1925,7 +1958,7 @@ function newSave(nick,app){
   // one or two strong talents, rest modest: feels individual, never shown as numbers
   const keys=Object.keys(talents).sort(()=>Math.random()-0.5);
   talents[keys[0]]=rnd(0.85,1);if(Math.random()<0.6)talents[keys[1]]=rnd(0.7,0.95);
-  return{nick,app,level:1,xp:0,hp:100,coins:60,meat:2,herb:0,mushroom:0,flower:0,crystal:0,apple:0,eggs:0,ratTail:0,claw:0,boarTusk:0,wolfFang:0,rareHerb:0,parcel:0,questVersion:2,chickens:1,yardEggs:0,lastEggAt:Date.now(),bowlMeat:0,bowlEatUntil:0,coldBoxMeat:0,sword:false,swordPlus:0,swordDur:100,gearDur:{},gearMigrated:true,
+  return{nick,app,level:1,xp:0,hp:100,coins:60,meat:2,herb:0,mushroom:0,flower:0,crystal:0,apple:0,eggs:0,ratTail:0,claw:0,boarTusk:0,wolfFang:0,rareHerb:0,parcel:0,questVersion:2,chickens:1,yardEggs:0,lastEggAt:Date.now(),bowlMeat:0,bowlEatUntil:0,bowlFood:[],coldBoxMeat:0,sword:false,swordPlus:0,swordDur:100,gearDur:{},gearMigrated:true,
     armor:{},dragonGear:{},shield:null,bagShields:[],healthJar:0,rings:[null,null,null],bagRings:[],quest:0,questCount:0,questState:'none',loc:'room',
     dragon:{colorId:def.id,level:1,xp:0,hp:100,hunger:25,bond:0,awake:false,accompany:false,talents,name:''},
     stats:{forestWin:0,caveWin:0,skyWin:0}};
@@ -2209,7 +2242,7 @@ function itemDetailHTML(it,allowDrop){ // dropping is only from your own bag, ne
 function bagEntries(){
   ensureGear();ensureRings();ensureQuestItems();const out=[];
   const stack=[['meat','🍖','Мясо','сытость дракона: нажми мясо в сумке и покорми дракона где угодно, дома можно из миски. Мясо тяжёлое, лишнее храни дома в холодном магическом шкафчике','item-meat'],
-   ['eggs','🥚','Яйца','продать на рынке','item-egg'],['herb','🌿','Травы','продать на рынке','item-herb'],
+   ['eggs','🥚','Яйца','покормить дракона: сытости меньше, чем от мяса; или продать на рынке','item-egg'],['herb','🌿','Травы','продать на рынке','item-herb'],
    ['mushroom','🍄','Грибы','продать на рынке','item-mushroom'],['flower','🌸','Цветы','продать на рынке','item-flower'],
    ['crystal','💎','Кристаллы','продать в лавке для дракона','item-crystal'],
    ['ratTail','🐀','Хвосты крыс','трофей: маг даст за трофеи золото','item-rat-tail'],
@@ -2221,8 +2254,8 @@ function bagEntries(){
   stack.forEach(a=>{if(S[a[0]]>0)out.push({key:a[0],ico:a[1],name:a[2],count:S[a[0]],desc:a[3],
     img:'assets/'+a[4]+'.webp?v=batch29',
     weight:Math.round(S[a[0]]*ITEM_WEIGHTS[a[0]]*10)/10,
-    actionLabel:a[0]==='meat'?'Покормить дракона':null,
-    action:a[0]==='meat'?()=>feedDragonFromBag():null});});
+    actionLabel:(a[0]==='meat'||a[0]==='eggs')?'Покормить дракона':null,
+    action:a[0]==='meat'?()=>feedDragonFromBag():a[0]==='eggs'?()=>feedEggFromBag():null});});
   if(S.healthJar>0)out.push({key:'healthJar',ico:'❤️',img:'assets/health-jar.webp',name:'Банка здоровья',count:S.healthJar,
     desc:'лечит тебя или дракона полностью',weight:Math.round(S.healthJar*ITEM_WEIGHTS.healthJar*10)/10,
     actionLabel:'Использовать',action:()=>$('healOverlay').classList.remove('hidden')});
@@ -2749,31 +2782,32 @@ function buildLocList(){
   Object.entries(ROUTES[loc]||{}).forEach(([id,secs])=>{
     const l=LOCS[id];if(!l)return;
     const b=document.createElement('button');b.className='locBtn';b.dataset.loc=id;
-    b.innerHTML='<img src="'+l.img+'" alt=""><span>'+l.name+'</span><span class="locMeta">🚶 '+(S&&S.cheatSpeed?0:secs)+' сек</span>';
+    const skyLocked=id==='sky'&&(!S||!S.dragon||S.dragon.level<SKY_DRAGON_LEVEL);
+    b.innerHTML='<img src="'+l.img+'" alt=""><span>'+l.name+'</span><span class="locMeta">'+(skyLocked?'🔒 нужен дракон 10 ур.':'🚶 '+(S&&S.cheatSpeed?0:secs)+' сек')+'</span>';
     b.disabled=!!travel||!!battle;
     b.onclick=()=>requestTravel(id);el.appendChild(b);});
 }
 function requestTravel(id){
   if(recoveryLeft()>0){const l=Math.ceil(recoveryLeft());toast('💫 Сначала восстановись после падения: осталось '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0'));showRecovery();return;}
   if(battle||travel||id===loc)return;
+  if(id==='sky'){const skyBlock=skyBlockText();if(skyBlock){toast(skyBlock);return;}} // small dragon cannot be ridden yet
   const secs=ROUTES[loc]&&ROUTES[loc][id];
   if(!secs){toast('Сюда напрямую нельзя: '+ROUTE_HINT[id]+'. Локации идут ступенчато.');return;}
-  if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');return;}
   if(isNoDragonLoc(id)&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
   if(id!=='room'&&id!=='yard'&&S.dragon.accompany&&dragonHungerGraceExpired()){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Дракон совсем проголодался и улетел домой спать. Покорми его мясом.');}
   if(S.cheatSpeed){ // /speed: no seconds on the road, arrive at once
     gather=null;$('gatherRing').classList.add('hidden');aggro=null;
     sendWS({t:'travelChase',seconds:0});arriveLoc(id,loc);return;}
-  let dur=secs;
+  let dur=Math.min(TRAVEL_MAX_SECONDS,secs); // never longer than five seconds
   if(S.dragon.accompany)dur*=1-S.dragon.talents.travel*0.3;
   dur*=1-ringBonus('wind')*0.04; // hidden travel talent, felt not shown
-  // first 5-7 seconds of the road are a chase window only when a
+  // the first seconds of the road are a chase window only when a
   // monster's red ring had already touched you on the interactive
   // map before departure; merely close monsters do not chase, and
   // stepping to another location starts no battle by itself
   const touched=!LOCS[loc].safe&&roomMobs.some(m=>!m.inBattle&&
     Math.hypot(m.x-pos.x,m.y-pos.y)<aggroR());
-  const chaseWindow=touched?rnd(5,7):0;
+  const chaseWindow=touched?Math.min(dur,rnd(2,3)):0; // the chase fits inside the short road
   sfxTravel();travel={from:loc,to:id,dur,left:dur,elapsed:0,chaseWindow};
   if(!chaseWindow)aggro=null; // a running countdown continues into the chase
   if(chaseWindow)sendWS({t:'travelChase',seconds:chaseWindow});
@@ -2834,7 +2868,12 @@ function buildHotspots(){
 window.addEventListener('resize',()=>{if(S){layoutSceneImage();if(!battle)buildHotspots();}});
 function goLoc(id){requestTravel(id);}
 function arriveLoc(id,from,keepPos){
-  if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');return;}
+  if(id==='sky'){const skyBlock=skyBlockText();
+    if(skyBlock){toast(skyBlock);
+      // a restored save on the crag with a small dragon lands back
+      // in the forest instead of a scene that never builds
+      if(!from)arriveLoc('forest','sky');
+      return;}}
   if(isNoDragonLoc(id)&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
   if(id!=='room'&&id!=='yard'&&S.dragon.accompany&&dragonHungerGraceExpired()){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Дракон совсем проголодался и улетел домой спать. Покорми его мясом.');}
   loc=id;S.loc=id;pruneAmbientLines();pos=(keepPos&&isFinite(keepPos.x)&&isFinite(keepPos.y))?{x:clamp(keepPos.x,24,WORLD_W-24),y:clamp(keepPos.y,32,WORLD_H-24)}:entranceSpawn(id,from); // reload/reconnect: stay on your spot
@@ -2864,7 +2903,7 @@ function arriveLoc(id,from,keepPos){
     dungeon3:'Самая глубь подземелья. Здесь темно, холодно и очень тихо — тишина перед чем-то большим.',
     sky:'Ветер гуляет над облаками, сакуры роняют лепестки, а внизу далеко-далеко зеленеет лес.'};
   say(LOCS[id].name,greet[id]);
-  sendWS({t:'loc',loc:id,from:from||null,x:pos.x,y:pos.y});save();
+  sendWS({t:'loc',loc:id,from:from||null,x:pos.x,y:pos.y,dragonLevel:S.dragon.level});save();
   refresh();
 }
 function talkMage(){
@@ -2884,31 +2923,63 @@ function talkMage(){
 }
 // Interactive bowl at home: it starts empty (empty-bowl.webp). Put
 // meat in and the meat picture appears in the bowl (meat-bowl.webp);
-// the little dragon eats it over a visible timer ring over the bowl,
-// and only when he finishes does the fullness arrive. More meat can
-// be added while he eats, it queues behind the current piece.
+// an egg in the bowl is the egg picture over the empty bowl. The
+// little dragon eats over a visible timer ring over the bowl, and
+// only when he finishes does the fullness arrive. More food can be
+// added while he eats, it queues behind the current piece. An egg
+// feeds him too, but it is much less filling than meat.
 const BOWL_EAT_MS=6000; // one piece of meat takes six seconds to eat
+const MEAT_HUNGER=38,EGG_HUNGER=14; // an egg fills far less than meat
+const BOWL_FOOD={meat:{hunger:MEAT_HUNGER,hp:18,bond:0.7,eatMs:BOWL_EAT_MS},
+  egg:{hunger:EGG_HUNGER,hp:6,bond:0.3,eatMs:4000}}; // egg: quicker, lighter
 function ensureBowl(){if(!S)return;
   if(!(S.bowlMeat>0))S.bowlMeat=0;S.bowlMeat=Math.min(3,Math.floor(S.bowlMeat));
+  // bowlFood is the queue of pieces ('meat'/'egg'); bowlMeat stays
+  // as its length so old saves (meat only, no queue) keep working
+  if(!Array.isArray(S.bowlFood))S.bowlFood=Array(S.bowlMeat).fill('meat');
+  S.bowlFood=S.bowlFood.filter(k=>BOWL_FOOD[k]).slice(0,3);
+  if(S.bowlFood.length!==S.bowlMeat){
+    if(S.bowlFood.length)S.bowlMeat=S.bowlFood.length;
+    else S.bowlFood=Array(S.bowlMeat).fill('meat');}
   if(!(S.bowlEatUntil>0))S.bowlEatUntil=0;
-  if(S.bowlMeat>0&&!S.bowlEatUntil)S.bowlEatUntil=Date.now()+BOWL_EAT_MS*S.bowlMeat;}
+  if(S.bowlMeat>0&&!S.bowlEatUntil)S.bowlEatUntil=Date.now()+bowlQueueMs();}
+function bowlQueueMs(){return (S.bowlFood||[]).reduce((n,k)=>n+BOWL_FOOD[k].eatMs,0);}
+function bowlQueuedHunger(){ensureBowl();
+  return S.bowlFood.reduce((n,k)=>n+BOWL_FOOD[k].hunger,0);}
+function bowlCurrentFood(){ensureBowl();return S.bowlFood[0]||null;}
+function bowlPieceLeftMs(){ensureBowl();if(!S||!S.bowlMeat)return 0;
+  const first=BOWL_FOOD[S.bowlFood[0]].eatMs;
+  return clamp(S.bowlEatUntil-(bowlQueueMs()-first)-Date.now(),0,first);}
 function bowlEating(){ensureBowl();return S&&S.bowlMeat>0;}
-function bowlSecondsLeft(){ensureBowl();if(!S||!S.bowlMeat)return 0;
-  return Math.max(0,Math.ceil((S.bowlEatUntil-(S.bowlMeat-1)*BOWL_EAT_MS-Date.now())/1000));}
+function bowlSecondsLeft(){return Math.max(0,Math.ceil(bowlPieceLeftMs()/1000));}
 function bowlLabel(){ensureBowl();
-  return bowlEating()?'🍖 Миска · ест · '+bowlSecondsLeft()+' сек':'🍖 Миска пустая';}
+  return bowlEating()?(bowlCurrentFood()==='egg'?'🥚 Миска · ест · ':'🍖 Миска · ест · ')+bowlSecondsLeft()+' сек':'🍖 Миска пустая';}
 function finishBowlPiece(){
-  S.bowlMeat--;if(S.bowlMeat<=0){S.bowlMeat=0;S.bowlEatUntil=0;}
-  S.dragon.hunger=clamp(S.dragon.hunger+38,0,100);S.dragon.bond+=0.7;
-  S.dragon.hp=clamp(S.dragon.hp+18,0,dragonMaxHp());
+  const food=BOWL_FOOD[S.bowlFood.shift()||'meat'];
+  S.bowlMeat=S.bowlFood.length;if(S.bowlMeat<=0){S.bowlMeat=0;S.bowlEatUntil=0;}
+  S.dragon.hunger=clamp(S.dragon.hunger+food.hunger,0,100);S.dragon.bond+=food.bond;
+  S.dragon.hp=clamp(S.dragon.hp+food.hp,0,dragonMaxHp());
   if(S.dragon.hunger>=35){S.dragon.awake=true;
     if(!bowlEating())say('Дракон',S.dragon.accompany?'Ням-ням! Дракон сыт, бодрый и подпрыгивает рядом!':'Ням-ням! Дракон проснулся, потянулся крыльями и подпрыгивает — готов! Дома можно взять его с собой.');}
-  else if(!bowlEating())say('Дракон','Он поел, но ещё голоден и сонный. Нужно ещё мяса.');
+  else if(!bowlEating())say('Дракон','Он поел, но ещё голоден и сонный. Нужно ещё еды: мяса или яиц.');
   questProgress('feed',1);}
+function putFoodInBowl(kind){ // one piece from the bag into the bowl queue
+  ensureBowl();updateBowl();
+  if(S.bowlMeat>=3){say('Миска','В миске уже много еды. Дай дракончику доесть.');return false;}
+  if(S.dragon.hunger+bowlQueuedHunger()>=100){say('Дракон','Он сыт, доволен и мурлычет. Больше не надо.');return false;}
+  const wasEating=bowlEating();
+  if(kind==='egg')S.eggs--;else S.meat--;
+  S.bowlFood.push(kind);S.bowlMeat=S.bowlFood.length;
+  S.bowlEatUntil=wasEating?S.bowlEatUntil+BOWL_FOOD[kind].eatMs:Date.now()+BOWL_FOOD[kind].eatMs;
+  S.dragon.awake=true; // he wakes and comes to the bowl to eat
+  say('Миска',kind==='egg'
+    ?(wasEating?'Ты добавил яйцо в миску. Дракончик кушает дальше.':'Ты положил яйцо в миску. Дракончик подошёл и кушает — над миской идёт таймер. Сытости от яйца меньше, чем от мяса.')
+    :(wasEating?'Ты добавил ещё мяса в миску. Дракончик кушает дальше.':'Ты накидал мяса в миску. Дракончик подошёл и кушает — над миской идёт таймер.'));
+  refresh();return true;}
 let bowlLabelTick=0;
 function updateBowl(){
   if(!S)return;ensureBowl();let changed=false;
-  while(S.bowlMeat>0&&Date.now()>=S.bowlEatUntil-(S.bowlMeat-1)*BOWL_EAT_MS){
+  while(S.bowlMeat>0&&bowlPieceLeftMs()<=0){
     finishBowlPiece();changed=true;}
   if(changed)refresh();
   else if(bowlEating()&&loc==='room'&&Date.now()-bowlLabelTick>400){
@@ -2971,27 +3042,36 @@ function feedDragonFromBag(){ // tap the meat in the bag: feed him
   if(!S.dragon.accompany&&!battle){toast('🐉 Дракон дома спит. Покорми его дома из миски или возьми с собой, когда проснётся.');return;}
   if(S.dragon.hunger>=100){toast('🐉 Он сыт, доволен и мурлычет. Больше не надо.');return;}
   S.meat--;
-  S.dragon.hunger=clamp(S.dragon.hunger+38,0,100);S.dragon.bond+=0.7;
+  S.dragon.hunger=clamp(S.dragon.hunger+MEAT_HUNGER,0,100);S.dragon.bond+=0.7;
   S.dragon.hp=clamp(S.dragon.hp+18,0,dragonMaxHp());S.dragon.awake=true;
   if(battle&&battle.dragon)battle.dragon.hp=clamp(battle.dragon.hp+18,0,battle.dragon.max);
   questProgress('feed',1);
   toast('🍖 Ням-ням! Дракон поел прямо из сумки и доволен.');
   refresh();}
+function feedEggFromBag(){ // tap an egg in the bag: feed him the egg,
+  // wherever he is with you; at home the egg goes into the bowl.
+  // An egg is eaten up and fills him far less than meat.
+  if(!S||!(S.eggs>0)){toast('🥚 Яиц в сумке нет.');return;}
+  if(loc==='room'&&!battle){putFoodInBowl('egg');return;} // at home: the bowl
+  if(!S.dragon.accompany&&!battle){toast('🐉 Дракон дома спит. Покорми его дома из миски или возьми с собой, когда проснётся.');return;}
+  if(S.dragon.hunger>=100){toast('🐉 Он сыт, доволен и мурлычет. Больше не надо.');return;}
+  S.eggs--;
+  S.dragon.hunger=clamp(S.dragon.hunger+EGG_HUNGER,0,100);S.dragon.bond+=0.3;
+  S.dragon.hp=clamp(S.dragon.hp+6,0,dragonMaxHp());S.dragon.awake=true;
+  if(battle&&battle.dragon)battle.dragon.hp=clamp(battle.dragon.hp+6,0,battle.dragon.max);
+  questProgress('feed',1);
+  toast('🥚 Ням-ням! Дракон съел яйцо прямо из сумки. Сытости от яйца меньше, чем от мяса.');
+  refresh();}
 function feedDragon(){
   ensureBowl();updateBowl();
-  if(S.bowlMeat>=3){say('Миска','В миске уже много мяса. Дай дракончику доесть.');return;}
+  if(S.bowlMeat>=3){say('Миска','В миске уже много еды. Дай дракончику доесть.');return;}
   if(S.meat<1){
+    if(S.eggs>0){putFoodInBowl('egg');return;} // no meat: an egg into the bowl
     if(mageMeatNeeded()){say('Миска','Мяса у тебя нет. Поговори с волшебным шаром дома — маг даст мясо для первого квеста.');showMageMenu();return;}
     ensureColdBox();
     if(S.coldBoxMeat>0&&!bowlEating()){say('Миска','Миска пустая. Мясо ждёт в холодном магическом шкафчике под окном: возьми оттуда, сколько сумка держит по весу, и накидай в миску.');openColdBox();return;}
-    say('Миска',bowlEating()?'Мясо уже в миске, дракончик кушает. Подожди, пока доест.':'Миска пустая. Накидай в неё мяса — дракончик подойдёт и будет кушать, над миской пойдёт таймер. Мяса у тебя нет: добывай у лесных зверей или покупай на рынке — оно дорогое, дракон ест хорошо.');return;}
-  if(S.dragon.hunger+S.bowlMeat*38>=100){say('Дракон','Он сыт, доволен и мурлычет. Больше не надо.');return;}
-  const wasEating=bowlEating();
-  S.meat--;S.bowlMeat++;
-  S.bowlEatUntil=wasEating?S.bowlEatUntil+BOWL_EAT_MS:Date.now()+BOWL_EAT_MS;
-  S.dragon.awake=true; // he wakes and comes to the bowl to eat
-  say('Миска',wasEating?'Ты добавил ещё мяса в миску. Дракончик кушает дальше.':'Ты накидал мяса в миску. Дракончик подошёл и кушает — над миской идёт таймер.');
-  refresh();
+    say('Миска',bowlEating()?'Еда уже в миске, дракончик кушает. Подожди, пока доест.':'Миска пустая. Накидай в неё мяса или положи яйцо — дракончик подойдёт и будет кушать, над миской пойдёт таймер. Еды у тебя нет: мясо добывай у лесных зверей или покупай на рынке, яйца несут курочки во дворе.');return;}
+  putFoodInBowl('meat');
 }
 const YARD_DRAGON_LEVEL=10; // foundation: the dragon appears in the yard, big, after level 10; details later
 function dragonNest(){
@@ -3788,11 +3868,12 @@ function sendWS(obj){if(ws&&ws.readyState===1)ws.send(JSON.stringify(obj));}
 function connect(){
   const proto=location.protocol==='https:'?'wss:':'ws:';
   try{ws=new WebSocket(proto+'//'+location.host);}catch(e){$('onlineState').textContent='офлайн';return;}
-  ws.onopen=()=>{$('onlineState').textContent='🟢 онлайн';syncProfile(true);sendWS({t:'loc',loc,x:pos.x,y:pos.y});}; // reconnect keeps your spot on the map
+  ws.onopen=()=>{$('onlineState').textContent='🟢 онлайн';syncProfile(true);sendWS({t:'loc',loc,x:pos.x,y:pos.y,dragonLevel:S&&S.dragon?S.dragon.level:1});}; // reconnect keeps your spot on the map
   ws.onerror=()=>{$('onlineState').textContent='🔴 нет связи, переподключение…';};
   ws.onclose=()=>{$('onlineState').textContent='🔴 нет связи, переподключение…';setTimeout(()=>{if(S)connect();},3000);};
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}
     if(m.t==='welcome')myId=m.id;
+    else if(m.t==='loc'&&m.skyDenied&&loc==='sky'){toast(skyLevelText());arriveLoc('forest','sky');} // server refused the crag too
     else if(m.t==='loc'){roomId=m.room;if(!m.room){roomPlayers=[];roomMobs=[];roomRes=[];roomWarnings=[];roomBattles=[];roomChests=[];roomDrops=[];$('roomInfo').textContent='';}
       if(typeof m.x==='number'&&typeof m.y==='number'){pos={x:m.x,y:m.y};target=null;mapCam.snap=true;}
       (m.chat||[]).forEach(addChat);presenceList=m.players||[];drawPresence();
@@ -4328,12 +4409,15 @@ function drawScene(){
       c.fillStyle='#dff4ff';c.font=(10+(i%3)*4)+'px system-ui';
       c.fillText('❄',fx,fy);c.restore();}
     c.textAlign='left';
-    // the bowl is a picture either way: empty until meat is put in,
-    // then the meat picture, with an eating timer ring over it
-    drawPictureRect(c,bowlEating()?'meat-bowl':'empty-bowl',616-38,486-52,76,52); // empty and full bowl: exactly the same size
+    // the bowl is a picture either way: empty until food is put in,
+    // then the meat picture, or the egg picture in the empty bowl,
+    // with an eating timer ring over it
+    const bowlFoodNow=bowlCurrentFood();
+    drawPictureRect(c,bowlFoodNow==='meat'?'meat-bowl':'empty-bowl',616-38,486-52,76,52); // empty and full bowl: exactly the same size
+    if(bowlFoodNow==='egg')drawItemImg(c,'item-egg',616,458,36,false); // the egg itself, a picture file
     if(bowlEating()){
-      const leftMs=clamp(S.bowlEatUntil-(S.bowlMeat-1)*BOWL_EAT_MS-Date.now(),0,BOWL_EAT_MS);
-      const done=1-leftMs/BOWL_EAT_MS,bx=616,by=404;
+      const pieceMs=BOWL_FOOD[bowlFoodNow].eatMs;
+      const done=1-bowlPieceLeftMs()/pieceMs,bx=616,by=404;
       c.fillStyle='#ffffffd9';c.beginPath();c.arc(bx,by,27,0,7);c.fill();
       c.strokeStyle='#e3d3ee';c.lineWidth=6;c.beginPath();c.arc(bx,by,21,0,7);c.stroke();
       c.strokeStyle='#c96a9a';c.lineCap='round';c.beginPath();
@@ -4343,7 +4427,8 @@ function drawScene(){
       c.font='13px system-ui';c.fillStyle='#c96a9a';
       c.fillText('ням-ням',bx+26,by-8+Math.sin(t*5)*3);
       if(S.bowlMeat>1){c.font='bold 13px system-ui';c.fillStyle='#8a6a1f';
-        c.fillText('🍖 ×'+S.bowlMeat,bx-52,by+4);}
+        const meatN=S.bowlFood.filter(k=>k==='meat').length,eggN=S.bowlMeat-meatN;
+        c.fillText((meatN?'🍖 ×'+meatN:'')+(meatN&&eggN?'  ':'')+(eggN?'🥚 ×'+eggN:''),bx-64,by+4);}
     }
     if(S.dragon.level<YARD_DRAGON_LEVEL){
       const eating=bowlEating();
@@ -4555,7 +4640,7 @@ function drawMapExits(c,t,front){
       c.beginPath();c.arc(e.x,e.y,pu,0,7);c.stroke();c.setLineDash([]);
       c.font='34px system-ui';c.textAlign='center'; // bouncing arrow over the path end
       c.fillText('⬇',e.x,e.y-pu-16+Math.sin(t*3.4+e.x)*7);c.textAlign='left';
-      namePill(c,e.label,e.x,e.y+pu+30,false);
+      namePill(c,e.to==='sky'&&(!S||!S.dragon||S.dragon.level<SKY_DRAGON_LEVEL)?'🔒 ☁️ На утёс · дракон 10 ур.':e.label,e.x,e.y+pu+30,false); // the crag exit says why it is locked
       c.restore();
     }
   });

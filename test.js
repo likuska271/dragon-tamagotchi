@@ -51,7 +51,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('Дракон ранен и улетел домой')&&html.includes('монстры бьют и его тоже'));
   ok('chase only if red ring already touched before departure',
     html.includes('const touched=!LOCS[loc].safe&&roomMobs.some')&&
-    html.includes('const chaseWindow=touched?rnd(5,7):0')&&
+    html.includes('const chaseWindow=touched?Math.min(dur,rnd(2,3)):0')&&
     html.includes("sendWS({t:'travelChase',seconds:chaseWindow})")&&
     html.includes('Монстры догнали тебя и прервали дорогу')&&
     html.includes('red ring had already touched you'));
@@ -63,7 +63,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('Object.entries(ROUTES[loc]||{})')&&!html.includes('Object.entries(LOCS).forEach'));
   ok('deeper forest levels with stronger creatures and better loot',
     html.includes("forest2:{name:'🌲🌲 Глубже в лес'")&&html.includes("forest3:{name:'🌲🌲🌲 Чаща леса'")&&
-    html.includes('forest:{city:30,forest2:20')&&html.includes('forest2:{forest:20,forest3:20}')&&
+    html.includes('forest:{city:5,forest2:3')&&html.includes('forest2:{forest:3,forest3:3}')&&
     html.includes('LOC_DEPTH')&&html.includes('dungeon is genuinely hard'));
   ok('dungeon labyrinth floors, doors, stairs down',
     html.includes("dungeon1:{name:'🏰 Подземелье · 1 этаж'")&&
@@ -152,13 +152,13 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('S.dragon.level<YARD_DRAGON_LEVEL')&&html.includes('drawDragon(c,eating?672:740,502,0.66'));
   ok('backyard from home, dragon lives there, chickens and eggs',
     html.includes("yard:{name:'🌿 Задний двор',img:'assets/yard.webp'")&&
-    html.includes('room:{city:30,yard:10}')&&html.includes('yard:{room:10}')&&
+    html.includes('room:{city:5,yard:2}')&&html.includes('yard:{room:2}')&&
     html.includes('function drawYardLayers')&&html.includes('function ensureYard')&&
     html.includes('function collectEggs')&&html.includes('EGG_INTERVAL_MS=12*60*60*1000')&&html.includes('couple of eggs a day')&&
     html.includes("'chicken-white'")&&html.includes('chickens:1')&&
     html.includes("['🌿 Задний двор',12,90")&&html.includes("['🏠 В дом',50,15")&&
     html.includes("['🥚 Собрать яйца',20,35")&&html.includes('YARD_DRAGON_LEVEL=10')&&
-    html.includes("drawPictureRect(c,bowlEating()?'meat-bowl':'empty-bowl',616-38,486-52,76,52)")&&html.includes('exactly the same size')&&
+    html.includes("drawPictureRect(c,bowlFoodNow==='meat'?'meat-bowl':'empty-bowl',616-38,486-52,76,52)")&&html.includes('exactly the same size')&&
     html.includes('function feedDragon')&&html.includes('BOWL_EAT_MS=6000')&&
     html.includes('bowlMeat:0,bowlEatUntil:0')&&html.includes("'__bowl__'")&&
     html.includes('Миска пустая')&&html.includes('над миской идёт таймер')&&
@@ -172,7 +172,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('home ball/bowl/cold box never linger in the yard')&&
     html.includes('requestAnimationFrame(frame); // schedule first'));
   ok('meat in the home bowl: meat picture, timer ring, dragon dances by the bowl',
-    html.includes("drawPictureRect(c,bowlEating()?'meat-bowl':'empty-bowl'")&&
+    html.includes("drawPictureRect(c,bowlFoodNow==='meat'?'meat-bowl':'empty-bowl'")&&
     html.includes('bowlSecondsLeft()')&&html.includes('dance:eating')&&
     html.includes('meat in the bowl: he dances by it while the timer runs'));
   ok('awake dragon at home draws; reload stays where you were, battle stays battle',
@@ -668,7 +668,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("if(it.key.startsWith('ring:'))return 40;"));
   ok('dragon fed from meat in the bag, not only at home',
     html.includes('function feedDragonFromBag')&&
-    html.includes("actionLabel:a[0]==='meat'?'Покормить дракона'")&&
+    html.includes("actionLabel:(a[0]==='meat'||a[0]==='eggs')?'Покормить дракона'")&&
     html.includes('Дракон поел прямо из сумки'));
   ok('hens max six in yard and shop',
     html.includes('const CHICKENS_MAX=6')&&
@@ -975,11 +975,11 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]}')&&
     html.includes('sky:{forest:[1460,1404]}')&&
     html.includes('entranceSpawn(id,from)')&&html.includes('stay on your spot')&&
-    html.includes("sendWS({t:'loc',loc:id,from:from||null,x:pos.x,y:pos.y})")&&
+    html.includes("sendWS({t:'loc',loc:id,from:from||null,x:pos.x,y:pos.y,dragonLevel:S.dragon.level})")&&
     html.includes('arriveLoc(to,from)')&&html.includes('arriveLoc(id,loc)'));
   { // server puts the rider by the entrance they came from, every pair
     const ent=await client('Вход');
-    ent.ws.send(JSON.stringify({t:'hello',nick:'Вход',level:3,dragonColor:'green'}));
+    ent.ws.send(JSON.stringify({t:'hello',nick:'Вход',level:3,dragonColor:'green',dragonLevel:10})); // crag entrance pair needs a level 10 dragon
     const pairs=[['forest','city',296,800],['forest','forest2',2904,500],
       ['forest2','forest3',2880,650],['cave','dungeon1',2820,760],
       ['dungeon2','dungeon3',2904,940],['sky','forest',1460,1404],
@@ -1205,7 +1205,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     require('fs').existsSync(__dirname+'/assets/npc-innkeeper.webp')&&
     require('fs').existsSync(__dirname+'/assets/tavern-ale.webp')&&
     require('fs').existsSync(__dirname+'/assets/tavern-card-back.webp')&&
-    html.includes("city:{room:30,tavern:10")&&html.includes("tavern:{city:10}")&&
+    html.includes("city:{room:5,tavern:2")&&html.includes("tavern:{city:2}")&&
     html.includes("['🍺 Таверна',32,41,()=>goLoc('tavern')]")&&
     html.includes("['🍺 Хозяин таверны',77,46,()=>openTavern()]")&&
     html.includes('Привет, всадник! Скучаешь?')&&
@@ -1451,6 +1451,49 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     ok('dungeon: two skeleton guards hold the passage onward',
       guards.length===2&&guards.every(g=>g.type==='skeleton'&&g.x>2800));
     cC.ws.send(JSON.stringify({t:'loc',loc:'forest'}));await wait(400);}
+  { // travel capped at five seconds, crag locked until dragon level
+    // 10 everywhere, eggs feed the dragon for less than meat
+    const routesSrc=html.slice(html.indexOf('const ROUTES='),html.indexOf('const ROUTE_HINT='));
+    const routeSecs=[...routesSrc.matchAll(/:(\d+)(?=[,}])/g)].map(m=>+m[1]);
+    ok('every road between locations takes at most five seconds',
+      routeSecs.length>=20&&Math.max(...routeSecs)<=5&&
+      html.includes('const TRAVEL_MAX_SECONDS=5')&&
+      html.includes('let dur=Math.min(TRAVEL_MAX_SECONDS,secs)')&&
+      srvSrc.includes('Math.min(5,+seconds||0)'));
+    ok('sky crag locked until dragon level 10, explained RU/EN',
+      html.includes('const SKY_DRAGON_LEVEL=10')&&
+      html.includes('function skyBlockText()')&&
+      html.includes('дракон ещё маленький, его нельзя оседлать')&&
+      html.includes('still too small to ride')&&
+      html.includes("if(id==='sky'){const skyBlock=skyBlockText();if(skyBlock){toast(skyBlock);return;}}")&&
+      html.includes("if(!from)arriveLoc('forest','sky')")&&
+      html.includes('🔒 нужен дракон 10 ур.')&&
+      html.includes('🔒 ☁️ На утёс · дракон 10 ур.')&&
+      srvSrc.includes('const SKY_DRAGON_LEVEL=10')&&
+      srvSrc.includes("const skyDenied=m.loc==='sky'&&player.dragonLevel<SKY_DRAGON_LEVEL"));
+    const skyKid=await client('Малыш');
+    skyKid.ws.send(JSON.stringify({t:'hello',nick:'Малыш',level:1,dragonColor:'green',dragonLevel:9}));
+    skyKid.ws.send(JSON.stringify({t:'loc',loc:'sky',from:'forest'}));
+    const denied=await waitFor(skyKid,m=>m.t==='loc');
+    ok('server puts a level 9 dragon rider back in the forest, not the crag',
+      !!denied&&denied.loc==='forest'&&denied.skyDenied===true);
+    skyKid.ws.send(JSON.stringify({t:'loc',loc:'sky',from:'forest',dragonLevel:10}));
+    const allowed=await waitFor(skyKid,m=>m.t==='loc'&&m.loc==='sky');
+    ok('server lets a level 10 dragon rider onto the crag',!!allowed&&!allowed.skyDenied);
+    skyKid.ws.close();
+    ok('eggs feed the dragon from bag and bowl, less filling than meat',
+      html.includes('const MEAT_HUNGER=38,EGG_HUNGER=14')&&
+      html.includes('function feedEggFromBag()')&&
+      html.includes("action:a[0]==='meat'?()=>feedDragonFromBag():a[0]==='eggs'?()=>feedEggFromBag():null")&&
+      html.includes("if(loc==='room'&&!battle){putFoodInBowl('egg');return;}")&&
+      html.includes("if(S.eggs>0){putFoodInBowl('egg');return;}")&&
+      html.includes('S.eggs--;')&&
+      html.includes('S.dragon.hunger=clamp(S.dragon.hunger+EGG_HUNGER,0,100)')&&
+      html.includes('сытости меньше, чем от мяса')&&
+      html.includes('less filling than meat')&&
+      html.includes("drawItemImg(c,'item-egg',616,458,36,false)")&&
+      html.includes('bowlFood:[]'));
+  }
   await wait(500);
   dropA.ws.send(JSON.stringify({t:'chat',text:'/money'}));
   dropA.ws.send(JSON.stringify({t:'chat',text:'/rename СекретныйНик'}));
