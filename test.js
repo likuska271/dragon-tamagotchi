@@ -99,7 +99,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('🔮 Маг из шара')&&html.includes('mage speaks from the crystal ball picture')&&
     html.includes('В его стекле дремлет туман')&&
     html.includes('сдай его магу через волшебный шар')&&
-    html.includes('lively:true')&&html.includes('tail wagging'));
+    html.includes('lively:!asleep')&&html.includes('tail wagging')&&html.includes('crystal ball picture standing ON the table')&&html.includes('animated glow'));
   ok('location texts atmospheric, no click instructions',!html.includes('кликай по ним')&&
     !html.includes('Кликни по')&&!html.includes('кликни по')&&!html.includes('Кликай по')&&
     !html.includes('click them')&&!html.includes('Click the crystal ball')&&
@@ -114,13 +114,17 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('ground:508,k:0.62')&&html.includes('342*st.k')&&
     !html.includes('drawLayerSprite(c,stall,st.x,532,342)')&&
     !html.includes('drawNPC(c,0,452-bob,1.02')&&
-    html.includes('if(S.dragon.accompany)')&&html.includes('drawDragon(c,725,500,0.5'));
+    html.includes('S.dragon.level<YARD_DRAGON_LEVEL')&&html.includes('drawDragon(c,752,500,0.5'));
   ok('backyard from home, dragon lives there, chickens and eggs',
     html.includes("yard:{name:'🌿 Задний двор',img:'assets/yard.webp'")&&
     html.includes('room:{city:30,yard:10}')&&html.includes('yard:{room:10}')&&
     html.includes('function drawYardLayers')&&html.includes('function ensureYard')&&
     html.includes('function collectEggs')&&html.includes('EGG_INTERVAL_MS=180000')&&
-    html.includes("'chicken-white'")&&html.includes("'egg-nest'")&&
+    html.includes("'chicken-white'")&&html.includes('chickens:1')&&
+    html.includes("['🌿 Задний двор',12,90")&&html.includes("['🏠 В дом',50,15")&&
+    html.includes("['🥚 Собрать яйца',20,35")&&html.includes('YARD_DRAGON_LEVEL=10')&&
+    html.includes("drawSprite(c,loadSprite('meat-bowl'),616,486")&&
+    !html.includes("['🍖 Миска',62,82")&&
     html.includes('Курочка для заднего двора')&&html.includes("sell('🥚 яйцо','eggs',8)"));
   ok('every picture is a file in assets, no code-drawn pictures',
     !html.includes('function drawRiderCode')&&!html.includes('function drawDragonCode')&&
@@ -177,7 +181,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('dragon home button, curled sleep Zzz, ready hopping',html.includes('function dragonHomeLabel')&&
     html.includes('Оставить дракона дома')&&html.includes('Взять дракона с собой')&&
     html.includes('curled up')&&html.includes('Zzz rising')&&!html.includes('ля-ля-ля')&&!html.toLowerCase().includes('la-la-la')&&html.includes('♫')&&html.includes('♪')&&
-    html.includes('ready:S.dragon.awake'));
+    html.includes('ready:S.dragon.accompany&&!asleep'));
   ok('healer sells health jar with target choice',html.includes('function useHealthJar')&&html.includes("openShop('healer')")&&
     html.includes('id="healDragon"')&&html.includes('Банка здоровья')&&!html.includes('не забывай кормить, всадник'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
