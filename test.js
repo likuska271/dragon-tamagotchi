@@ -99,7 +99,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch16')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch17')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -166,7 +166,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('yard has no home ball, bowl or cold box; they stay in the house',
     !html.slice(html.indexOf('function drawYardLayers'),html.indexOf('function drawScene')).match(/crystal-ball|cold-box|meat-bowl|empty-bowl/)&&
     html.includes("drawSprite(c,loadSprite('crystal-ball'),bx,by")&&
-    html.includes("drawSprite(c,loadSprite('cold-box'),cbx,cby")&&
+    html.includes("const cbx=838,cby=438")&&html.includes('contact shadow under the box')&&
     html.includes('c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,960,540)')&&
     html.includes('home ball/bowl/cold box never linger in the yard')&&
     html.includes('requestAnimationFrame(frame); // schedule first'));
@@ -174,12 +174,17 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("drawPictureRect(c,bowlEating()?'meat-bowl':'empty-bowl'")&&
     html.includes('bowlSecondsLeft()')&&html.includes('dance:eating')&&
     html.includes('meat in the bowl: he dances by it while the timer runs'));
-  ok('awake dragon at home actually draws; reload wakes at home',
+  ok('awake dragon at home draws; reload stays where you were, battle stays battle',
     // regression: lively branch used undefined feetPad, frame threw, dragon invisible
     !html.slice(html.indexOf('function drawDragon'),html.indexOf('function drawMob')).includes('feetPad')&&
     html.includes('shadow right under the feet at home')&&
-    html.includes("loc='room';S.loc='room'; // page reload always wakes you at home")&&
-    !html.includes("loc=S.loc&&LOCS[S.loc]?S.loc:'room'")&&
+    html.includes('reload stays where you were, not home')&&
+    html.includes('arriveLoc(loc,null,fresh?null:S.pos)')&&
+    html.includes('function persistBattle()')&&html.includes('S.battleSave')&&
+    html.includes('refreshed in battle: still in battle until you win or fall')&&
+    html.includes("sendWS({t:'battleJoin',mobId:battle.mobId})")&&
+    html.includes('⚔ Бой продолжается!')&&html.includes('⚔ The battle goes on!')&&
+    html.includes("['__dragonHome__',80,97")&& // label at the very bottom, dragon visible on a phone
     html.includes('try{drawScene();}catch(e)'));
   ok('every picture is a file in assets, no code-drawn pictures',
     !html.includes('function drawRiderCode')&&!html.includes('function drawDragonCode')&&
@@ -228,7 +233,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     !html.includes('perspective lines converging'));
   ok('no battle invitation, orange circle to step into, loot history in chat',
     !html.includes('battleInvite')&&!html.includes('BattleInvite')&&!html.includes('battleJoinBtn')&&
-    html.includes('connect();arriveLoc(loc)')&&
+    html.includes('connect();arriveLoc(loc,null,fresh?null:S.pos)')&&
     html.includes('оранжевый круг')&&html.includes('Приглашений нет')&&
     html.includes('function checkBattleCircles')&&html.includes('function approachBattleCircle')&&
     html.includes('roomBattles')&&html.includes('⚔ БОЙ')&&
@@ -302,7 +307,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
    ok('assets path traversal blocked',trav.status===403||trav.status===404);
    const src=await fetch('http://127.0.0.1:'+PORT+'/server.js');
    ok('server source not public',src.status===404);}
-  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','map-forest.webp','map-cave.webp','map-sky.webp',
+  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','forest-deep.webp','forest-thicket.webp','map-forest-ground.webp','map-cave-ground.webp','map-sky-ground.webp','map-tree-1.webp','map-tree-5.webp','map-rock-1.webp','map-crystal-1.webp','map-sakura-1.webp','map-crystal-sky.webp',
     'market-street.webp','market-merchant-smith.webp','market-merchant-armor.webp','market-merchant-food.webp','market-merchant-dragon.webp',
     'market-stall-smith.webp','market-stall-armor.webp','market-stall-food.webp','market-stall-dragon.webp']){
     const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+a);
@@ -611,15 +616,21 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('equipment slots in rider window clickable with item detail',
     html.includes('function showCharItem')&&html.includes('charItemDetail')&&
     html.includes('EQUIP_SLOTS.find')&&html.includes('нажми на окошко снаряжения'));
-  ok('eggs: pair a day max, old backlog trimmed, no catch-up',
+  ok('eggs: pair waiting max, more hens slightly faster, no catch-up',
     html.includes('YARD_EGGS_MAX=2')&&html.includes('if(S.yardEggs>YARD_EGGS_MAX)S.yardEggs=YARD_EGGS_MAX')&&
-    html.includes('S.lastEggAt=Date.now(); // next egg in 12 hours'));
+    html.includes('function eggIntervalMs(chickens)')&&
+    html.includes('EGG_INTERVAL_MS/(1+0.15*(n-1))')&& // each extra hen +15%
+    html.includes('Чем больше курочек, тем немножко быстрее яйца.')&&
+    html.includes('The more hens, the slightly faster the eggs.')&&
+    html.includes("S.lastEggAt=Date.now(); // next egg after the hens' interval"));
   ok('cold magic cabinet at home: basket under window, lid, sparkles, holds 50 meat',
     html.includes('const COLD_BOX_MAX=50')&&html.includes('function openColdBox')&&
     html.includes('function putColdBox')&&html.includes('function takeColdBox')&&
     html.includes('Холодный магический шкафчик')&&html.includes('assets/cold-box.webp')&&
     require('fs').existsSync('assets/cold-box.webp')&&
-    html.includes("drawSprite(c,loadSprite('cold-box'),cbx,cby,159,false)")&&
+    html.includes('const cbx=838,cby=438,cbH=118')&& // under the window, whole in the picture
+    html.includes('no cropped edge, no absurd big shadow')&&
+    html.includes("['❄️ Холодный магический шкафчик',84,86")&&
     html.includes('snowflakes drifting over the lid'));
   ok('meat is heavy, bag weight limits taking from the cabinet',
     html.includes('meat:2.5')&&html.includes('function coldBoxFit')&&
@@ -688,7 +699,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch16',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch17',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -825,7 +836,10 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     const i=html.indexOf('const MAP_OBSTACLES='),j=html.indexOf('};',i);
     const obs=eval('('+html.slice(i+20,j+1)+')');
     const byLoc={forest:obs.forest,forest2:obs.forest,forest3:obs.forest,cave:obs.cave,sky:obs.sky};
-    const blocked=(loc,x,y,pad=24)=>byLoc[loc].some(o=>{const dx=(x-o[0])/(o[2]+pad),dy=(y-o[1])/(o[3]+pad);return dx*dx+dy*dy<1;});
+    const kindOf=(loc,i)=>loc.startsWith('forest')?(i===0?'pond':'tree'):loc==='cave'?((i===10||i===11)?'pool':i>=12?'crystal':'rock'):(i===5||i===12)?'crystal':'sakura';
+    const blocked=(loc,x,y,pad=24)=>byLoc[loc].some((o,i)=>{const k=kindOf(loc,i);
+      const e=(k==='pond'||k==='pool')?o:[o[0],o[1]+o[3]*0.72,Math.min(72,o[2]*0.30),36]; // trunk/base only
+      const dx=(x-e[0])/(e[2]+pad),dy=(y-e[1])/(e[3]+pad);return dx*dx+dy*dy<1;});
     const exits={forest:[[156,800],[3044,500],[3044,1120],[1600,156]],forest2:[[156,800],[3044,800]],
       forest3:[[156,800]],cave:[[156,800],[3044,800]],sky:[[1600,1444]]};
     const spawns={forest:[1600,800],forest2:[280,800],forest3:[280,800],cave:[1600,800],sky:[1600,800]};
@@ -842,12 +856,24 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
         for(const k of seen){const[cx,cy]=k.split(',').map(Number);
           if(Math.hypot(cx*40+20-e[0],cy*40+20-e[1])<90){hit=true;break;}}
         if(!hit)allReach=false;}}
-    ok('pond, trees, rocks and crystals are solid, spawn and exits free and reachable',
-      blocked('forest',2100,1380)&&blocked('forest',860,710)&&blocked('cave',980,980)&&
-      blocked('sky',1200,1080)&&
+    ok('pond solid whole, trunks solid, crowns walk-behind, exits reachable',
+      blocked('forest',2100,1380)&&!blocked('forest',860,710)&&blocked('forest',860,883)&&
+      blocked('cave',980,980)&&blocked('sky',1200,1080+137)&&
       Object.keys(exits).every(loc=>!blocked(loc,...spawns[loc])&&exits[loc].every(e=>!blocked(loc,...e)))&&
-      allReach&&html.includes('function obstacleCollide()')&&html.includes('slide along the shore'));
+      allReach&&html.includes('function obstacleCollide()')&&html.includes('slide along the shore')&&
+      html.includes('function mapProps(locId)')&&html.includes('translucent behind the tree')&&
+      html.includes('depthQueue.sort')&&html.includes('map-forest-ground')&&
+      html.includes('map-cave-ground')&&html.includes('map-sky-ground')&&
+      html.includes('DUNGEON_PROPS')&&
+      require('fs').readFileSync('server.js','utf8').includes('function inMapSolid'));
   }
+  ok('deeper forest and thicket are their own pictures, bird does not shake',
+    html.includes("img:'assets/forest-deep.webp'")&&html.includes("img:'assets/forest-thicket.webp'")&&
+    !html.includes('brightness(.64)')&&
+    html.includes('phase is stable, never from x')&&
+    html.includes('bird hovers smoothly, no jitter hop')&&
+    !html.includes('Math.sin(sceneT*3.1+e.x)')&&
+    html.includes('soft smooth impact shake, capped'));
   ok('private cheat codes /speed /money /hp handled locally, never sent to world chat',
     html.includes('function runCheatCommand(v)')&&html.includes("cmd==='speed'")&&
     html.includes("cmd==='money'")&&html.includes("cmd==='hp'")&&
@@ -936,8 +962,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('cave:{forest:[296,800],dungeon1:[3004,660]}')&&
     html.includes('dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]}')&&
     html.includes('sky:{forest:[1460,1404]}')&&
-    html.includes('pos=entranceSpawn(id,from)')&&
-    html.includes("sendWS({t:'loc',loc:id,from:from||null})")&&
+    html.includes('entranceSpawn(id,from)')&&html.includes('stay on your spot')&&
+    html.includes("sendWS({t:'loc',loc:id,from:from||null,x:pos.x,y:pos.y})")&&
     html.includes('arriveLoc(to,from)')&&html.includes('arriveLoc(id,loc)'));
   { // server puts the rider by the entrance they came from, every pair
     const ent=await client('Вход');
@@ -1094,7 +1120,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('feetPad')&&html.includes('shadow right under the feet, even mid-lunge')&&
     html.includes('standing: legs together')&&html.includes('little legs go top-top')&&
     html.includes('pose.moving?(pose.t||0)*11:null')&&
-    html.includes('pose.moving&&dead<=0?t*10+x*0.05:null')&&
+    html.includes('pose.moving&&dead<=0&&!fly?t*10+phase:null')&&
     html.includes('moving:meMoving')&&html.includes('moving:pMoving')&&
     html.includes('a.movingUntil=Date.now()+300')&&
     html.includes('function smokeFx(b,x,y,face,n,scale)')&&

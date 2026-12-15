@@ -59,6 +59,19 @@ function mapObstaclesSrv(locId){
   return [];}
 function inMapObstacle(locId,x,y,pad){pad=pad||0;
   return mapObstaclesSrv(locId).some(o=>{const dx=(x-o[0])/(o[2]+pad),dy=(y-o[1])/(o[3]+pad);return dx*dx+dy*dy<1;});}
+// Movement collision is only the trunk/base (pond and pools whole):
+// trees, rocks and crystals are a second layer you can walk behind,
+// same solid ellipses as the client. Spawning still avoids crowns.
+function obstacleKindSrv(locId,i){
+  if(locId==='forest'||locId==='forest2'||locId==='forest3')return i===0?'pond':'tree';
+  if(locId==='cave')return (i===10||i===11)?'pool':(i>=12?'crystal':'rock');
+  if(locId==='sky')return (i===5||i===12)?'crystal':'sakura';
+  return 'rock';}
+function inMapSolid(locId,x,y,pad){pad=pad||0;
+  return mapObstaclesSrv(locId).some((o,i)=>{
+    const kind=obstacleKindSrv(locId,i);
+    const e=(kind==='pond'||kind==='pool')?o:[o[0],o[1]+o[3]*0.72,Math.min(72,o[2]*0.30),36];
+    const dx=(x-e[0])/(e[2]+pad),dy=(y-e[1])/(e[3]+pad);return dx*dx+dy*dy<1;});}
 
 let nextId=1,nextRoom=1;
 const clients=new Map(); // ws -> player
@@ -686,7 +699,7 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
         const dx=prey.x-m.x,dy=prey.y-m.y,d=Math.hypot(dx,dy)||1;
         const step=Math.min(d,9.5); // ~95 px/s, faster than wandering
         const nx=m.x+dx/d*step,ny=m.y+dy/d*step;
-        if(!(isDungeon(room.loc)&&inWall(nx,ny,24))&&!inMapObstacle(room.loc,nx,ny,24)){m.x=nx;m.y=ny;}
+        if(!(isDungeon(room.loc)&&inWall(nx,ny,24))&&!inMapSolid(room.loc,nx,ny,24)){m.x=nx;m.y=ny;} // behind trees is fine, trunk is solid
         m.tx=m.x;m.ty=m.y;continue;}
       m.change-=100;
       const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy)||1,sp=room.loc==='sky'?1.35:1.1; // calm wandering across the bigger world
@@ -694,7 +707,7 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
         if(Math.random()<0.25){m.tx=m.x;m.ty=m.y;m.change=2000+Math.random()*2500;}
         else{let t=zonePoint(m.zone||0);for(let i=0;i<20&&inMapObstacle(room.loc,t.x,t.y,42);i++)t=zonePoint(m.zone||0);m.tx=t.x;m.ty=t.y;m.change=12000+Math.random()*8000;}}
       else{const nx=m.x+dx/d*sp*2.2,ny=m.y+dy/d*sp*2.2;
-        if((isDungeon(room.loc)&&inWall(nx,ny,24))||inMapObstacle(room.loc,nx,ny,24)){m.change=0;} // stone wall, pond or tree: pick another way
+        if((isDungeon(room.loc)&&inWall(nx,ny,24))||inMapSolid(room.loc,nx,ny,24)){m.change=0;} // stone wall, pond or trunk: pick another way
         else{m.x=nx;m.y=ny;}}}
     if(room.players.size)broadcastRoom(room);
   }
