@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Тамагочи-дракон</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/page-fantasy-bg.webp?v=batch26') center/cover fixed,#eaf3e6;color:#463653;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/page-fantasy-bg.webp?v=batch28') center/cover fixed,#eaf3e6;color:#463653;min-height:100vh}
 body::before{content:'';position:fixed;inset:0;background:linear-gradient(160deg,#f7e8f355,#e6f2fb66 55%,#eaf7e955);pointer-events:none;z-index:0}
 #editorWrap,#intro,#game{position:relative;z-index:1}
 button{font:inherit;cursor:pointer;border:2px solid #d9c6a8;border-radius:14px;padding:10px 14px;background:linear-gradient(#fffdf6,#f6ead2),url('assets/ui-texture.webp') center/cover;color:#5b4770;box-shadow:0 3px 0 #c9ae83,0 6px 14px #7a5a9a30;font-weight:700;text-shadow:0 1px #fff}
@@ -32,7 +32,7 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 #sceneCanvas{position:absolute;inset:0;width:100%;height:100%}
 #battleCanvas{position:absolute;inset:0;width:100%;height:100%}
 .hotspot{position:absolute;background:url('assets/ui-texture.webp') center/cover,#fffdf8e0;border:2px solid #e6d3ae;border-radius:99px;padding:4px 10px;font-size:13px;box-shadow:0 4px 14px #0004;z-index:4}
-.hotspot{animation:hotspotFloat 2.6s ease-in-out infinite}.hotspot.invisible{background:transparent;border:0;box-shadow:none;padding:0;animation:none;cursor:pointer;border-radius:24px}.hotspot.invisible{border-radius:50%}.hotspot.invisible{transition:background .18s ease}.hotspot.invisible:hover,.hotspot.invisible:focus-visible{background:radial-gradient(ellipse at center,rgba(255,244,190,.38) 0%,rgba(255,244,190,.22) 38%,rgba(255,244,190,.07) 62%,rgba(255,244,190,0) 80%);box-shadow:none;outline:none;border:0}.hotspot.travel:hover,.hotspot.travel:focus-visible{background:radial-gradient(ellipse at center,rgba(255,238,175,.42) 0%,rgba(255,238,175,.25) 38%,rgba(255,238,175,.08) 62%,rgba(255,238,175,0) 80%);box-shadow:none}.hotspot:hover{background:#fff}@keyframes hotspotFloat{0%,100%{margin-top:0}50%{margin-top:-4px}}
+.hotspot{animation:hotspotFloat 2.6s ease-in-out infinite}.hotspot.invisible{background:transparent;border:0;box-shadow:none;padding:0;animation:none;cursor:pointer;border-radius:24px}.hotspot.invisible{border-radius:50%}.hotspot.invisible{transition:background .18s ease}.hotspot.invisible:hover,.hotspot.invisible:focus-visible{background:radial-gradient(ellipse at center,rgba(255,244,190,.38) 0%,rgba(255,244,190,.22) 38%,rgba(255,244,190,.07) 62%,rgba(255,244,190,0) 80%);box-shadow:none;outline:none;border:0}.hotspot.travel:hover,.hotspot.travel:focus-visible{background:radial-gradient(ellipse at center,rgba(255,238,175,.42) 0%,rgba(255,238,175,.25) 38%,rgba(255,238,175,.08) 62%,rgba(255,238,175,0) 80%);box-shadow:none}.hotspot:hover{background:#fff;transform:translate(-50%,-50%)}.hotspot.invisible:hover,.hotspot.invisible:focus-visible,.hotspot.travel:hover,.hotspot.travel:focus-visible{transform:translate(-50%,-50%)}@keyframes hotspotFloat{0%,100%{margin-top:0}50%{margin-top:-4px}}
 #locTitle{position:absolute;left:14px;top:12px;background:#fffdf8dd;padding:8px 13px;border-radius:99px;font-weight:850;color:#6b4f8f;z-index:3}
 /* interactive map hugs the location picture: minimal gap, slim frame */
 #mapCard{margin-top:6px;padding:10px 12px}
@@ -201,17 +201,25 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 .tavernOppCards{display:flex;gap:8px;justify-content:center;min-height:74px}
 .tavernOppCards img{width:38px;height:60px;object-fit:contain}.tavernOppCards img.used{opacity:.25;filter:grayscale(1)}
 .tavernHand{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:12px 0}.tavernReveal{display:flex;gap:12px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin:12px 0}
-.tavernPlayCard{width:auto;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;text-align:center;background:linear-gradient(#fffdf6,#f6ead2);border:3px solid #c9a13f;border-radius:18px;color:#5b4770}
+.tavernPlayCard{position:relative;width:auto;min-height:164px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:24px 7px 22px;text-align:center;overflow:hidden;background:radial-gradient(circle at 50% 30%,#fffdf6 0,var(--cardBelly,#f6ead2) 48%,var(--cardColor,#e8c37a) 135%);border:3px solid var(--cardDark,#c9a13f);border-radius:18px;color:#5b4770;box-shadow:inset 0 0 0 3px #fffdf688,inset 0 -18px 28px #46365322,0 7px 16px #46365330}
 button.tavernPlayCard{cursor:pointer}
-button.tavernPlayCard:hover{transform:translateY(-4px)}
-.tavernPlayCard img{width:100%;max-width:92px;height:64px;object-fit:contain}
-.tavernPower{background:#7a5a9a;color:#fff;border-radius:99px;padding:2px 12px;font-weight:850}
+button.tavernPlayCard:hover{transform:translateY(-5px) rotate(-.6deg);filter:brightness(1.04)}
+.tavernCardNum{position:absolute;top:5px;left:10px;z-index:2;font-family:Georgia,serif;font-size:27px;font-weight:900;line-height:1;color:var(--cardDark,#7a5a1f);text-shadow:0 1px #fff,0 2px 5px #fff}
+.tavernCardNum.bottom{top:auto;left:auto;right:10px;bottom:5px;transform:rotate(180deg)}
+.tavernDragonFlock{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center;gap:1px;width:100%;min-height:88px}
+.tavernDragonFlock img{height:auto;object-fit:contain;filter:drop-shadow(0 3px 3px #46365344)}
+.tavernDragonFlock img:nth-child(even){transform:scaleX(-1)}
+.tavernDragonFlock.n1 img{width:min(96px,92%)}.tavernDragonFlock.n2 img{width:min(62px,48%)}
+.tavernDragonFlock.n3 img{width:min(52px,48%)}.tavernDragonFlock.n4 img{width:min(46px,48%)}
+.tavernDragonFlock.n5 img{width:min(42px,32%)}.tavernDragonFlock.n6 img{width:min(38px,32%)}
+.tavernDragonFlock.n7 img{width:min(35px,32%)}
+.tavernPlayCard b{background:#fffdf6cc;border:1px solid var(--cardDark,#c9a13f);border-radius:99px;padding:1px 10px;line-height:1.25}
 .tavernCardSlot.empty{width:auto;min-height:150px;border:3px dashed #e3d5f2;border-radius:18px}
 .tavernVs{align-self:center;font-weight:850;color:#7a5a9a}
 .tavernArmWrap{text-align:center}
 #tavernArmCanvas{display:block;margin:6px auto;max-width:82vw;height:auto}
 .tavernArmHit{font-size:19px;padding:15px 26px}
-@media(max-width:620px){.tavernChoices{grid-template-columns:1fr}.tavernHome{align-items:flex-start}.tavernHome img{width:76px;height:96px}.tavernHand{grid-template-columns:repeat(4,minmax(0,1fr))}.tavernPlayCard{min-height:126px;padding:7px 3px}.tavernPlayCard img{height:50px}.tavernCardSlot.empty{min-height:126px}}
+@media(max-width:620px){.tavernChoices{grid-template-columns:1fr}.tavernHome{align-items:flex-start}.tavernHome img{width:76px;height:96px}.tavernHand{grid-template-columns:repeat(4,minmax(0,1fr))}.tavernPlayCard{min-height:142px;padding:21px 3px 19px}.tavernDragonFlock{min-height:76px}.tavernDragonFlock.n1 img{width:82px}.tavernDragonFlock.n7 img{width:min(31px,32%)}.tavernCardSlot.empty{min-height:126px}}
 /* chest and bag side by side, Ultima Online style: drag things
    from one window into the other, no list of rows */
 #storageCard{max-width:1080px}
@@ -233,33 +241,34 @@ button.tavernPlayCard:hover{transform:translateY(-4px)}
 @media(max-width:900px){#layout{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 .side .card{padding:12px 16px}
 #locList{display:flex;gap:8px;flex-wrap:wrap}#locList .locBtn{width:auto;flex:1 1 180px;margin:0}
-#bottomBar{position:sticky;bottom:0;z-index:25;display:grid;grid-template-columns:124px 124px minmax(0,1fr) 104px;gap:14px;align-items:stretch;max-width:1580px;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:url('assets/ui-bottom-panel.webp?v=batch26') center/cover,#7d7466;border-top:4px solid #574f45;box-shadow:0 -8px 28px #46365355}
-/* rider and dragon icons are separate little windows of their own,
-   sitting on the panel with a gap and a shadow, not fused into
-   the site frame */
-.portraitBtn{position:relative;padding:0;overflow:hidden;background:url('assets/ui-texture.webp?v=batch26') center/cover,#fff8ea;border:3px solid #8d7a5c;border-radius:18px;box-shadow:0 10px 22px #2e2a2655,inset 0 0 0 2px #fff8;min-height:184px;color:#463653;transform:translateY(-6px)}
-.portraitBtn:hover{transform:translateY(-8px);filter:brightness(1.04)}
-.portraitBtn .arch{position:absolute;inset:10px 18px 36px;border:2px solid #a98d63;border-radius:40px 40px 8px 8px;overflow:hidden;background:url('assets/page-fantasy-bg.webp?v=batch26') center/cover,#dff2f7;box-shadow:inset 0 0 18px #46365333}
-.portraitBtn canvas,.portraitBtn img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.portraitBtn .pname{position:absolute;left:8px;right:8px;bottom:6px;z-index:4;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#463653;background:#fff8ead9;border:1px solid #c9ae83;border-radius:99px;padding:2px 6px}
+#bottomBar{position:relative;z-index:1; /* inside the page: scrolls away with it, never pinned to the screen */display:grid;grid-template-columns:124px 124px minmax(0,1fr) 104px;gap:14px;align-items:stretch;max-width:1580px;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:url('assets/ui-bottom-panel.webp?v=batch28') center/cover,#7d7466;border-top:4px solid #574f45;box-shadow:0 -8px 28px #46365355}
+/* rider and dragon arch windows are part of the bottom panel
+   picture itself, as they were when she liked them: stone arch
+   frame picture over the portrait, name on its stone plate */
+.portraitBtn{position:relative;padding:0;overflow:visible;background:transparent;border:0;box-shadow:none;min-height:184px;min-width:0;color:#463653}
+.portraitBtn:hover{transform:none;filter:brightness(1.05)}
+.portraitBtn .arch{position:absolute;inset:15px 25px 36px;border:0;border-radius:38px 38px 6px 6px;overflow:hidden;background:url('assets/page-fantasy-bg.webp?v=batch28') center/cover,#dff2f7;box-shadow:inset 0 0 18px #46365333}
+.portraitBtn canvas,.portraitBtn img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
+.portraitBtn .portraitFrame{position:absolute;inset:0;z-index:3;pointer-events:none;background:url('assets/ui-portrait-frame.webp?v=batch28') center bottom/contain no-repeat;filter:drop-shadow(0 5px 7px #2e2a2644)}
+.portraitBtn .pname{position:absolute;left:20px;right:20px;bottom:9px;z-index:4;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#463653;background:transparent;border:0;border-radius:0;padding:2px 4px;text-shadow:0 1px #fff8}
 .vbar{position:absolute;top:48px;bottom:42px;width:8px;border-radius:99px;background:#2e2a26;border:1px solid #d8c9a3;overflow:hidden;z-index:2}
 .vbar i{position:absolute;left:0;right:0;bottom:0;display:block}
-.vbar.left{left:5px;z-index:4}.vbar.right{right:5px;z-index:4}
+.vbar.left{left:7px;z-index:4}.vbar.right{right:7px;z-index:4}
 .vbar.hp i{background:linear-gradient(#7ee787,#2f9e44)}.vbar.mana i{background:linear-gradient(#7cc7ff,#2563eb)}
 .vbar.hunger i{background:linear-gradient(#ffd38a,#f08c2e)}
-.portraitBtn .xpLine{position:absolute;left:20px;right:20px;bottom:31px;z-index:4;height:4px;background:#2e2a26;border-radius:99px;overflow:hidden;z-index:2}
+.portraitBtn .xpLine{position:absolute;left:30px;right:30px;bottom:34px;z-index:4;height:4px;background:#2e2a26;border-radius:99px;overflow:hidden;z-index:2}
 .portraitBtn .xpLine i{display:block;height:100%;background:linear-gradient(90deg,#e8c37a,#f2a65a)}
-.dragonSleep{position:absolute;inset:10px 18px 36px;z-index:2;pointer-events:none}
+.dragonSleep{position:absolute;inset:15px 25px 36px;z-index:2;pointer-events:none}
 .dragonSleep .closedEye{position:absolute;left:27%;top:38%;width:17%;height:9%;border-bottom:3px solid #463653;border-radius:50%;transform:rotate(-8deg);filter:drop-shadow(0 1px 1px #fff)}
 #bottomDragonImg{object-fit:contain;object-position:50% 58%;padding:7px 2px 1px;box-sizing:border-box}
 .dragonSleep .zzz{position:absolute;right:15%;top:10%;font-weight:900;color:#5b4770;text-shadow:0 1px #fff,0 0 8px #fff;animation:zzzFloat 2.6s ease-in-out infinite}
 .dragonSleep .homeLbl{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);background:#463653cc;color:#fff;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800;white-space:nowrap}
 @keyframes zzzFloat{0%,100%{transform:translateY(2px) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
-#bottomBar #chatBox{margin:0;padding:10px 14px;border-radius:14px;min-width:0;background:url('assets/ui-texture.webp?v=batch26') center/cover,#fff8ea;border-color:#8d7a5c}
+#bottomBar #chatBox{margin:0;padding:10px 14px;border-radius:14px;min-width:0;background:url('assets/ui-texture.webp?v=batch28') center/cover,#fff8ea;border-color:#8d7a5c}
 #bottomBar #chatLog{height:74px;padding:7px 10px}
 #bottomBar .chatRow{margin-top:6px}#bottomBar .chatRow input{padding:8px 11px}#bottomBar .chatRow button{padding:8px 14px}
 #bottomIcons{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
-#bottomIcons button{min-height:64px;padding:5px 2px;font-size:24px;border-radius:12px;position:relative;background:url('assets/ui-texture.webp?v=batch26') center/cover,#fff8ea;border-color:#8d7a5c}
+#bottomIcons button{min-height:64px;padding:5px 2px;font-size:24px;border-radius:12px;position:relative;background:url('assets/ui-texture.webp?v=batch28') center/cover,#fff8ea;border-color:#8d7a5c}
 #bottomIcons button img{display:block;width:42px;height:38px;object-fit:contain;margin:0 auto;filter:drop-shadow(0 3px 4px #46365355)}
 #bottomIcons .icoLbl{display:block;font-size:11px;line-height:1.1}
 #questBadge{position:absolute;top:2px;right:4px;background:#c0394b;color:#fff;border-radius:99px;min-width:20px;height:20px;font-size:12px;line-height:20px}
@@ -270,7 +279,7 @@ button.tavernPlayCard:hover{transform:translateY(-4px)}
 .sheetClose{position:absolute;top:12px;right:12px;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1}
 #dragonSheetImg{display:block;width:100%;max-width:300px;margin:0 auto}
 .dragonGearWrap{display:grid;grid-template-columns:84px minmax(0,1fr) 84px;gap:10px;align-items:center;margin:4px 0 8px}
-.dragonGearSlot{min-height:104px;padding:7px 4px;border-radius:16px;background:url('assets/ui-texture.webp?v=batch26') center/cover,#fff8ea;border:3px solid #c9ae83}
+.dragonGearSlot{min-height:104px;padding:7px 4px;border-radius:16px;background:url('assets/ui-texture.webp?v=batch28') center/cover,#fff8ea;border:3px solid #c9ae83}
 .dragonGearSlot img{display:block;width:58px;height:58px;object-fit:contain;margin:0 auto}
 .dragonGearSlot .slotName{display:block;font-size:12px;font-weight:800;line-height:1.15}
 .dragonGearSlot .slotState{display:block;font-size:11px;color:#7d6b91}
@@ -279,12 +288,12 @@ button.tavernPlayCard:hover{transform:translateY(-4px)}
 @media(max-width:520px){.dragonGearWrap{grid-template-columns:70px minmax(0,1fr) 70px}.dragonGearSlot{min-height:92px}.dragonGearSlot img{width:46px;height:46px}}
 @media(max-width:760px){
  #bottomBar{grid-template-columns:90px 90px minmax(0,1fr) 66px;gap:7px;padding:8px 7px calc(8px + env(safe-area-inset-bottom))}
- .portraitBtn{min-height:146px;border-radius:14px;transform:translateY(-4px)}
- .portraitBtn .arch{inset:8px 13px 30px;border-radius:30px 30px 6px 6px}
- .dragonSleep{inset:8px 13px 30px}
+ .portraitBtn{min-height:146px}
+ .portraitBtn .arch{inset:11px 18px 29px;border-radius:30px 30px 6px 6px}
+ .dragonSleep{inset:11px 18px 29px}
  .vbar{top:36px;bottom:36px;width:6px}.vbar.left{left:3px}.vbar.right{right:3px}
- .portraitBtn .xpLine{left:15px;right:15px;bottom:26px}
- .portraitBtn .pname{bottom:5px}
+ .portraitBtn .xpLine{left:22px;right:22px;bottom:27px}
+ .portraitBtn .pname{left:14px;right:14px;bottom:6px}
  .portraitBtn .pname{font-size:10px}
  #bottomBar #chatBox{padding:7px 8px}#bottomBar #chatLog{height:58px;font-size:13px}
  #chatTitle{font-size:13px}#presence{display:none}
@@ -362,14 +371,14 @@ button.tavernPlayCard:hover{transform:translateY(-4px)}
 </div>
 <div id="bottomBar" aria-label="Всадник, дракон и чат">
   <button class="portraitBtn" id="riderPortraitBtn" type="button" title="Страничка всадника">
-    <span class="arch"><canvas id="riderPortrait" width="160" height="190"></canvas></span>
+    <span class="arch"><canvas id="riderPortrait" width="160" height="190"></canvas></span><span class="portraitFrame"></span>
     <span class="vbar left hp" title="Здоровье всадника"><i id="riderHpFill"></i></span>
     <span class="vbar right mana" title="Мана всадника"><i id="riderManaFill"></i></span>
     <span class="xpLine" title="Опыт всадника"><i id="riderXpFill"></i></span>
     <span class="pname" id="bottomRiderName">Всадник</span>
   </button>
   <button class="portraitBtn" id="dragonPortraitBtn" type="button" title="Страничка дракона">
-    <span class="arch"><img id="bottomDragonImg" alt="Дракон"></span><span class="dragonSleep hidden" id="dragonSleep"><span class="closedEye" id="dragonClosedEye"></span><span class="zzz" id="dragonZzz">Zzz</span><span class="homeLbl" id="dragonHomeLbl">🏠 дома</span></span>
+    <span class="arch"><img id="bottomDragonImg" alt="Дракон"></span><span class="portraitFrame"></span><span class="dragonSleep hidden" id="dragonSleep"><span class="closedEye" id="dragonClosedEye"></span><span class="zzz" id="dragonZzz">Zzz</span><span class="homeLbl" id="dragonHomeLbl">🏠 дома</span></span>
     <span class="vbar left hp" title="Здоровье дракона"><i id="dragonHpFill"></i></span>
     <span class="vbar right hunger" title="Голод дракона"><i id="dragonHungerFill"></i></span>
     <span class="xpLine" title="Опыт дракона"><i id="dragonXpFill"></i></span>
@@ -381,20 +390,20 @@ button.tavernPlayCard:hover{transform:translateY(-4px)}
       <div class="chatRow"><input id="chatInput" maxlength="240" placeholder="Написать всему миру…"><button class="primary" id="chatSend">➤</button></div>
     </div>
   <div id="bottomIcons">
-    <button id="bagIconBtn" type="button" title="Открыть сумку"><img src="assets/ui-bag.webp?v=batch26" alt=""><span class="icoLbl">Сумка</span></button>
-    <button id="questBtn" type="button" title="Квесты"><img src="assets/item-parcel.webp?v=batch26" alt=""><span class="icoLbl">Квесты</span><span id="questBadge" class="hidden">!</span></button>
+    <button id="bagIconBtn" type="button" title="Открыть сумку"><img src="assets/ui-bag.webp?v=batch28" alt=""><span class="icoLbl">Сумка</span></button>
+    <button id="questBtn" type="button" title="Квесты"><img src="assets/item-parcel.webp?v=batch28" alt=""><span class="icoLbl">Квесты</span><span id="questBadge" class="hidden">!</span></button>
     <span class="hud" id="hudInv"></span>
   </div>
 </div>
 </div>
-<div id="riderSheet" class="sheetOverlay hidden" role="dialog" aria-modal="true"><div class="card sheetCard"><button class="sheetClose" data-close-sheet="riderSheet" type="button" aria-label="Закрыть">✕</button><h2>🧑 Страничка всадника</h2><b>Твой всадник</b><canvas id="charCanvas" width="360" height="400" style="display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:9/10"></canvas><div id="charText" class="small" style="text-align:center;color:#463653;font-size:15px"></div><div id="charItemDetail"></div><button id="bagBtn" type="button" title="Открыть сумку"><img class="bagIco" src="assets/ui-bag.webp?v=batch26" alt="">Сумка</button></div></div>
-<div id="dragonSheet" class="sheetOverlay hidden" role="dialog" aria-modal="true"><div class="card sheetCard"><button class="sheetClose" data-close-sheet="dragonSheet" type="button" aria-label="Закрыть">✕</button><h2>🐉 Страничка дракона</h2><div class="dragonGearWrap"><button class="dragonGearSlot empty" id="dragonSlotBreastplate" type="button" title="Нагрудник дракона"><img src="assets/item-dragon-breastplate.webp?v=batch26" alt="Нагрудник дракона"><span class="slotName">Нагрудник</span><span class="slotState" id="dragonSlotBreastplateState">нет</span></button><img id="dragonSheetImg" alt="Дракон"><button class="dragonGearSlot empty" id="dragonSlotSaddle" type="button" title="Седло дракона"><img src="assets/item-saddle.webp?v=batch26" alt="Седло дракона"><span class="slotName">Седло</span><span class="slotState" id="dragonSlotSaddleState">нет</span></button></div><div id="dragonText" class="small" style="color:#463653;font-size:15px"></div></div></div>
+<div id="riderSheet" class="sheetOverlay hidden" role="dialog" aria-modal="true"><div class="card sheetCard"><button class="sheetClose" data-close-sheet="riderSheet" type="button" aria-label="Закрыть">✕</button><h2>🧑 Страничка всадника</h2><b>Твой всадник</b><canvas id="charCanvas" width="360" height="400" style="display:block;width:100%;max-width:300px;margin:0 auto;aspect-ratio:9/10"></canvas><div id="charText" class="small" style="text-align:center;color:#463653;font-size:15px"></div><div id="charItemDetail"></div><button id="bagBtn" type="button" title="Открыть сумку"><img class="bagIco" src="assets/ui-bag.webp?v=batch28" alt="">Сумка</button></div></div>
+<div id="dragonSheet" class="sheetOverlay hidden" role="dialog" aria-modal="true"><div class="card sheetCard"><button class="sheetClose" data-close-sheet="dragonSheet" type="button" aria-label="Закрыть">✕</button><h2>🐉 Страничка дракона</h2><div class="dragonGearWrap"><button class="dragonGearSlot empty" id="dragonSlotBreastplate" type="button" title="Нагрудник дракона"><img src="assets/item-dragon-breastplate.webp?v=batch28" alt="Нагрудник дракона"><span class="slotName">Нагрудник</span><span class="slotState" id="dragonSlotBreastplateState">нет</span></button><img id="dragonSheetImg" alt="Дракон"><button class="dragonGearSlot empty" id="dragonSlotSaddle" type="button" title="Седло дракона"><img src="assets/item-saddle.webp?v=batch28" alt="Седло дракона"><span class="slotName">Седло</span><span class="slotState" id="dragonSlotSaddleState">нет</span></button></div><div id="dragonText" class="small" style="color:#463653;font-size:15px"></div></div></div>
 <div id="questSheet" class="sheetOverlay hidden" role="dialog" aria-modal="true"><div class="card sheetCard"><button class="sheetClose" data-close-sheet="questSheet" type="button" aria-label="Закрыть">✕</button><h2>📜 Квесты</h2><b>Квест мага</b><div id="questText" class="small" style="color:#463653;font-size:15px"></div></div></div>
 <div id="toast"></div>
 <div id="bagOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
   <div class="card" id="bagCard">
     <button id="bagClose" type="button" aria-label="Закрыть сумку" title="Закрыть">✕</button>
-    <h2 id="bagTitle"><img class="bagIco" src="assets/ui-bag.webp?v=batch26" alt="">Сумка всадника</h2>
+    <h2 id="bagTitle"><img class="bagIco" src="assets/ui-bag.webp?v=batch28" alt="">Сумка всадника</h2>
     <div id="bagTools"><button id="bagTidyBtn" type="button" title="Разложить все предметы ровной сеткой">🧺 Упорядочить</button></div>
     <div id="bagGrid" aria-label="Сумка: предметы лежат внутри, их можно перетаскивать"></div><div id="bagWeight"></div><div id="bagDetail"></div>
   </div>
@@ -758,14 +767,14 @@ Object.assign(I18N,{
 "Кружка эля":"Mug of ale",
 "🐉 Драконьи карты":"🐉 Dragon cards",
 "Драконьи карты":"Dragon cards",
-"Семь карт от 1 до 7 у каждого. Сам решай, каким номиналом ходить.":"Seven cards from 1 to 7 each. You decide which value to play.",
+"Семь карт: от одного дракона до семи. Сам решай, сколько драконов выпустить.":"Seven cards: from one dragon to seven. You decide how many dragons to send out.",
 "💪 Армрестлинг":"💪 Arm wrestling",
 "Армрестлинг":"Arm wrestling",
 "Кружочек крутится — жми на зелёном и собирай палочки.":"The circle spins — click on the green and collect sticks.",
 "↩ К хозяину таверны":"↩ Back to the innkeeper",
 "↩ Другие развлечения":"↩ Other fun",
 "Кружочек крутится, зелёная часть — твоя цель. Нажми, когда стрелка на зелёном: зелёная палочка твоя. Промахнулся — палочка красная. Пять попыток, у кого больше зелёных палочек, тот и забрал монетки.":"The circle spins and the green part is your target. Click while the needle is on green: the green stick is yours. Miss and the stick is red. Five tries; whoever has more green sticks takes the coins.",
-"У каждого одинаковые семь карт с драконами: номиналы от 1 до 7. В каждом ходе ты сам решаешь, каким номиналом ходить, и кладёшь карту рубашкой вверх — соперник не знает, что ты выбрал. Потом карты раскрываются: у кого номинал больше, тот берёт палочку. Если номиналы равные, обе карты просто скидываются. Семь ходов, у кого больше палочек, тот и забрал монетки.":"Each of you has the same seven dragon cards: values from 1 to 7. On every turn you decide which value to play and lay the card face down — your opponent does not know what you chose. Then the cards are revealed: the higher value takes the stick. If the values are equal, both cards are simply discarded. Seven turns; whoever has more sticks takes the coins.",
+"У каждого одинаковые семь карт: на первой один дракончик, на второй два, и так до семи. В каждом ходе ты сам решаешь, сколько драконов выпустить, и кладёшь карту рубашкой вверх — соперник не знает, что ты выбрал. Потом карты раскрываются: у кого драконов больше, тот берёт палочку. Если поровну, обе карты просто скидываются. Семь ходов, у кого больше палочек, тот и забрал монетки.":"Each of you has the same seven cards: one little dragon on the first, two on the second, and so on up to seven. On every turn you decide how many dragons to send out and lay the card face down — your opponent does not know what you chose. Then the cards are revealed: whoever has more dragons takes the stick. If it is even, both cards are simply discarded. Seven turns; whoever has more sticks takes the coins.",
 "Открытых вызовов пока нет. Брось свой — другие всадники увидят его и сумму.":"No open challenges yet. Throw your own — other riders will see it and the amount.",
 "Твоя ставка, монет":"Your stake, coins",
 "⚔ Бросить вызов":"⚔ Throw a challenge",
@@ -778,14 +787,13 @@ Object.assign(I18N,{
 "Отменить вызов":"Cancel the challenge",
 "ставка 🪙 ":"stake 🪙 ",
 " · ход ":" · turn ",
-"Карта соперника":"Opponent's card","Карты соперника рубашкой вверх":"Opponent's cards face down",". Уже скинуты номиналы: ":". Values already discarded: ",
+"Карта соперника":"Opponent's card","Карты соперника рубашкой вверх":"Opponent's cards face down",". Уже ушли карты: ":". Cards already gone: ",
 "палочка твоя!":"the stick is yours!",
 "палочка соперника":"the opponent's stick",
-"равные номиналы — обе карты скинуты":"equal values — both cards are discarded",
+"поровну — обе карты скинуты":"even — both cards are discarded",
 "Твоя карта уже лежит рубашкой вверх. Ждём соперника…":"Your card is already face down. Waiting for your opponent…",
-"Выбери номинал и положи карту рубашкой вверх: соперник не знает, чем ты походил.":"Choose a value and lay the card face down: your opponent does not know what you played.",
-"номинал ":"value ",
-" дракон":" dragon",
+"Выбери карту и положи её рубашкой вверх: соперник не знает, сколько драконов ты выпустил.":"Choose a card and lay it face down: your opponent does not know how many dragons you sent out.",
+" дракон":" dragon"," драконов":" dragons",
 "Кружочек армрестлинга":"Arm-wrestling circle",
 "💪 Жми на зелёном!":"💪 Click on green!",
 "Зелёная палочка твоя!":"The green stick is yours!",
@@ -1061,7 +1069,7 @@ const RINGS={
  wind:{ico:'💍',gem:'🌬️',name:'Кольцо ветра',bonus:'дорога легче и ты ловчее'},
  luck:{ico:'💍',gem:'🍀',name:'Кольцо удачи',bonus:'находки попадаются чаще'},
  heart:{ico:'💍',gem:'💗',name:'Кольцо сердца',bonus:'дракон рядом спокойнее и сытнее'}};
-function ringImg(kind){return 'assets/item-ring-'+kind+'.webp?v=batch26';}
+function ringImg(kind){return 'assets/item-ring-'+kind+'.webp?v=batch28';}
 const RING_QUALITY=['','обычное','редкое','сияющее']; // words only, no numbers in UI
 const SHIELDS=[null,
  {name:'Деревянный щит',bonus:'броня растёт, удары смягчаются, поднятый щит иногда отбивает удар совсем'},
@@ -1648,7 +1656,7 @@ function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
 // ---------- generated picture sprites (pastel anime textures) ----------
 const SPRITES={};
-function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=batch26';SPRITES[name]=im;}return SPRITES[name];}
+function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=batch28';SPRITES[name]=im;}return SPRITES[name];}
 ['mage','battle-bg','room','ui-texture','map-forest-ground','map-forest-deep-ground','map-forest-thicket-ground','map-cave-ground','map-dungeon-ground','map-sky-ground','map-cave-entrance','storage-chest-1','storage-chest-2','npc-innkeeper'].forEach(loadSprite);
 ['map-tree-1','map-tree-2','map-tree-3','map-tree-4','map-tree-5','map-tree-6','map-rock-1','map-rock-2','map-rock-3','map-sakura-1','map-sakura-2','map-sakura-3'].forEach(loadSprite); // second layer: trees, rocks, sakuras are picture files
 DRAGONS.forEach(d=>loadSprite('dragon-'+d.id));
@@ -2111,8 +2119,8 @@ function refresh(){
   $('riderXpFill').style.width=clamp((S.xp||0)/(S.level*60)*100,0,100)+'%';
   $('riderXpFill').parentElement.title='Опыт всадника: '+Math.floor(S.xp||0)+' / '+(S.level*60)+' до уровня '+(S.level+1);
   $('bottomDragonName').textContent=def.name+' · ур. '+S.dragon.level;
-  $('bottomDragonImg').src='assets/dragon-'+def.id+'.webp?v=batch26';
-  $('dragonSheetImg').src='assets/dragon-'+def.id+'.webp?v=batch26';
+  $('bottomDragonImg').src='assets/dragon-'+def.id+'.webp?v=batch28';
+  $('dragonSheetImg').src='assets/dragon-'+def.id+'.webp?v=batch28';
   $('dragonHpFill').style.height=clamp(S.dragon.hp/dragonMaxHp()*100,0,100)+'%';
   $('dragonHpFill').parentElement.title='Здоровье дракона: '+Math.ceil(S.dragon.hp)+' / '+dragonMaxHp();
   $('dragonHungerFill').style.height=clamp(S.dragon.hunger,0,100)+'%';
@@ -2174,14 +2182,14 @@ function bagEntries(){
    ['rareHerb','🌿','Редкие травы','растут только в чаще леса, лекарь их очень ждёт','item-rare-herb'],
    ['parcel','🎁','Свёрток из лавки с едой','В лавке с едой передали его для мага: отнеси домой и сдай через шар','item-parcel']];
   stack.forEach(a=>{if(S[a[0]]>0)out.push({key:a[0],ico:a[1],name:a[2],count:S[a[0]],desc:a[3],
-    img:'assets/'+a[4]+'.webp?v=batch26',
+    img:'assets/'+a[4]+'.webp?v=batch28',
     weight:Math.round(S[a[0]]*ITEM_WEIGHTS[a[0]]*10)/10,
     actionLabel:a[0]==='meat'?'Покормить дракона':null,
     action:a[0]==='meat'?()=>feedDragonFromBag():null});});
   if(S.healthJar>0)out.push({key:'healthJar',ico:'❤️',img:'assets/health-jar.webp',name:'Банка здоровья',count:S.healthJar,
     desc:'лечит тебя или дракона полностью',weight:Math.round(S.healthJar*ITEM_WEIGHTS.healthJar*10)/10,
     actionLabel:'Использовать',action:()=>$('healOverlay').classList.remove('hidden')});
-  if(S.apple>0)out.push({key:'apple',ico:'🍎',img:'assets/item-apple.webp?v=batch26',name:S.apple===1?'Яблоко':'Яблоки',count:S.apple,desc:'съесть для сил',
+  if(S.apple>0)out.push({key:'apple',ico:'🍎',img:'assets/item-apple.webp?v=batch28',name:S.apple===1?'Яблоко':'Яблоки',count:S.apple,desc:'съесть для сил',
     weight:Math.round(S.apple*ITEM_WEIGHTS.apple*10)/10,actionLabel:'Съесть',action:()=>{
       if(battle){toast('🍎 В бою яблоко не съесть.');return;}
       if(S.hp>=maxHp()){toast('🍎 Здоровье полное, яблоко подождёт в сумке.');return;}
@@ -2190,21 +2198,21 @@ function bagEntries(){
   // take it off there and it comes back into the bag
   GEAR_CATALOG.forEach(g=>{if(!S.gearOwned[g.id])return;
     if(S.equipped[g.slot]===g.id)return; // worn: not in the bag
-    out.push({key:'gear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch26',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,level:g.level,
+    out.push({key:'gear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch28',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,level:g.level,
       dur:gearDur(g.id),slot:g.slot,
       weight:g.weight,actionLabel:'Надеть',
       action:()=>equipGear(g.id)});});
-  if(S.swordOwned&&!S.sword)out.push({key:'sword',ico:'🗡',img:'assets/item-sword.webp?v=batch26',name:'Меч всадника'+(swordPlus()?' +'+swordPlus():''),count:1,desc:'удары мечом сильнее кулака',
+  if(S.swordOwned&&!S.sword)out.push({key:'sword',ico:'🗡',img:'assets/item-sword.webp?v=batch28',name:'Меч всадника'+(swordPlus()?' +'+swordPlus():''),count:1,desc:'удары мечом сильнее кулака',
     plus:swordPlus(),dur:swordDur(),
     weight:1.8,actionLabel:'Надеть',
     action:()=>{S.sword=true;toast('🗡 Меч всадника — Предмет надет.');save();refresh();}});
   const dgInfo={'нагрудник':['🛡','дракону спокойнее в бою, удары по нему слабее',3.2,'item-dragon-breastplate'],
     'седло':['🪶','летать на утёс легче, дорога с драконом короче',4.5,'item-saddle']};
   Object.keys(S.dragonGearOwned).forEach(k=>{if(!S.dragonGearOwned[k]||S.dragonGear[k])return;const info=dgInfo[k]||['🐉',k,1];
-    out.push({key:'dg:'+k,ico:info[0],img:info[3]?'assets/'+info[3]+'.webp?v=batch26':null,name:k[0].toUpperCase()+k.slice(1),count:1,desc:info[1],bonus:info[1],
+    out.push({key:'dg:'+k,ico:info[0],img:info[3]?'assets/'+info[3]+'.webp?v=batch28':null,name:k[0].toUpperCase()+k.slice(1),count:1,desc:info[1],bonus:info[1],
       weight:info[2],actionLabel:'Надеть',
       action:()=>{S.dragonGear[k]=true;toast(info[0]+' '+k+' — Предмет надет.');save();refresh();}});});
-  S.bagShields.forEach((sh,idx)=>out.push({key:'shield:'+idx,ico:'🛡️',img:'assets/item-shield'+sh.tier+'.webp?v=batch26',name:shieldLabel(sh),count:1,
+  S.bagShields.forEach((sh,idx)=>out.push({key:'shield:'+idx,ico:'🛡️',img:'assets/item-shield'+sh.tier+'.webp?v=batch28',name:shieldLabel(sh),count:1,
     desc:SHIELDS[sh.tier].bonus,bonus:SHIELDS[sh.tier].bonus,dur:sh.dur==null?100:sh.dur,weight:2.4,actionLabel:'Надеть',action:()=>equipShield(idx)}));
   S.bagRings.forEach((r,idx)=>out.push({key:'ring:'+idx,ico:'💍'+RINGS[r.kind].gem,img:ringImg(r.kind),name:ringLabel(r),count:1,
     desc:RINGS[r.kind].bonus,bonus:RINGS[r.kind].bonus,weight:0.05,actionLabel:'Надеть',action:()=>equipRing(idx)}));
@@ -2377,13 +2385,13 @@ function dropItemLabel(item){
 }
 function dropItemImg(item){
   if(!item)return null;
-  if(item.kind==='stack')return item.stack==='healthJar'?'assets/health-jar.webp?v=batch26':
-    'assets/item-'+({meat:'meat',eggs:'egg',herb:'herb',mushroom:'mushroom',flower:'flower',crystal:'crystal',apple:'apple',ratTail:'rat-tail',claw:'claw',boarTusk:'boar-tusk',wolfFang:'wolf-fang',rareHerb:'rare-herb',parcel:'parcel'}[item.stack])+'.webp?v=batch26';
-  if(item.kind==='gear')return'assets/item-'+item.gear+'.webp?v=batch26';
-  if(item.kind==='sword')return'assets/item-sword.webp?v=batch26';
-  if(item.kind==='shield')return'assets/item-shield'+item.shield.tier+'.webp?v=batch26';
+  if(item.kind==='stack')return item.stack==='healthJar'?'assets/health-jar.webp?v=batch28':
+    'assets/item-'+({meat:'meat',eggs:'egg',herb:'herb',mushroom:'mushroom',flower:'flower',crystal:'crystal',apple:'apple',ratTail:'rat-tail',claw:'claw',boarTusk:'boar-tusk',wolfFang:'wolf-fang',rareHerb:'rare-herb',parcel:'parcel'}[item.stack])+'.webp?v=batch28';
+  if(item.kind==='gear')return'assets/item-'+item.gear+'.webp?v=batch28';
+  if(item.kind==='sword')return'assets/item-sword.webp?v=batch28';
+  if(item.kind==='shield')return'assets/item-shield'+item.shield.tier+'.webp?v=batch28';
   if(item.kind==='ring')return ringImg(item.ring.kind);
-  if(item.kind==='dragonGear')return'assets/item-'+(item.dragonGear==='седло'?'saddle':'dragon-breastplate')+'.webp?v=batch26';
+  if(item.kind==='dragonGear')return'assets/item-'+(item.dragonGear==='седло'?'saddle':'dragon-breastplate')+'.webp?v=batch28';
   return null;
 }
 function dropItemWeight(item){
@@ -2674,7 +2682,8 @@ const HOTSPOTS={
  // cold cabinet, chests...), so it is intuitive even without text.
  room:[['',57,36,()=>goLoc('city'),{invisible:true,travel:true,w:15,h:52,aria:'Дверь в город'}],['',12,78,()=>goLoc('yard'),{invisible:true,travel:true,w:16,h:34,aria:'Калитка во двор'}],['🔮 Волшебный шар',40,60,()=>talkMage()],['',40,73,()=>talkMage(),{invisible:true,w:12,h:20,aria:'Волшебный шар'}],['🛏 Кровать',18,72,()=>rest()],['🚪 Дверь в город',57,40,()=>goLoc('city')],['🌿 Задний двор',12,90,()=>goLoc('yard')],['__bowl__',64,72,()=>feedDragon()],['',64,85,()=>feedDragon(),{invisible:true,w:11,h:14,aria:'Миска'}],['',76,82,()=>dragonHome(),{invisible:true,w:14,h:30,aria:'Дракон дома'}],['❄️ Холодный магический шкафчик',84,86,()=>openColdBox()],['',87,70,()=>openColdBox(),{invisible:true,w:20,h:24,aria:'Холодный магический шкафчик'}],['__dragonHome__',80,97,()=>dragonHome()]], // dragon label at the very bottom: the dragon himself stays visible on a phone
  yard:[['',63,34,()=>goLoc('room'),{invisible:true,travel:true,w:10,h:24,aria:'Дверь домой'}],['',50,88,()=>goLoc('room'),{invisible:true,travel:true,w:18,h:20,aria:'Проход в дом'}],['🏠 В дом',50,15,()=>goLoc('room')],['🥚 Собрать яйца',20,35,()=>collectEggs()],['',20,56,()=>collectEggs(),{invisible:true,w:20,h:28,aria:'Курятник'}],['🐔 Курочки',33,63,()=>chickensTalk()],['🐉 Гнездо дракона',73,52,()=>dragonNest()],['',74,62,()=>dragonNest(),{invisible:true,w:20,h:26,aria:'Гнездо дракона'}],['__chest1__',38,50,()=>openStorage(0)],['',38,44,()=>openStorage(0),{invisible:true,w:11,h:15,aria:'🧰 Сундук'}],['__chest2__',60,50,()=>openStorage(1)],['',60,44,()=>openStorage(1),{invisible:true,w:11,h:15,aria:'🧰 Сундук'}]], // two chests by the house, off the path, weight unlimited; the chests themselves click too
- city:[['',31,52,()=>goLoc('tavern'),{invisible:true,travel:true,w:13,h:34,aria:'Проход в таверну'}],['',53,44,()=>goLoc('market'),{invisible:true,travel:true,w:6,h:14,aria:'Проход на рынок'}] // market passage glow three times smaller, top point kept,['',86,82,()=>goLoc('forest'),{invisible:true,travel:true,w:18,h:30,aria:'Тропинка в лес'}],['',13,82,()=>goLoc('room'),{invisible:true,travel:true,w:16,h:28,aria:'Дверь домой'}],['💗 Лекарь',13,46,()=>healer()],
+ city:[['',31,52,()=>goLoc('tavern'),{invisible:true,travel:true,w:13,h:34,aria:'Проход в таверну'}],['',53,44,()=>goLoc('market'),{invisible:true,travel:true,w:6,h:14,aria:'Проход на рынок'}], // market passage glow three times smaller, top point kept
+       ['',86,82,()=>goLoc('forest'),{invisible:true,travel:true,w:18,h:30,aria:'Тропинка в лес'}],['',13,82,()=>goLoc('room'),{invisible:true,travel:true,w:16,h:28,aria:'Дверь домой'}],['💗 Лекарь',13,46,()=>healer()],
        ['🍺 Таверна',32,41,()=>goLoc('tavern')], // between the healer label and the market label
        ['🛒 Рынок',53,38,()=>goLoc('market')],
        ['👴 Старейшина',69,37,()=>say('Старейшина','Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Сила и таланты у каждого свои, и цифр мы не пишем: дракон не таблица.')],
@@ -2794,8 +2803,8 @@ function arriveLoc(id,from,keepPos){
   loc=id;S.loc=id;pruneAmbientLines();pos=(keepPos&&isFinite(keepPos.x)&&isFinite(keepPos.y))?{x:clamp(keepPos.x,24,WORLD_W-24),y:clamp(keepPos.y,32,WORLD_H-24)}:entranceSpawn(id,from); // reload/reconnect: stay on your spot
   mapCam.snap=true;target=null;pendingAttack=null;pendingGather=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;closedInside=false; // exits disarmed on arrival: Back from the thicket cannot bounce straight back in
   const baseFilter=LOCS[id].filter||(LOCS[id].dark?'brightness(.55) saturate(.8)':'');
-  $('sceneImg').src=LOCS[id].img+'?v=batch26';$('sceneImg').style.filter=baseFilter;$('sceneImg').style.objectPosition=LOCS[id].pos||'50% 50%';
-  $('sceneBackdrop').src=LOCS[id].img+'?v=batch26';
+  $('sceneImg').src=LOCS[id].img+'?v=batch28';$('sceneImg').style.filter=baseFilter;$('sceneImg').style.objectPosition=LOCS[id].pos||'50% 50%';
+  $('sceneBackdrop').src=LOCS[id].img+'?v=batch28';
   $('sceneBackdrop').style.filter=(baseFilter?baseFilter+' ':'')+'blur(18px) saturate(1.05) brightness(.94)';
   $('locTitle').textContent=LOCS[id].name;
   $('mapCard').classList.toggle('hidden',!!LOCS[id].safe);
@@ -2885,7 +2894,7 @@ function openColdBox(){
   $('shopTitle').textContent='❄️ Холодный магический шкафчик';
   const box=$('shopItems');box.innerHTML='';
   const info=document.createElement('div');
-  info.innerHTML='<img src="assets/cold-box.webp?v=batch26" alt="Холодный магический шкафчик" style="width:190px;max-width:70%;display:block;margin:4px auto">'+
+  info.innerHTML='<img src="assets/cold-box.webp?v=batch28" alt="Холодный магический шкафчик" style="width:190px;max-width:70%;display:block;margin:4px auto">'+
     '<p><b>🍖 В шкафчике мяса: '+S.coldBoxMeat+' / '+COLD_BOX_MAX+'</b> · в сумке мяса: '+S.meat+'</p>'+
     '<p class="small">Кусок мяса весит '+ITEM_WEIGHTS.meat+' кг, сумка держит '+BAG_LIMIT_KG+' кг. Влезает кусков: '+COLD_BOX_MAX+'.</p>';
   box.appendChild(info);
@@ -3102,25 +3111,25 @@ function openShop(kind){
   if(kind==='smith'){
     addBuy('sword','🗡','Меч всадника',80,1.8,'удары мечом сильнее кулака',
       ()=>{S.swordOwned=true;S.sword=true;S.swordDur=100;toast('🗡 Меч твой. В бою кнопка меча бьёт сильнее кулака.');questProgress('sword',1);},
-      S.swordOwned,'assets/item-sword.webp?v=batch26',1,null,{plus:swordPlus(),dur:S.swordOwned?swordDur():null});
+      S.swordOwned,'assets/item-sword.webp?v=batch28',1,null,{plus:swordPlus(),dur:S.swordOwned?swordDur():null});
     // no whetstone any more: the smith repairs the sword and sharpens
     // it up to +3, and sharpening costs good money
     const rc=swordRepairCost();
     addBuy('swordRepair','🔨','Починить меч',rc||1,0,'оружейник починит меч до полной прочности',
       ()=>{S.swordDur=100;toast('🔨 Меч починен: прочность полная.');},
-      !S.swordOwned||rc===0,'assets/item-sword.webp?v=batch26',null,'Починить',{dur:S.swordOwned?swordDur():null});
+      !S.swordOwned||rc===0,'assets/item-sword.webp?v=batch28',null,'Починить',{dur:S.swordOwned?swordDur():null});
     const plus=swordPlus();
     addBuy('swordSharpen','✨','Наточить меч'+(plus<3?' до +'+(plus+1):' +3'),
       plus<3?SHARPEN_COSTS[plus]:1,0,'меч станет острее, удары сильнее',
       ()=>{S.swordPlus=plus+1;toast('✨ Меч наточен до +'+S.swordPlus+'.');},
-      !S.swordOwned||plus>=3,'assets/item-sword.webp?v=batch26',null,'Наточить',{plus});
+      !S.swordOwned||plus>=3,'assets/item-sword.webp?v=batch28',null,'Наточить',{plus});
   }
   if(kind==='armor'){
     GEAR_CATALOG.forEach(g=>addBuy('gear:'+g.id,g.ico,g.name,g.price,g.weight,g.bonus,
       ()=>{S.gearOwned[g.id]=true;
         if(S.level>=g.level&&!S.equipped[g.slot]){S.equipped[g.slot]=g.id;ensureGear();toast(g.ico+' '+g.name+' — Предмет надет.');}
         else toast(g.ico+' '+g.name+' в сумке. Надеть можно из сумки'+(S.level<g.level?', нужен уровень '+g.level:'')+'.');
-        questProgress('armor',1);},S.gearOwned[g.id],'assets/item-'+g.id+'.webp?v=batch26',g.level,null,
+        questProgress('armor',1);},S.gearOwned[g.id],'assets/item-'+g.id+'.webp?v=batch28',g.level,null,
         {dur:S.gearOwned[g.id]?gearDur(g.id):null}));
     ensureShield();
     addBuy('shield2','🛡️','Крепкий щит',60,2.4,'броня заметно растёт, поднятый щит чаще отбивает удар совсем',()=>{
@@ -3128,37 +3137,37 @@ function openShop(kind){
       if(!S.shield){S.shield=sh;toast('🛡️ Крепкий щит надет: броня выросла, в бою щит виден на руке.');}
       else{S.bagShields.push(sh);toast('🛡️ Крепкий щит в сумке, надень его оттуда.');}
       questProgress('armor',1);
-    },(S.shield&&S.shield.tier>=2)||S.bagShields.some(sh=>sh.tier>=2),'assets/item-shield2.webp?v=batch26',2);
+    },(S.shield&&S.shield.tier>=2)||S.bagShields.some(sh=>sh.tier>=2),'assets/item-shield2.webp?v=batch28',2);
     const arc=armorRepairCost();
     addBuy('armorRepair','🔨','Починить броню',arc||1,0,'починить всю надетую броню и щит',
       ()=>{Object.values(S.equipped).forEach(id=>S.gearDur[id]=100);
         if(S.shield)S.shield.dur=100;toast('🔨 Броня починена: прочность полная.');},
-      arc===0,'assets/item-armor2.webp?v=batch26',null,'Починить');
+      arc===0,'assets/item-armor2.webp?v=batch28',null,'Починить');
   }
   if(kind==='healer'){
     addBuy('healthJar','❤️','Банка здоровья',30,ITEM_WEIGHTS.healthJar,'лечит тебя или дракона полностью',
-      qty=>{S.healthJar+=qty;toast('Банка здоровья в сумке. Используй её оттуда и выбери, кого лечить.');},false,'assets/health-jar.webp?v=batch26',null,null,
+      qty=>{S.healthJar+=qty;toast('Банка здоровья в сумке. Используй её оттуда и выбери, кого лечить.');},false,'assets/health-jar.webp?v=batch28',null,null,
       {qtyMax:Math.max(0,Math.min(20,Math.floor(S.coins/30),Math.floor((BAG_LIMIT_KG-bagWeight())/ITEM_WEIGHTS.healthJar)))});
   }
   if(kind==='food'){
     addBuy('meat1','🍖','Мясо для дракона',28,ITEM_WEIGHTS.meat,'сытость дракона, кормить из миски дома',
-      qty=>{S.meat+=qty;toast('🍖 Мясо дорогое, дракон ест очень хорошо.');},false,'assets/item-meat.webp?v=batch26',null,null,
+      qty=>{S.meat+=qty;toast('🍖 Мясо дорогое, дракон ест очень хорошо.');},false,'assets/item-meat.webp?v=batch28',null,null,
       {qtyMax:Math.max(0,Math.min(50,Math.floor(S.coins/28),Math.floor((BAG_LIMIT_KG-bagWeight())/ITEM_WEIGHTS.meat)))});
     ensureYard();
     addBuy('chicken','🐔','Курочка для заднего двора',60,0,'живёт во дворе и несёт яйца, но редко; во дворе помещается шесть курочек',
       qty=>{if((S.chickens||0)>=CHICKENS_MAX){toast('🐔 Больше шести курочек во дворе не помещается.');return;}S.chickens=Math.min(CHICKENS_MAX,(S.chickens||0)+qty);toast('🐔 Курочка теперь живёт на заднем дворе и будет нести яйца.');},
-      (S.chickens||0)>=CHICKENS_MAX,'assets/chicken-brown.webp?v=batch26',null,null,
+      (S.chickens||0)>=CHICKENS_MAX,'assets/chicken-brown.webp?v=batch28',null,null,
       {qtyMax:Math.max(0,Math.min(CHICKENS_MAX-(S.chickens||0),Math.floor(S.coins/60)))});
   }
   if(kind==='dragonGear'){
     addBuy('dg:нагрудник','🛡','Лёгкий нагрудник дракона',90,3.2,'нагрудник именно для дракона: ему спокойнее в бою, удары по нему слабее',
       ()=>{S.dragonGearOwned['нагрудник']=true;S.dragonGear['нагрудник']=true;toast('🛡 Дракону спокойнее в бою.');},
-      S.dragonGearOwned['нагрудник'],'assets/item-dragon-breastplate.webp?v=batch26',2);
+      S.dragonGearOwned['нагрудник'],'assets/item-dragon-breastplate.webp?v=batch28',2);
     // the saddle appears only when the dragon is big enough to ride:
     // dragon level 10, not sold a moment earlier
     if(S.dragon.level>=10)addBuy('dg:седло','🪶','Удобное седло',110,4.5,'седло для дракона десятого уровня: можно садиться на дракона',
       ()=>{S.dragonGearOwned['седло']=true;S.dragonGear['седло']=true;toast('🪶 Теперь можно садиться на дракона.');},
-      S.dragonGearOwned['седло'],'assets/item-saddle.webp?v=batch26',10);
+      S.dragonGearOwned['седло'],'assets/item-saddle.webp?v=batch28',10);
   }
   // your bag under the seller: what this seller buys from you.
   // Crystals are sold at the dragon shop, not at the food stall.
@@ -3171,7 +3180,7 @@ function openShop(kind){
   }[kind]||[];
   const sellImg={meat:'item-meat',eggs:'item-egg',apple:'item-apple',herb:'item-herb',mushroom:'item-mushroom',flower:'item-flower',crystal:'item-crystal'};
   const sell=sellDefs.filter(d=>S[d[0]]>0).map(d=>({key:'sell:'+d[0],ico:d[1],name:d[0]==='apple'&&S.apple===1?'Яблоко':d[2],count:S[d[0]],
-    img:'assets/'+sellImg[d[0]]+'.webp?v=batch26',
+    img:'assets/'+sellImg[d[0]]+'.webp?v=batch28',
     price:d[3],weight:Math.round(S[d[0]]*ITEM_WEIGHTS[d[0]]*10)/10,
     desc:d[0]==='crystal'?'продать в лавке для дракона':'продать на рынке',sellKey:d[0]}));
   // rings from the bag are sold at the dragon shop, dearer by quality;
@@ -3182,7 +3191,7 @@ function openShop(kind){
   // unequipped armour can be sold back at the armour stall
   if(kind==='armor')GEAR_CATALOG.forEach(g=>{
     if(S.gearOwned[g.id]&&S.equipped[g.slot]!==g.id)
-      sell.push({key:'sellGear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch26',name:g.name,count:1,price:Math.round(g.price/2),
+      sell.push({key:'sellGear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch28',name:g.name,count:1,price:Math.round(g.price/2),
         weight:g.weight,desc:g.bonus,level:g.level,dur:gearDur(g.id),sellGear:g.id});});
 
   function doBuy(it,q){
@@ -3515,7 +3524,7 @@ function renderTavern(){
   if(tavernView==='game'&&tavernState)h=tavernGameHTML();
   else if(tavernView==='result'&&tavernResult)h=tavernResultHTML();
   else if(tavernView==='waiting'&&tavernMyLobby){
-    h='<div class="tavernWait"><img src="assets/tavern-card-back.webp?v=batch26" alt="Таверна">'+
+    h='<div class="tavernWait"><img src="assets/tavern-card-back.webp?v=batch28" alt="Таверна">'+
       '<p><b>Твой вызов открыт:</b> '+tavernGameName(tavernMyLobby.game)+
       ' · ставка 🪙 '+tavernMyLobby.stake+'</p>'+
       '<p class="small">Другие всадники видят твой вызов и сумму. Монеты спишутся только когда кто-то примет вызов и игра начнётся.</p>'+
@@ -3527,7 +3536,7 @@ function renderTavern(){
     h='<h3>'+tavernGameName(tavernGameKind)+'</h3>'+
       '<p class="small">'+(tavernGameKind==='arm'?
         'Кружочек крутится, зелёная часть — твоя цель. Нажми, когда стрелка на зелёном: зелёная палочка твоя. Промахнулся — палочка красная. Пять попыток, у кого больше зелёных палочек, тот и забрал монетки.':
-        'У каждого одинаковые семь карт с драконами: номиналы от 1 до 7. В каждом ходе ты сам решаешь, каким номиналом ходить, и кладёшь карту рубашкой вверх — соперник не знает, что ты выбрал. Потом карты раскрываются: у кого номинал больше, тот берёт палочку. Если номиналы равные, обе карты просто скидываются. Семь ходов, у кого больше палочек, тот и забрал монетки.')+'</p>'+
+        'У каждого одинаковые семь карт: на первой один дракончик, на второй два, и так до семи. В каждом ходе ты сам решаешь, сколько драконов выпустить, и кладёшь карту рубашкой вверх — соперник не знает, что ты выбрал. Потом карты раскрываются: у кого драконов больше, тот берёт палочку. Если поровну, обе карты просто скидываются. Семь ходов, у кого больше палочек, тот и забрал монетки.')+'</p>'+
       '<div class="tavernLobbyList">'+(open.length?open.map(l=>
         '<div class="tavernLobbyRow"><span><b>'+esc(l.hostNick)+'</b> <span class="small">ур. '+l.hostLevel+'</span></span>'+
         '<span class="tavernStakeTag">🪙 '+l.stake+'</span>'+
@@ -3543,11 +3552,11 @@ function renderTavern(){
       '<button id="tavernBackBtn" type="button">↩ Другие развлечения</button>';
   }else if(tavernView==='games'){
     h='<h3>Развлечься с другими всадниками</h3><div class="tavernChoices">'+
-      '<button class="tavernChoice" id="tavernCardsBtn" type="button"><img src="assets/tavern-card-back.webp?v=batch26" alt="Драконьи карты"><b>🐉 Драконьи карты</b><span>Семь карт от 1 до 7 у каждого. Сам решай, каким номиналом ходить.</span></button>'+
+      '<button class="tavernChoice" id="tavernCardsBtn" type="button"><img src="assets/tavern-card-back.webp?v=batch28" alt="Драконьи карты"><b>🐉 Драконьи карты</b><span>Семь карт: от одного дракона до семи. Сам решай, сколько драконов выпустить.</span></button>'+
       '<button class="tavernChoice" id="tavernArmBtn" type="button"><span class="tavernArmIco">💪</span><b>💪 Армрестлинг</b><span>Кружочек крутится — жми на зелёном и собирай палочки.</span></button></div>'+
       '<button id="tavernBackBtn" type="button">↩ К хозяину таверны</button>';
   }else{
-    h='<div class="tavernHome"><img src="assets/tavern-ale.webp?v=batch26" alt="Кружка эля">'+
+    h='<div class="tavernHome"><img src="assets/tavern-ale.webp?v=batch28" alt="Кружка эля">'+
       '<div><p>У хозяина эль с густой пеной, а за столами всадники меряются удачей и силой рук. Всё на монетки, по-честному и при всех.</p>'+
       '<div class="tavernChoices tavernChoicesRow">'+
       '<button class="primary" id="tavernAleBtn" type="button">🍺 Угоститься элем · 🪙 '+TAVERN_ALE_PRICE+'</button>'+
@@ -3587,27 +3596,31 @@ function tavernScoreHTML(st){
 function tavernDragonCardHTML(card,idx,clickable){
   if(!card)return '<div class="tavernCardSlot empty"></div>';
   const def=DRAGONS.find(d=>d.id===card.color)||DRAGONS[2];
-  const inner='<img src="assets/dragon-'+card.color+'.webp?v=batch26" alt="'+def.name+' дракон">'+
-    '<b>'+def.name+'</b><span class="tavernPower">номинал '+card.power+'</span>';
+  const flock=Array.from({length:card.power},()=>
+    '<img src="assets/dragon-'+card.color+'.webp?v=batch28" alt="">').join('');
+  const inner='<span class="tavernCardNum">'+card.power+'</span>'+
+    '<span class="tavernDragonFlock n'+card.power+'" aria-label="'+card.power+' драконов">'+flock+'</span>'+
+    '<b>'+def.name+'</b><span class="tavernCardNum bottom">'+card.power+'</span>';
+  const style=' style="--cardColor:'+def.color+';--cardDark:'+def.dark+';--cardBelly:'+def.belly+'"';
   return clickable?
-    '<button class="tavernPlayCard" type="button" data-tavern-card="'+idx+'">'+inner+'</button>':
-    '<div class="tavernPlayCard">'+inner+'</div>';}
+    '<button class="tavernPlayCard" type="button" data-tavern-card="'+idx+'"'+style+'>'+inner+'</button>':
+    '<div class="tavernPlayCard"'+style+'>'+inner+'</div>';}
 function tavernGameHTML(){
   const st=tavernState;
   let h='<h3>'+tavernGameName(st.game)+' · ход '+st.round+'</h3>'+tavernScoreHTML(st);
   if(st.game==='cards'){
     const oppUsed=st.oppUsed||[];
-    h+='<p class="small">Карты соперника рубашкой вверх'+(oppUsed.length?'. Уже скинуты номиналы: '+oppUsed.slice().sort((a,b)=>a-b).join(', '):'')+'</p>'+
+    h+='<p class="small">Карты соперника рубашкой вверх'+(oppUsed.length?'. Уже ушли карты: '+oppUsed.slice().sort((a,b)=>a-b).join(', '):'')+'</p>'+
       '<div class="tavernOppCards">'+Array.from({length:st.oppCards||0},()=>
-      '<img src="assets/tavern-card-back.webp?v=batch26" alt="Карта соперника">').join('')+'</div>';
+      '<img src="assets/tavern-card-back.webp?v=batch28" alt="Карта соперника">').join('')+'</div>';
     if(st.phase==='reveal'&&st.reveal){
       const mine=st.reveal.mine,opp=st.reveal.opp;
       h+='<div class="tavernReveal">'+tavernDragonCardHTML(mine,0,false)+
-        '<span class="tavernVs">'+(mine.power>opp.power?'палочка твоя!':mine.power<opp.power?'палочка соперника':'равные номиналы — обе карты скинуты')+'</span>'+
+        '<span class="tavernVs">'+(mine.power>opp.power?'палочка твоя!':mine.power<opp.power?'палочка соперника':'поровну — обе карты скинуты')+'</span>'+
         tavernDragonCardHTML(opp,0,false)+'</div>';
     }else{
       h+='<p class="small">'+(st.acted?'Твоя карта уже лежит рубашкой вверх. Ждём соперника…':
-        'Выбери номинал и положи карту рубашкой вверх: соперник не знает, чем ты походил.')+'</p>'+
+        'Выбери карту и положи её рубашкой вверх: соперник не знает, сколько драконов ты выпустил.')+'</p>'+
         '<div class="tavernHand">'+st.hand.map((c,i)=>
           tavernDragonCardHTML(c,i,!st.acted)).join('')+'</div>';
     }
@@ -3630,7 +3643,7 @@ function tavernResultHTML(){
     r.result==='draw'?'🤝 Ничья':'Соперник оказался удачливее';
   const coins=r.result==='draw'?'Ставка вернулась: +🪙 '+r.delta:
     r.delta>0?'Ты забрал обе ставки: +🪙 '+r.delta:'Ставка ушла сопернику: −🪙 '+r.stake;
-  return '<div class="tavernWait"><img src="assets/item-coins.webp?v=batch26" alt="Монеты">'+
+  return '<div class="tavernWait"><img src="assets/item-coins.webp?v=batch28" alt="Монеты">'+
     '<h3>'+title+'</h3><p>'+tavernGameName(r.game)+' с '+esc(r.oppNick)+
     ': палочки '+r.myScore+' — '+r.oppScore+'</p>'+
     '<p>'+tavernSticks(r.mySticks)+' &nbsp; '+tavernSticks(r.oppSticks)+'</p>'+
@@ -3640,7 +3653,7 @@ function tavernArmAngle(){
   const st=tavernState;if(!st||!st.arm)return 0;
   const elapsed=Date.now()-tavernArmLocalStart;
   return ((elapsed/st.arm.duration)*360%360+360)%360;}
-const tavernArmBg=new Image();tavernArmBg.src='assets/tavern-arm-bg.webp?v=batch26';
+const tavernArmBg=new Image();tavernArmBg.src='assets/tavern-arm-bg.webp?v=batch28';
 function tavernArmDraw(){
   const cv=$('tavernArmCanvas');if(!cv||!tavernState||!tavernState.arm)return;
   const c=cv.getContext('2d'),st=tavernState;
@@ -3907,7 +3920,7 @@ function renderProfile(p,offline){
   const def=dragonDefOf(p);
   $('profileTitle').textContent='🧑 '+p.nick+' · ур. '+(p.level||1)+(p.id===myId?' (ты)':'');
   const img=$('profileDragonImg');
-  img.src='assets/dragon-'+def.id+'.webp?v=batch26';img.alt=def.name+' дракон всадника '+p.nick;
+  img.src='assets/dragon-'+def.id+'.webp?v=batch28';img.alt=def.name+' дракон всадника '+p.nick;
   $('profileText').innerHTML=
     '<p class="profileLine"><b>Уровень всадника:</b> '+(p.level||1)+'<br>'+
     '<b>Сейчас:</b> '+(offline?'вышел из игры':esc(LOCS[p.loc]?LOCS[p.loc].name:'где-то в пути'))+'</p>'+
@@ -4393,22 +4406,22 @@ function showCharItem(slot){
   if(!S)return;ensureGear();ensureRings();ensureShield();
   const box=$('charItemDetail');if(!box)return;
   let it=null;
-  if(slot==='sword'&&S.swordOwned)it={ico:'🗡',img:'assets/item-sword.webp?v=batch26',
+  if(slot==='sword'&&S.swordOwned)it={ico:'🗡',img:'assets/item-sword.webp?v=batch28',
     name:'Меч всадника'+(swordPlus()?' +'+swordPlus():''),count:1,desc:'удары мечом сильнее кулака',
     plus:swordPlus(),dur:swordDur(),weight:1.8,equipped:!!S.sword, // real weight even worn; worn takes no bag weight
     actionLabel:S.sword?'Снять':'Надеть',
     action:()=>{S.sword=!S.sword;toast(S.sword?'🗡 Меч всадника — Предмет надет.':'🗡 Меч всадника — Предмет снят в сумку.');save();refresh();showCharItem('sword');}};
-  else if(slot==='shield'&&S.shield)it={ico:'🛡️',img:'assets/item-shield'+S.shield.tier+'.webp?v=batch26',
+  else if(slot==='shield'&&S.shield)it={ico:'🛡️',img:'assets/item-shield'+S.shield.tier+'.webp?v=batch28',
     name:shieldLabel(S.shield),count:1,desc:SHIELDS[S.shield.tier].bonus,bonus:SHIELDS[S.shield.tier].bonus,
     dur:S.shield.dur==null?100:S.shield.dur,weight:2.4,equipped:true,actionLabel:'Снять',
     action:()=>{unequipShield();showCharItem('shield');}};
   else if(S.equipped[slot]){const g=GEAR_BY_ID[S.equipped[slot]];
-    it={ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch26',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,
+    it={ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch28',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,
       level:g.level,dur:gearDur(g.id),weight:g.weight,equipped:true,actionLabel:'Снять',
       action:()=>{unequipGear(slot);showCharItem(slot);}};}
   else{const owned=GEAR_CATALOG.filter(g=>g.slot===slot&&S.gearOwned[g.id])
       .sort((a,b)=>b.tier-a.tier)[0];
-    if(owned)it={ico:owned.ico,img:'assets/item-'+owned.id+'.webp?v=batch26',name:owned.name,count:1,
+    if(owned)it={ico:owned.ico,img:'assets/item-'+owned.id+'.webp?v=batch28',name:owned.name,count:1,
       desc:owned.bonus,bonus:owned.bonus,level:owned.level,dur:gearDur(owned.id),weight:owned.weight,
       actionLabel:'Надеть',action:()=>{equipGear(owned.id);showCharItem(slot);}};}
   box.innerHTML=it?itemDetailHTML(it):
@@ -4742,10 +4755,10 @@ roomRes.forEach((r,idx)=>{
   // translucent), walking in front puts you in front of it
   const depthQueue=[];
   mapProps(loc).forEach(pr=>depthQueue.push({y:pr.baseY,draw:()=>drawMapProp(c,pr,t)}));
-  if(loc==='forest')depthQueue.push({y:1330,draw:()=>{ // cave entrance picture at the end of the forest path, not an HTML shape
-    const im=loadSprite('map-cave-entrance');if(!spriteReady(im))return;
-    c.fillStyle='#4636532e';c.beginPath();c.ellipse(3060,1334,250,34,0,0,7);c.fill();
-    c.drawImage(im,3060-270,1330-488,540,488);}});
+  if(loc==='forest'){ // cave entrance picture under the character: ground layer, never over the rider
+    const im=loadSprite('map-cave-entrance');
+    if(spriteReady(im)){c.fillStyle='#4636532e';c.beginPath();c.ellipse(3060,1334,250,34,0,0,7);c.fill();
+      c.drawImage(im,3060-270,1330-488,540,488);}}
   roomMobs.forEach((m,idx)=>depthQueue.push({y:m.y+26,draw:()=>{
     // visible spawn effect: expanding rings and sparkles as the mob appears
     const age=m.spawnAt?Date.now()-m.spawnAt:99999;
