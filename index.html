@@ -139,7 +139,10 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 .itemDetail img{width:84px;height:84px;object-fit:contain;flex:0 0 auto}.itemDetail .bigIco{font-size:58px;flex:0 0 auto}
 .itemDetail h3{margin:0 0 4px;color:#6b4f8f}.itemDetail p{margin:3px 0;color:#463653}
 .qtyRow{margin:10px 0}.qtyRow label{display:flex;justify-content:space-between;gap:10px}
-.qtySlider{width:100%;height:34px;accent-color:#a78bdb;cursor:pointer;touch-action:pan-y}
+.qtySlider{width:100%;height:44px;accent-color:#a78bdb;cursor:pointer;touch-action:none}
+.itemCellWrap{display:flex;flex-direction:column;gap:6px;min-width:0}.itemCellWrap .itemCell{flex:1;width:100%}
+.cellAction{width:100%;padding:10px 6px;font-weight:800;border-radius:14px}
+.shopActionBtn{display:block;width:100%;padding:13px;margin:10px 0 2px;font-size:17px}
 #bagWeight{font-weight:800;color:#6b4f8f;margin:8px 0}.weightBar{height:12px;background:#eadff2;border-radius:99px;overflow:hidden}.weightBar div{height:100%;background:linear-gradient(90deg,#8fc98f,#e8c37a,#e56b6b)}
 #sleepOverlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:#2e2a38aa;backdrop-filter:blur(3px)}
 #sleepCard{max-width:420px;width:100%;text-align:center}#sleepBarWrap{height:16px;background:#eadff2;border-radius:99px;overflow:hidden;margin:14px 0}#sleepBar{height:100%;width:0;background:linear-gradient(90deg,#a78bdb,#f6c6d8)}
@@ -199,7 +202,6 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
   <span class="hud" id="hudInv"></span>
   <span class="small" id="onlineState">подключение…</span>
   <button id="onlineBtn" type="button" title="Кто сейчас в онлайне">👥 Онлайн</button>
-  <button id="resetBtn" title="Начать заново">↺</button>
 </header>
 <div id="layout">
   <main>
@@ -444,6 +446,15 @@ Object.assign(I18N,{
 "Удар кулаком":"Punch","Удар мечом":"Sword strike","Особый удар":"Special strike",
 "🏘 В город":"🏘 To the city","🏠 Твой дом":"🏠 Your home",
 "Количество":"Quantity","Итого":"Total","двигай ползунок слева направо":"slide left to right",
+"💬 Поговорить с волшебным шаром":"💬 Talk to the crystal ball",
+"🍖 Попросить мясо у шара":"🍖 Ask the ball for meat",
+"Держи мясо,":"Here is some meat,",
+". Накидай его в миску дома — дракончик подойдёт и поест.":". Put it in the bowl at home — the little dragon will come and eat.",
+"🍖 Маг дал мясо из шара":"🍖 The mage gave you meat from the ball",
+"Мяса у тебя нет. Поговори с волшебным шаром дома — маг даст мясо для первого квеста.":"You have no meat. Talk to the crystal ball at home — the mage will give you meat for the first quest.",
+"Мяса у тебя нет? Нажми «Попросить мясо у шара» — дам кусок для дракончика.":"No meat? Press “Ask the ball for meat” — I will give you a piece for the little dragon.",
+"Количество: 1":"Quantity: 1",
+"Не хватает монет или места в сумке.":"Not enough coins or room in the bag.",
 "🍖 Дракон сильно проголодался!":"🍖 Your dragon is very hungry!",
 "🍖 Сытость дракона закончилась: у тебя есть минутка.":"🍖 Your dragon's fullness has run out: you have a minute.",
 "🐉 Дракон улетел домой спать.":"🐉 Your dragon flew home to sleep.",
@@ -906,11 +917,11 @@ function unequipRing(slot){
 // the weaponsmith, hunt trophies deeper in the forest, then the healer sends
 // you into the thicket for rare herbs. NPCs have no names, only roles.
 const QUESTS=[
- {text:'Покорми дракона мясом из миски дома. Голодный дракон спит дома и с собой не пойдёт.',goal:'feed',need:1,reward:'монеты и мясо',from:'mage',handIn:'mage'},
- {text:'Собери в лесу 6 вещей: травы, грибы или цветы вперемешку — и принеси их мне, домой к шару.',goal:'gather6',need:6,reward:'монеты, остальное продашь на рынке',from:'mage',handIn:'mage'},
- {text:'Остальное продай на рынке торговке едой, и передай ей привет от меня. Она что-то передаст обратно — принеси это мне домой.',goal:'parcel',need:1,reward:'монеты, хватит на броню',from:'mage',handIn:'mage'},
+ {text:'Покорми дракона мясом из миски дома. Голодный дракон спит дома и с собой не пойдёт.',goal:'feed',need:1,reward:'монеты',from:'mage',handIn:'mage'},
+ {text:'Собери в лесу 6 вещей: травы, грибы или цветы вперемешку — и принеси их мне, домой к шару.',goal:'gather6',need:6,reward:'монеты',from:'mage',handIn:'mage'},
+ {text:'Остальное продай на рынке торговке едой, и передай ей привет от меня. Она что-то передаст обратно — принеси это мне домой.',goal:'parcel',need:1,reward:'монеты',from:'mage',handIn:'mage'},
  {text:'Иди на рынок в лавку брони и купи себе броню: любую часть или щит. В лес без брони ходить глупо.',goal:'armor',need:1,reward:'монеты',from:'mage',handIn:'mage'},
- {text:'Теперь в лес: победи 2 лесных зверей кулаками, без меча. Сам поймёшь, каково это.',goal:'fistWin',need:2,reward:'монеты на меч',from:'mage',handIn:'mage'},
+ {text:'Теперь в лес: победи 2 лесных зверей кулаками, без меча. Сам поймёшь, каково это.',goal:'fistWin',need:2,reward:'монеты',from:'mage',handIn:'mage'},
  {text:'Сходи на рынок к оружейнику и купи меч. С кулаками далеко не уйдёшь.',goal:'sword',need:1,reward:'монеты',from:'mage',handIn:'mage'},
  {text:'Теперь ты готов в бой. Иди подальше, глубже в лес, и собери 3 трофея: хвосты крыс и когти монстров вперемешку. Падают они не с каждого зверя, придётся постараться. Принесёшь мне — дам золото.',goal:'trophy',need:3,reward:'золото',from:'mage',handIn:'mage'},
  {text:'Зайди в городе к лекарю. У неё к тебе дело, она сама всё расскажет.',goal:'visitHealer',need:1,reward:'банка здоровья',from:'mage',handIn:'healer'},
@@ -1467,7 +1478,7 @@ function handInQuest(){
   const q=QUESTS[S.quest];if(!q||S.questState!=='ready')return;
   ensureQuestItems();
   let praise=null;
-  if(q.goal==='feed'){S.coins+=25;S.meat+=1;}
+  if(q.goal==='feed'){S.coins+=25;} // reward is just coins
   else if(q.goal==='gather6'){
     // the mage takes exactly one of the six gathered things, a random
     // one: "oh, this is just what I needed" — the rest is for the market
@@ -1526,8 +1537,19 @@ function showHealerMenu(){
   else if(S.questState==='none'&&q&&q.goal!=='none'&&q.from==='healer')mk('🗺 Взять квест',takeQuest,false,'primary');
   const close=document.createElement('button');close.textContent='✖';close.onclick=()=>menu.classList.add('hidden');menu.appendChild(close);
 }
+function mageMeatNeeded(){ // first quest is feeding, but there is no meat anywhere
+  const q=QUESTS[S.quest];ensureBowl();ensureColdBox();
+  return !!(q&&q.goal==='feed'&&(S.questState==='active'||S.questState==='none')&&
+    S.meat+(S.coldBoxMeat||0)+(S.bowlMeat||0)<=0);}
+function mageGivesMeat(){ // talk to the crystal ball: the mage offers and gives meat
+  if(!mageMeatNeeded())return;
+  S.meat+=1;
+  say('🔮 Маг из шара','Держи мясо, '+S.nick+'. Накидай его в миску дома — дракончик подойдёт и поест.');
+  toast('🍖 Маг дал мясо из шара');
+  save();refresh();showMageMenu();}
 let mageTalkIdx=0;
 function mageTalk(){
+  if(mageMeatNeeded()){mageGivesMeat();return;}
   const lines=[
    'Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Таланты у каждого свои, и цифр мы не пишем: дракон не таблица.',
    'Голодный дракон спит на заднем дворе. Кормить его надо очень хорошо, мясо дорогое, поэтому многое делай сам, а дракона береги для неба и трудных боёв.',
@@ -1544,7 +1566,8 @@ function showMageMenu(){
     if(cls)b.className=cls;b.onclick=fn;menu.appendChild(b);};
   if(S.questState==='ready'&&q&&q.handIn==='mage')mk('📜 Сдать квест',handInQuest,false,'gold');
   else if(S.questState==='none'&&q&&q.goal!=='none'&&q.from==='mage')mk('🗺 Взять квест',takeQuest,false,'primary');
-  mk('💬 Поговорить',mageTalk,false);
+  if(mageMeatNeeded())mk('🍖 Попросить мясо у шара',mageGivesMeat,false,'primary');
+  mk('💬 Поговорить с волшебным шаром',mageTalk,false);
   const close=document.createElement('button');close.textContent='✖';close.onclick=()=>menu.classList.add('hidden');menu.appendChild(close);
 }
 function talentWords(){
@@ -2030,7 +2053,7 @@ function talkMage(){
   else if(q&&q.handIn==='healer'&&S.questState==='active')
     say('🔮 Маг из шара','Твой квест: '+q.text+'\n\nСделаешь — сдавай его лекарю в городе.');
   else if(S.questState==='ready')say('🔮 Маг из шара','Вижу в шаре: дело сделано, '+S.nick+'. Сдавай квест, похвалю и награжу.');
-  else if(S.questState==='active')say('🔮 Маг из шара','Твой квест: '+(q?q.text:'')+'\n\nСделаешь — возвращайся домой и сдавай его мне через шар.');
+  else if(S.questState==='active')say('🔮 Маг из шара','Твой квест: '+(q?q.text:'')+(mageMeatNeeded()?'\n\nМяса у тебя нет? Нажми «Попросить мясо у шара» — дам кусок для дракончика.':'')+'\n\nСделаешь — возвращайся домой и сдавай его мне через шар.');
   else if(q&&q.goal!=='none')say('🔮 Маг из шара','Здравствуй, '+S.nick+'. Я говорю с тобой из волшебного шара в твоём доме.\n\nУ меня есть для тебя дело. Сначала послушай, что нужно сделать:\n\n'+q.text+'\n\nНаграда: '+q.reward+'.\n\nЕсли готов, нажми «Взять квест».');
   else say('🔮 Маг из шара','Здравствуй, '+S.nick+'. Я говорю с тобой из волшебного шара в твоём доме.');
   showMageMenu();
@@ -2133,7 +2156,9 @@ function feedDragonFromBag(){ // tap the meat in the bag: feed him
 function feedDragon(){
   ensureBowl();updateBowl();
   if(S.bowlMeat>=3){say('Миска','В миске уже много мяса. Дай дракончику доесть.');return;}
-  if(S.meat<1){ensureColdBox();
+  if(S.meat<1){
+    if(mageMeatNeeded()){say('Миска','Мяса у тебя нет. Поговори с волшебным шаром дома — маг даст мясо для первого квеста.');showMageMenu();return;}
+    ensureColdBox();
     if(S.coldBoxMeat>0&&!bowlEating()){say('Миска','Миска пустая. Мясо ждёт в холодном магическом шкафчике под окном: возьми оттуда, сколько сумка держит по весу, и накидай в миску.');openColdBox();return;}
     say('Миска',bowlEating()?'Мясо уже в миске, дракончик кушает. Подожди, пока доест.':'Миска пустая. Накидай в неё мяса — дракончик подойдёт и будет кушать, над миской пойдёт таймер. Мяса у тебя нет: добывай у лесных зверей или покупай на рынке — оно дорогое, дракон ест хорошо.');return;}
   if(S.dragon.hunger+S.bowlMeat*38>=100){say('Дракон','Он сыт, доволен и мурлычет. Больше не надо.');return;}
@@ -2185,7 +2210,7 @@ function updateSleep(dt){
 function wakeUp(rested){
   if(!sleepState)return;sleepState=null;
   $('sleepOverlay').classList.add('hidden');
-  S.dragon.hunger=clamp(S.dragon.hunger-4,0,100);
+  S.dragon.hunger=clamp(S.dragon.hunger-2,0,100); // hungry slower
   say('Кровать',rested?'Ты проснулся отдохнувшим. Дракон потянулся и зевнул.':'Ты проснулся. Дракон ещё сонно моргает рядом.');
   save();refresh();}
 $('sleepWake').onclick=()=>wakeUp(false);
@@ -2235,7 +2260,7 @@ function updateGather(dt){
   // a second ring while standing on the same spot
   if(g.id){gatheredIds.add(g.id);roomRes=roomRes.filter(r=>r.id!==g.id);}
   if(!g.picture)gatherSuppress={x:pos.x,y:pos.y};
-  S.dragon.hunger=clamp(S.dragon.hunger-1.5,0,100);
+  S.dragon.hunger=clamp(S.dragon.hunger-0.5,0,100); // hungry slower
   if(g.id&&ws&&ws.readyState===1){sendWS({t:'collect',id:g.id});} // server confirms and sends the item
   else{const n=g.rare?2:1;S[g.kind]+=n;
     say('Находка','Ты собрал: '+GATHER_NAME[g.kind]+(g.rare?' ×2, редкая!':'')+'. Продать можно на рынке.');
@@ -2355,7 +2380,22 @@ function openShop(kind){
       sell.push({key:'sellGear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch15',name:g.name,count:1,price:Math.round(g.price/2),
         weight:g.weight,desc:g.bonus,level:g.level,dur:gearDur(g.id),sellGear:g.id});});
 
+  function doBuy(it,q){
+    const total=it.price*q;
+    if(it.owned)return;
+    if(S.coins<total){toast('Не хватает монет. Продай травы, грибы или кристаллы.');return;}
+    if(!canCarry(it.weight*q)){toast('Сумка переполнена по весу. Продай или выбрось что-нибудь тяжёлое.');return;}
+    S.coins-=total;it.fn(q);ensureGear();refresh();openShop(kind);}
+  function doSell(it,q){
+    const total=it.price*q;
+    if(it.sellRing!=null){if(!S.bagRings[it.sellRing])return;S.bagRings.splice(it.sellRing,1);}
+    else if(it.sellGear){delete S.gearOwned[it.sellGear];}
+    else{if(S[it.sellKey]<q)return;S[it.sellKey]-=q;}
+    S.coins+=total;toast('Продано за 🪙 '+total);ensureGear();refresh();openShop(kind);}
   function cell(it,mode){
+    // the little window shows what it is and how much; for buying the
+    // Buy button sits right beside that window, no hunting for the card
+    const wrap=document.createElement('div');wrap.className='itemCellWrap';
     const d=document.createElement('button');d.type='button';
     d.className='itemCell'+(selectedShopKey===mode+it.key?' sel':'');
     d.innerHTML=(it.count>1?'<span class="cnt">×'+it.count+'</span>':'')+
@@ -2363,16 +2403,35 @@ function openShop(kind){
       '<span class="nm">'+it.name+'</span><span class="nm" style="font-weight:400">🪙 '+it.price+
       (it.level?' · ур. '+it.level:'')+'</span>';
     d.onclick=()=>{selectedShopKey=mode+it.key;openShop(kind);};
-    return d;
+    wrap.appendChild(d);
+    if(mode==='buy:'){
+      const qb=document.createElement('button');qb.type='button';qb.className='primary cellAction';
+      qb.textContent=it.owned?'Есть':(it.label||'Купить')+' · 🪙 '+it.price;
+      qb.disabled=!!it.owned;
+      qb.onclick=()=>{selectedShopKey=mode+it.key;doBuy(it,1);};
+      wrap.appendChild(qb);}
+    return wrap;
   }
   const grid=document.createElement('div');grid.className='itemGrid';
   buy.forEach(it=>grid.appendChild(cell(it,'buy:')));box.appendChild(grid);
-  const detail=document.createElement('div');box.appendChild(detail);
+  const buyDetail=document.createElement('div');box.appendChild(buyDetail);
+  let sellDetail=null;
+  if(sell.length){
+    const h=document.createElement('b');h.textContent='Твоя сумка — продать';box.appendChild(h);
+    const sg=document.createElement('div');sg.className='itemGrid';
+    sell.forEach(it=>sg.appendChild(cell(it,'sell:')));box.appendChild(sg);
+    sellDetail=document.createElement('div');box.appendChild(sellDetail);
+  }
   const selBuy=buy.find(it=>'buy:'+it.key===selectedShopKey);
   const selSell=sell.find(it=>'sell:'+it.key===selectedShopKey);
   const sel=selBuy||selSell||buy[0];
+  // card right under its own grid: buy card under the buy windows,
+  // sell card under your bag windows you just clicked in the shop
+  const detail=selSell&&sellDetail?sellDetail:buyDetail;
   if(sel){
-    // quantity slider, left to right, for stackable buys and sales
+    // quantity slider, left to right, for stackable buys and sales.
+    // A slider that cannot move is broken: when only one can be taken
+    // there is no slider, just "Количество: 1"; when none, say why.
     const qtyMax=selSell?(sel.sellKey?sel.count:1):(sel.qtyMax!=null?sel.qtyMax:1);
     const qtyKey=(selSell?'sell:':'buy:')+sel.key;
     if(selectedShopQtyKey!==qtyKey){selectedShopQtyKey=qtyKey;selectedShopQty=1;}
@@ -2380,46 +2439,31 @@ function openShop(kind){
     selectedShopQty=Math.max(1,qty);
     detail.innerHTML=itemDetailHTML(sel)+
       '<p><b>🪙 '+sel.price+'</b>'+(sel.level?' · нужен уровень '+sel.level:'')+'</p>'+
-      ((qtyMax>1||(selSell&&sel.sellKey)||sel.qtyMax!=null)
+      (qtyMax>1
         ?'<div class="qtyRow"><label><span>Количество · двигай ползунок слева направо</span>'+
          '<b><span id="qtyVal">'+qty+'</span> · Итого 🪙 <span id="qtyTotal">'+(sel.price*qty)+'</span></b></label>'+
-         '<input class="qtySlider" id="qtyRange" type="range" min="'+(qtyMax>0?1:0)+'" max="'+qtyMax+
-         '" step="1" value="'+qty+'" aria-label="Количество"'+(qtyMax<1?' disabled':'')+'></div>':'');
-    const b=document.createElement('button');b.className='primary';b.type='button';
+         '<input class="qtySlider" id="qtyRange" type="range" min="1" max="'+qtyMax+
+         '" step="1" value="'+qty+'" aria-label="Количество"></div>'
+        :qtyMax===1?'<p class="small">Количество: 1</p>'
+        :'<p class="small">Не хватает монет или места в сумке.</p>');
+    const b=document.createElement('button');b.className='primary shopActionBtn';b.type='button';
     const paintBtn=()=>{
       if(selSell)b.textContent='Продать ×'+qty+' · +🪙 '+(sel.price*qty);
       else b.textContent=sel.owned?'Есть':(sel.label?sel.label+' · 🪙 '+sel.price:'Купить ×'+qty+' · 🪙 '+(sel.price*qty));
     };
     paintBtn();b.disabled=!!sel.owned||qty<1;
     const range=detail.querySelector('#qtyRange');
-    if(range)range.addEventListener('input',()=>{
-      qty=parseInt(range.value,10)||0;selectedShopQty=Math.max(1,qty);
+    if(range){const onQty=()=>{
+      qty=clamp(parseInt(range.value,10)||1,1,qtyMax);selectedShopQty=qty;
       const qv=detail.querySelector('#qtyVal'),qt=detail.querySelector('#qtyTotal');
       if(qv)qv.textContent=qty;if(qt)qt.textContent=sel.price*qty;
-      paintBtn();b.disabled=!!sel.owned||qty<1;
-    });
-    if(selSell){
-      b.onclick=()=>{
-        const total=sel.price*qty;
-        if(sel.sellRing!=null){if(!S.bagRings[sel.sellRing])return;S.bagRings.splice(sel.sellRing,1);}
-        else if(sel.sellGear){delete S.gearOwned[sel.sellGear];}
-        else{if(S[sel.sellKey]<qty)return;S[sel.sellKey]-=qty;}
-        S.coins+=total;toast('Продано за 🪙 '+total);ensureGear();refresh();openShop(kind);};
-    }else{
-      b.onclick=()=>{
-        const total=sel.price*qty;
-        if(S.coins<total){toast('Не хватает монет. Продай травы, грибы или кристаллы.');return;}
-        if(!canCarry(sel.weight*qty)){toast('Сумка переполнена по весу. Продай или выбрось что-нибудь тяжёлое.');return;}
-        S.coins-=total;sel.fn(qty);ensureGear();refresh();openShop(kind);};
-    }
-    detail.querySelector('.itemDetail').appendChild(b);
+      paintBtn();b.disabled=!!sel.owned||qty<1;};
+      range.addEventListener('input',onQty);
+      range.addEventListener('change',onQty);}
+    b.onclick=()=>{if(selSell)doSell(sel,qty);else doBuy(sel,qty);};
+    detail.appendChild(b);
   }
-  if(sell.length){
-    const h=document.createElement('b');h.textContent='Твоя сумка — продать';box.appendChild(h);
-    const sg=document.createElement('div');sg.className='itemGrid';
-    sell.forEach(it=>sg.appendChild(cell(it,'sell:')));box.appendChild(sg);
-  }
-  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+  (detail&&detail.firstChild?detail:card).scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 // ---------- sounds: hits, gathering, roads, fountain, places ----------
@@ -2522,10 +2566,8 @@ function ambientStep(){
     if(r<0.55){noiseHit(1.8,0.026,1050,0,'bandpass');
       if(Math.random()<0.4)tone(rnd(1200,1800),0.09,'sine',0.014,rnd(850,1150),Math.random()*0.7);}
     if(r>0.84)birdChirp(0.012);
-  }else if(loc==='market'){ // market murmur, an occasional coin
-    noiseHit(1.8,0.028,700,0,'lowpass');
-    if(r>0.8)sfxCoin();
-    if(r<0.18)tone(rnd(500,900),0.14,'triangle',0.012);
+  }else if(loc==='market'){ // market murmur only, quiet: no beeping coin, no random tones
+    if(ambientTick%3===0)noiseHit(2.2,0.011,620,0,'lowpass');
   }else if(isForestLoc(loc)){ // forest: proper birds, soft leaves, distant growl and hiss
     const deep=loc==='forest3'?0.55:loc==='forest2'?0.8:1;
     if(r<0.42*deep)birdChirp(0.02*deep);
@@ -2943,7 +2985,8 @@ $('nick').addEventListener('keydown',e=>e.stopPropagation());
 $('travelCancel').onclick=()=>{if(!travel)return;travel=null;aggro=null;sendWS({t:'travelChase',seconds:0});
   $('travelOverlay').classList.add('hidden');
   toast('Ты вернулся обратно.');buildLocList();refresh();};
-$('resetBtn').onclick=()=>{if(confirm('Начать заново? Персонаж и дракон в этом браузере пропадут.')){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(HINT_KEY);localStorage.removeItem('dragonTamagotchiHintsV1');location.reload();}};
+// no reset button in the header: the old ↺ looked like page refresh
+// and wiped the whole character; removing it fixes that, no reset
 // ---------- scene overlay + interactive map ----------
 let sceneT=0,lastFrame=performance.now(),posSend=0;
 // Three-layer market, exactly as asked: 1) street picture (sceneImg),
@@ -3913,7 +3956,7 @@ function endBattle(){
     if(!shared){S.meat+=meat;S.coins+=coins;}
     addXp(xp);
     if(b.dragon){addDragonXp(xp);S.dragon.bond+=0.5+ringBonus('heart')*0.15;
-      S.dragon.hunger=clamp(S.dragon.hunger-Math.max(3,9-ringBonus('heart')*1.5),0,100);}
+      S.dragon.hunger=clamp(S.dragon.hunger-Math.max(1.5,4.5-ringBonus('heart')*0.75),0,100);} // hungry slower
     const n=shared?b.damagedMobIds.size:b.enemies.length;
     if(n>0){
       if(isForestLoc(b.loc)){S.stats.forestWin+=n;
@@ -4352,9 +4395,9 @@ function frame(now){
       // fullness drains with you on the road, and a little at home too
       // while he fusses around the house awake
       if(S.dragon.awake&&!S.dragon.accompany&&!sleepState)
-        S.dragon.hunger=clamp(S.dragon.hunger-tick*0.012,0,100);
+        S.dragon.hunger=clamp(S.dragon.hunger-tick*0.006,0,100); // hungry slower at home
       const wasAccompany=S.dragon.accompany;
-      if(wasAccompany)S.dragon.hunger=clamp(S.dragon.hunger-2.2,0,100);
+      if(wasAccompany)S.dragon.hunger=clamp(S.dragon.hunger-0.7,0,100); // hungry much slower on the road: fullness lasts minutes, not moments
       const hungerChanged=updateDragonHungerNotice(); // chat warning, then a minute of grace at zero
       if(wasAccompany||hungerChanged)refresh();}
   }

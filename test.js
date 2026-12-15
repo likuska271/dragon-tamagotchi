@@ -660,7 +660,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('rings sold at dragon shop by quality, worn rings stay on hand',
     html.includes("if(kind==='dragonGear')S.bagRings.forEach")&&
     html.includes('price:[0,25,55,110][r.tier||1]')&&
-    html.includes('S.bagRings.splice(sel.sellRing,1)')&&
+    html.includes('S.bagRings.splice(it.sellRing,1)')&&
     html.includes('rings from the bag are sold at the dragon shop'));
   ok('wing ribbons removed everywhere, old saves cleaned',
     !html.includes('Ленты на крылья')&&!html.includes('item-ribbons')&&
@@ -899,10 +899,10 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("range.addEventListener('input'")&&
     html.includes('Итого 🪙')&&
     html.includes('selSell?(sel.sellKey?sel.count:1)')&&
-    html.includes('S[sel.sellKey]-=qty')&&html.includes('S.coins+=total')&&
+    html.includes('S[it.sellKey]-=q')&&html.includes('S.coins+=total')&&
     html.includes('qty=>{S.meat+=qty')&&html.includes('qty=>{S.healthJar+=qty')&&
     html.includes('(S.chickens||0)+qty')&&!html.includes("addBuy('meat3'")&&
-    html.includes('canCarry(sel.weight*qty)')&&
+    html.includes('canCarry(it.weight*q)')&&
     html.includes('"Количество":"Quantity"')&&html.includes('"Итого":"Total"'));
   ok('interactive map right after the location picture, hint under the map',
     html.indexOf('id="scene"')<html.indexOf('id="battleBtns"')&&
@@ -1010,7 +1010,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('calm music at home')&&html.includes('hens clucking in the yard')&&
     html.includes('fountain water splashing softly')&&
     html.includes('like a real fountain: soft splashing water and droplets')&&
-    html.includes('market murmur, an occasional coin')&&
+    html.includes('market murmur only, quiet: no beeping coin')&&!html.includes('if(r>0.8)sfxCoin()')&&
     html.includes('forest: proper birds, soft leaves, distant growl and hiss')&&
     html.includes('function birdChirp(vol)')&&
     html.includes('never a blaster slide')&&
@@ -1022,6 +1022,36 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("drawPictureRect(c,'city-fountain-front',245,256,540,255)")&&
     html.includes('aligned pixel for pixel with its fountain')&&
     html.includes('function sfxCluck()'));
+  ok('no refresh-looking reset button wiping the character',
+    !html.includes('id="resetBtn"')&&!html.includes("$('resetBtn').onclick")&&
+    html.includes('no reset button in the header'));
+  ok('dragon gets hungry slower on road, at home, gathering and battle',
+    html.includes('S.dragon.hunger=clamp(S.dragon.hunger-0.7,0,100)')&&
+    !html.includes('S.dragon.hunger-2.2')&&
+    html.includes('tick*0.006')&&html.includes('S.dragon.hunger-0.5')&&
+    html.includes('Math.max(1.5,4.5-ringBonus'));
+  ok('first quest with no meat: talk to the ball, mage gives meat',
+    html.includes('function mageMeatNeeded()')&&html.includes('function mageGivesMeat()')&&
+    html.includes("mk('🍖 Попросить мясо у шара',mageGivesMeat")&&
+    html.includes('💬 Поговорить с волшебным шаром')&&
+    html.includes('if(mageMeatNeeded()){mageGivesMeat();return;}')&&
+    html.includes('Поговори с волшебным шаром дома — маг даст мясо для первого квеста'));
+  ok('quest reward is just coins, no market instructions in reward',
+    html.includes("goal:'feed',need:1,reward:'монеты'")&&
+    html.includes("goal:'gather6',need:6,reward:'монеты'")&&
+    !html.includes("reward:'монеты, остальное продашь на рынке'")&&
+    !html.includes("reward:'монеты и мясо'")&&
+    html.includes("if(q.goal==='feed'){S.coins+=25;}"));
+  ok('quantity slider only when it can move, big touch target',
+    html.includes('qtyMax>1')&&html.includes("'<p class=\"small\">Количество: 1</p>'")&&
+    html.includes('touch-action:none')&&html.includes("range.addEventListener('change',onQty)")&&
+    !html.includes('min="\'+(qtyMax>0?1:0)+\'"'));
+  ok('buy button right beside the price window, sell card under clicked bag grid',
+    html.includes("qb.className='primary cellAction'")&&
+    html.includes('qb.onclick=()=>{selectedShopKey=mode+it.key;doBuy(it,1);}')&&
+    html.includes('const detail=selSell&&sellDetail?sellDetail:buyDetail')&&
+    html.includes("b.className='primary shopActionBtn'")&&
+    html.indexOf('sell.forEach(it=>sg.appendChild')<html.indexOf('const selBuy='));
   await wait(500);
   dropA.ws.send(JSON.stringify({t:'chat',text:'/money'}));
   dropA.ws.send(JSON.stringify({t:'chat',text:'/rename СекретныйНик'}));
