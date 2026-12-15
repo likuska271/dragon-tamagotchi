@@ -100,7 +100,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch19')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch20')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -308,7 +308,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
    ok('assets path traversal blocked',trav.status===403||trav.status===404);
    const src=await fetch('http://127.0.0.1:'+PORT+'/server.js');
    ok('server source not public',src.status===404);}
-  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','forest-deep.webp','forest-thicket.webp','map-forest-ground.webp','map-forest-deep-ground.webp','map-forest-thicket-ground.webp','map-cave-ground.webp','map-sky-ground.webp','map-tree-1.webp','map-tree-5.webp','map-tree-6.webp','map-rock-1.webp','map-crystal-1.webp','map-sakura-1.webp','map-crystal-sky.webp',
+  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','forest-deep.webp','forest-thicket.webp','map-forest-ground.webp','map-forest-deep-ground.webp','map-forest-thicket-ground.webp','map-cave-ground.webp','map-dungeon-ground.webp','map-cave-entrance.webp','cave.webp','storage-chest-1.webp','storage-chest-2.webp','map-sky-ground.webp','map-tree-1.webp','map-tree-5.webp','map-tree-6.webp','map-rock-1.webp','map-crystal-1.webp','map-sakura-1.webp','map-crystal-sky.webp',
     'market-street.webp','market-merchant-smith.webp','market-merchant-armor.webp','market-merchant-food.webp','market-merchant-dragon.webp',
     'market-stall-smith.webp','market-stall-armor.webp','market-stall-food.webp','market-stall-dragon.webp']){
     const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+a);
@@ -700,7 +700,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch19',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch20',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -837,13 +837,13 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     const i=html.indexOf('const MAP_OBSTACLES='),j=html.indexOf('};',i);
     const obs=eval('('+html.slice(i+20,j+1)+')');
     const byLoc={forest:obs.forest,forest2:obs.forest2,forest3:obs.forest3,cave:obs.cave,sky:obs.sky};
-    const kindOf=(loc,i)=>loc==='forest'?(i===0?'pond':'tree'):loc.startsWith('forest')?'tree':loc==='cave'?((i===10||i===11)?'pool':i>=12?'crystal':'rock'):(i===5||i===12)?'crystal':'sakura';
+    const kindOf=(loc,i)=>loc==='forest'?(i===0?'pond':'tree'):loc.startsWith('forest')?'tree':loc==='cave'?(i>=12?'pool':i>=8?'crystal':'rock'):(i===5||i===12)?'crystal':'sakura';
     const blocked=(loc,x,y,pad=24)=>byLoc[loc].some((o,i)=>{const k=kindOf(loc,i);
-      const e=(k==='pond'||k==='pool')?o:[o[0],o[1]+o[3]*0.95,Math.min(58,o[2]*0.24),30]; // visible trunk/base only
+      const e=(k==='pond'||k==='pool'||loc==='cave')?o:[o[0],o[1]+o[3]*0.95,Math.min(58,o[2]*0.24),30]; // trunk/base only; cave rocks solid whole
       const dx=(x-e[0])/(e[2]+pad),dy=(y-e[1])/(e[3]+pad);return dx*dx+dy*dy<1;});
     const exits={forest:[[156,800],[3044,500],[3044,1120],[1600,156]],forest2:[[156,650],[3044,650]],
-      forest3:[[156,980]],cave:[[156,800],[3044,800]],sky:[[1600,1444]]};
-    const spawns={forest:[1600,800],forest2:[296,650],forest3:[296,980],cave:[1600,800],sky:[1600,800]};
+      forest3:[[156,980]],cave:[[156,470],[3044,620]],sky:[[1600,1444]]};
+    const spawns={forest:[1600,800],forest2:[296,650],forest3:[296,980],cave:[330,560],sky:[1600,800]};
     let allReach=true;
     for(const loc of Object.keys(exits)){
       const seen=new Set(),q=[spawns[loc]],key=(x,y)=>Math.floor(x/40)+','+Math.floor(y/40);
@@ -859,7 +859,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
         if(!hit)allReach=false;}}
     ok('pond solid whole, trunks solid, crowns walk-behind, exits reachable',
       blocked('forest',2100,1380)&&!blocked('forest',860,710)&&blocked('forest',860,938)&&
-      blocked('cave',980,980)&&blocked('sky',1200,1080+137)&&
+      blocked('cave',760,930)&&blocked('cave',1500,760)&&blocked('cave',1424,360)&&blocked('sky',1200,1080+137)&&
       Object.keys(exits).every(loc=>!blocked(loc,...spawns[loc])&&exits[loc].every(e=>!blocked(loc,...e)))&&
       allReach&&html.includes('function obstacleCollide()')&&html.includes('slide along the shore')&&
       html.includes('function mapProps(locId)')&&html.includes('translucent only behind my own tree')&&
@@ -968,9 +968,9 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('#mapCard{margin-top:6px;padding:10px 12px}'));
   ok('appear by the entrance you came from, beside the exit, not straight back',
     html.includes('const ENTRANCE_SPAWNS={')&&
-    html.includes('forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]}')&&
+    html.includes('forest:{city:[296,800],forest2:[2904,500],cave:[2720,1160],sky:[1460,196]}')&&
     html.includes('forest2:{forest:[296,650],forest3:[2880,650]}')&&
-    html.includes('cave:{forest:[296,800],dungeon1:[2880,660]}')&&
+    html.includes('cave:{forest:[330,560],dungeon1:[2820,760]}')&&
     html.includes('dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]}')&&
     html.includes('sky:{forest:[1460,1404]}')&&
     html.includes('entranceSpawn(id,from)')&&html.includes('stay on your spot')&&
@@ -980,7 +980,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     const ent=await client('Вход');
     ent.ws.send(JSON.stringify({t:'hello',nick:'Вход',level:3,dragonColor:'green'}));
     const pairs=[['forest','city',296,800],['forest','forest2',2904,500],
-      ['forest2','forest3',2880,650],['cave','dungeon1',2880,660],
+      ['forest2','forest3',2880,650],['cave','dungeon1',2820,760],
       ['dungeon2','dungeon3',2904,940],['sky','forest',1460,1404],
       ['forest3','forest2',296,800]];
     let allEntrances=true;
@@ -1158,12 +1158,46 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("spikyTurtle:{name:'шипастая черепаха'")&&html.includes('spiky turtle')&&
     require('fs').existsSync(__dirname+'/assets/mob-spikyTurtle.webp')&&
     html.includes('hen whole: gentle bob and peck, legs never torn in halves')&&
-    !html.includes('hens step top-top')&&html.includes('?v=batch19'));
+    !html.includes('hens step top-top')&&html.includes('?v=batch20'));
   ok('batch19 server: turtle spawns/rewards/hp and trunk collision match client',
     srvSrc.includes("forest2:['boar','wolf','spikyTurtle','golem']")&&
     srvSrc.includes("forest3:['wolf','spikyTurtle','harpy','wolf']")&&
     srvSrc.includes('spikyTurtle:{meat:2,coins:14}')&&srvSrc.includes('spikyTurtle:175')&&
     srvSrc.includes("o[1]+o[3]*0.95,Math.min(58,o[2]*0.24),30"));
+  ok('batch20: cave entrance picture, cave passages, rocks solid and opaque, logical exits',
+    html.includes("loadSprite('map-cave-entrance')")&&html.includes('cave entrance picture at the end of the forest path')&&
+    require('fs').existsSync(__dirname+'/assets/map-cave-entrance.webp')&&
+    html.includes("img:'assets/cave.webp'")&&require('fs').existsSync(__dirname+'/assets/cave.webp')&&
+    html.includes("cave:[{to:'forest',x:156,y:470")&&html.includes("{to:'dungeon1',x:3044,y:620")&&
+    html.includes('exits at the two ends of the cave passage')&&
+    html.includes('const CAVE_WALLS=')&&html.includes('dark cave walls are solid')&&
+    html.includes('cave rocks and crystals are solid whole: walk around them')&&
+    html.includes('rocks and crystals never fade')&&
+    html.includes("const meBehind=(pr.kind==='tree'||pr.kind==='sakura')")&&
+    html.includes('dungeon rocks/crystals solid whole too')&&
+    html.includes("dungeon1:'map-dungeon-ground'")&&
+    html.includes('В пещере каменные ходы, а не тропинки')&&
+    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch20'));
+  ok('batch20 server: cave walls/rocks and dungeon props solid, spawns match client',
+    srvSrc.includes('const CAVE_WALLS=')&&srvSrc.includes('dark cave walls solid')&&
+    srvSrc.includes('cave rocks/crystals solid whole: walk around them, never fade')&&
+    srvSrc.includes('const DUNGEON_PROPS=')&&srvSrc.includes('dungeon rocks/crystals solid whole')&&
+    srvSrc.includes('cave:{forest:[330,560],dungeon1:[2820,760]}')&&
+    srvSrc.includes('cave:[2720,1160]'));
+  ok('batch20: two yard storage chests, unlimited weight, UO-style chest window',
+    html.includes("['__chest1__',37,80,()=>openStorage(0)]")&&
+    html.includes("['__chest2__',64,80,()=>openStorage(1)]")&&
+    html.includes('two storage chests in the yard, weight unlimited')&&
+    html.includes('id="storageOverlay"')&&html.includes('id="storageGrid"')&&
+    html.includes('function ensureStorage()')&&html.includes('S.storageChests')&&
+    html.includes('weight unlimited in the chest')&&html.includes('Вес в сундуке не ограничен')&&
+    html.includes('Weight in the chest is unlimited')&&
+    html.includes('function putInStorage')&&html.includes('function takeFromStorage')&&
+    html.includes('function tidyStorage')&&html.includes('🧰 Сундук упорядочен')&&
+    html.includes("loadSprite('storage-chest-1')")===false&&
+    html.includes("'storage-chest-1','storage-chest-2'")&&
+    require('fs').existsSync(__dirname+'/assets/storage-chest-1.webp')&&
+    require('fs').existsSync(__dirname+'/assets/storage-chest-2.webp'));
   await wait(500);
   dropA.ws.send(JSON.stringify({t:'chat',text:'/money'}));
   dropA.ws.send(JSON.stringify({t:'chat',text:'/rename СекретныйНик'}));

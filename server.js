@@ -10,10 +10,10 @@ const DANGEROUS=new Set(['forest','forest2','forest3','cave','dungeon1','dungeon
 // path, and so on), outside the exit circle so they do not walk
 // straight back by accident.
 const ENTRANCE_SPAWNS={
- forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]},
+ forest:{city:[296,800],forest2:[2904,500],cave:[2720,1160],sky:[1460,196]},
  forest2:{forest:[296,650],forest3:[2880,650]},
  forest3:{forest2:[296,980]},
- cave:{forest:[296,800],dungeon1:[2880,660]},
+ cave:{forest:[330,560],dungeon1:[2820,760]},
  dungeon1:{cave:[296,940],dungeon2:[2904,940]},
  dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]},
  dungeon3:{dungeon2:[296,940]},
@@ -49,32 +49,40 @@ function inWall(x,y,pad){pad=pad||0;return DUNGEON_WALLS.some(w=>x>w[0]-pad&&x<w
 // the cave, pink trees and crystals on the sky crag. Creatures and
 // resources never spawn inside them and creatures walk around them.
 const MAP_OBSTACLES={
- forest:[[2100,1380,400,300],[700,120,270,140],[1250,90,210,120],[1850,120,230,140],[2500,190,340,200],[930,390,300,190],[860,710,230,240],[1890,790,230,170],[2180,390,260,170],[2800,920,220,200],[150,1030,240,190],[320,1410,320,220],[1280,1350,300,260],[2820,1480,300,180],[100,170,220,180]],
+ forest:[[2100,1380,400,300],[700,120,270,140],[1250,90,210,120],[1850,120,230,140],[2500,190,340,200],[930,390,300,190],[860,710,230,240],[1890,790,230,170],[2180,390,260,170],[2520,800,210,175],[150,1030,240,190],[320,1410,320,220],[1280,1350,300,260],[2750,1520,240,150],[100,170,220,180]],
  forest2:[[420,180,260,150],[1050,180,300,160],[1750,170,280,150],[2450,200,320,170],[3050,180,240,150],[250,1250,280,180],[900,1400,320,170],[1550,1280,280,180],[2200,1380,330,180],[2900,1300,300,190],[650,1050,220,140],[2050,1020,230,150],[1350,330,210,130],[2750,980,210,140]],
  forest3:[[350,220,300,180],[950,180,330,190],[1600,240,340,200],[2250,190,330,190],[2900,250,300,180],[600,620,240,150],[1250,560,260,150],[1950,620,250,150],[2600,560,240,150],[300,1420,300,160],[1000,1480,330,150],[1750,1450,320,160],[2450,1480,330,150],[3050,1400,260,160],[1550,820,220,130]],
- cave:[[350,180,360,220],[1500,110,500,170],[60,1120,190,240],[950,560,380,300],[1560,1080,220,240],[2250,430,360,300],[3150,1150,200,260],[700,1450,500,220],[1900,1500,550,200],[2700,1420,420,220],[980,980,220,130],[2300,930,220,140],[340,330,90,130],[620,700,80,120],[2850,760,100,170],[2950,1020,110,180]],
+ cave:[[470,760,95,64],[760,930,110,72],[1180,330,105,70],[1720,300,95,65],[1900,560,120,78],[1320,1240,100,68],[1980,1280,105,70],[2520,850,110,72],[980,620,55,70],[1500,760,55,70],[2250,980,55,70],[2860,900,50,64],[1424,360,176,120],[1648,1304,176,120]],
  sky:[[940,620,150,150],[1080,760,170,170],[1360,560,180,180],[1440,700,130,130],[1420,900,160,160],[1200,1080,190,190],[2780,660,180,180],[2720,1020,200,200],[760,820,130,130],[720,980,90,130],[820,1280,100,150],[1050,1320,130,170],[1520,940,100,140]]};
 function mapObstaclesSrv(locId){
   if(locId==='forest'||locId==='forest2'||locId==='forest3')return MAP_OBSTACLES[locId];
   if(locId==='cave')return MAP_OBSTACLES.cave; // dungeon floors keep their stone labyrinth walls
   if(locId==='sky')return MAP_OBSTACLES.sky;
   return [];}
+const CAVE_WALLS=[[250,80,560,150],[1050,50,650,130],[2050,60,720,150],[2980,110,430,220],[70,1240,340,340],[480,1510,680,170],[1300,1540,720,150],[2380,1510,780,190],[3060,1300,340,320],[50,930,140,250],[3160,930,170,270]]; // dark cave walls, same as client
+const DUNGEON_PROPS=[[300,320,240],[620,1280,170],[1050,320,180],[1450,1400,260],[1850,320,220],[2250,1280,170],[2650,340,180],[3050,1280,240]]; // x,y,width; rocks/crystals by the walls
+function inEllipse(x,y,e,pad){const dx=(x-e[0])/(e[2]+pad),dy=(y-e[1])/(e[3]+pad);return dx*dx+dy*dy<1;}
 function inMapObstacle(locId,x,y,pad){pad=pad||0;
-  return mapObstaclesSrv(locId).some(o=>{const dx=(x-o[0])/(o[2]+pad),dy=(y-o[1])/(o[3]+pad);return dx*dx+dy*dy<1;});}
+  if(locId==='cave'&&CAVE_WALLS.some(w=>inEllipse(x,y,w,pad)))return true;
+  if(isDungeon(locId)&&DUNGEON_PROPS.some(pr=>inEllipse(x,y,[pr[0],pr[1],pr[2]*0.42,42],pad)))return true;
+  return mapObstaclesSrv(locId).some(o=>inEllipse(x,y,o,pad));}
 // Movement collision is only the trunk/base (pond and pools whole):
 // trees, rocks and crystals are a second layer you can walk behind,
 // same solid ellipses as the client. Spawning still avoids crowns.
 function obstacleKindSrv(locId,i){
   if(locId==='forest')return i===0?'pond':'tree';
   if(locId==='forest2'||locId==='forest3')return 'tree';
-  if(locId==='cave')return (i===10||i===11)?'pool':(i>=12?'crystal':'rock');
+  if(locId==='cave')return i>=12?'pool':(i>=8?'crystal':'rock');
   if(locId==='sky')return (i===5||i===12)?'crystal':'sakura';
   return 'rock';}
 function inMapSolid(locId,x,y,pad){pad=pad||0;
+  if(locId==='cave'&&CAVE_WALLS.some(w=>inEllipse(x,y,w,pad)))return true; // dark cave walls solid
+  if(isDungeon(locId)&&DUNGEON_PROPS.some(pr=>inEllipse(x,y,[pr[0],pr[1],pr[2]*0.42,42],pad)))return true; // dungeon rocks/crystals solid whole
   return mapObstaclesSrv(locId).some((o,i)=>{
     const kind=obstacleKindSrv(locId,i);
-    const e=(kind==='pond'||kind==='pool')?o:[o[0],o[1]+o[3]*0.95,Math.min(58,o[2]*0.24),30]; // visible trunk base, same as client
-    const dx=(x-e[0])/(e[2]+pad),dy=(y-e[1])/(e[3]+pad);return dx*dx+dy*dy<1;});}
+    // cave rocks/crystals solid whole: walk around them, never fade
+    const e=(kind==='pond'||kind==='pool'||locId==='cave')?o:[o[0],o[1]+o[3]*0.95,Math.min(58,o[2]*0.24),30]; // visible trunk base, same as client
+    return inEllipse(x,y,e,pad);});}
 
 let nextId=1,nextRoom=1;
 const clients=new Map(); // ws -> player
