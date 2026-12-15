@@ -854,7 +854,7 @@ function startTavernRound(g){
         if(best>=0)tavernCardPick(g,i,best,true);}});},30000);
   }else{
     g.phase='spin';
-    const duration=Math.max(950,1650-(g.round-1)*110);
+    const duration=Math.max(680,1180-(g.round-1)*85); // needle spins faster now
     const greenWidth=Math.max(34,54-(g.round-1)*3);
     g.arm={greenStart:Math.floor(Math.random()*360),greenWidth,duration,
       startAt:Date.now()+900,results:[null,null]};

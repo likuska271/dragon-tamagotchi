@@ -100,7 +100,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch23')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch24')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -662,7 +662,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('if(S.equipped[g.slot]===g.id)return; // worn: not in the bag')&&
     html.includes('if(S.swordOwned&&!S.sword)')&&
     !html.includes('shieldWorn')&&!html.includes('ringWorn')&&
-    html.includes('data-dg-off'));
+    html.includes('function toggleDragonGearSlot'));
   ok('bag item sizes realistic: armor third of bag, rings tiny',
     html.includes('function bagItemSize')&&html.includes('armor:152')&&
     html.includes("if(it.key.startsWith('ring:'))return 40;"));
@@ -700,7 +700,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch23',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch24',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -1158,7 +1158,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("spikyTurtle:{name:'шипастая черепаха'")&&html.includes('spiky turtle')&&
     require('fs').existsSync(__dirname+'/assets/mob-spikyTurtle.webp')&&
     html.includes('hen whole: gentle bob and peck, legs never torn in halves')&&
-    !html.includes('hens step top-top')&&html.includes('?v=batch23'));
+    !html.includes('hens step top-top')&&html.includes('?v=batch24'));
   ok('batch19 server: turtle spawns/rewards/hp and trunk collision match client',
     srvSrc.includes("forest2:['boar','wolf','spikyTurtle','golem']")&&
     srvSrc.includes("forest3:['wolf','spikyTurtle','harpy','wolf']")&&
@@ -1177,7 +1177,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('dungeon rocks solid whole too')&&
     html.includes("dungeon1:'map-dungeon-ground'")&&
     html.includes('В пещере каменные ходы, а не тропинки')&&
-    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch23'));
+    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch24'));
   ok('batch20 server: cave walls/rocks and dungeon props solid, spawns match client',
     srvSrc.includes('const CAVE_WALLS=')&&srvSrc.includes('dark cave walls solid')&&
     srvSrc.includes('cave rocks solid whole: walk around them, never fade')&&
@@ -1256,7 +1256,27 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('.hotspot.travel:hover')&&html.includes("aria:'Дверь в город'}")&&
     html.includes("aria:'Проход на рынок'}")&&html.includes("aria:'Проход в таверну'}")&&
     (html.match(/travel:true/g)||[]).length>=20&&
-    html.includes('Rider page')&&html.includes('Dragon hunger')&&html.includes('?v=batch23'));
+    html.includes('Rider page')&&html.includes('Dragon hunger')&&html.includes('?v=batch24'));
+  ok('batch24: picture bottom panel, rider visible, dragon home Zzz, gear slots, fantasy bg, faster arm',
+    html.includes('assets/ui-bottom-panel.webp?v=batch24')&&
+    html.includes('assets/ui-portrait-frame.webp?v=batch24')&&
+    html.includes('assets/page-fantasy-bg.webp?v=batch24')&&
+    !html.includes("background:url('assets/room.webp")&&
+    html.includes('head and shoulders cropped from the rider picture')&&
+    html.includes('rider must be visible')&&
+    html.includes('id="dragonSleep"')&&html.includes('id="dragonClosedEye"')&&
+    html.includes('dragonSleeping')&&html.includes('🏠 дома')&&
+    html.includes('grid-template-columns:minmax(0,1fr) 300px')&&
+    html.includes('id="dragonSlotBreastplate"')&&html.includes('id="dragonSlotSaddle"')&&
+    html.includes('function toggleDragonGearSlot')&&
+    !html.includes('<b>Твой дракон</b>')&&!html.includes('Во дворе курочек')&&
+    !html.includes('data-dg-off')&&
+    html.includes('assets/tavern-arm-bg.webp?v=batch24')&&
+    html.includes('beautiful tavern table picture behind the spinning arrow')&&
+    srvSrc.includes('Math.max(680,1180-(g.round-1)*85)')&&
+    html.includes('at home')&&html.includes('Breastplate')&&
+    html.includes('backdrop-filter:brightness(1.08)')&&
+    !html.includes('radial-gradient(ellipse at center,#fff8d9'));
   ok('batch21: chests by the house off the path, plain Chest labels, drag chest-bag',
     html.includes("['__chest1__',38,50,()=>openStorage(0)]")&&
     html.includes("['__chest2__',60,50,()=>openStorage(1)]")&&
