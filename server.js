@@ -812,6 +812,8 @@ function tavernSnapshot(g,player){
   if(g.game==='cards'){
     snap.hand=g.hands[me].map(c=>c.used?null:{color:c.color,power:c.power});
     snap.oppCards=g.hands[opp].filter(c=>!c.used).length;
+    snap.oppUsed=g.hands[opp].filter(c=>c.used).map(c=>c.power);
+    snap.history=(g.history||[]).map(h=>({mine:h[me],opp:h[opp]}));
     if(g.phase==='reveal'&&g.reveal)snap.reveal={mine:g.reveal[me],opp:g.reveal[opp]};
   }else if(g.arm){
     snap.arm={greenStart:g.arm.greenStart,greenWidth:g.arm.greenWidth,
@@ -854,20 +856,22 @@ function startTavernRound(g){
         if(best>=0)tavernCardPick(g,i,best,true);}});},30000);
   }else{
     g.phase='spin';
-    const duration=Math.max(680,1180-(g.round-1)*85); // needle spins faster now
-    const greenWidth=Math.max(34,54-(g.round-1)*3);
+    const duration=Math.max(430,760-(g.round-1)*45); // needle spins much faster: hard to catch green
+    const greenWidth=Math.max(26,42-(g.round-1)*2);
     g.arm={greenStart:Math.floor(Math.random()*360),greenWidth,duration,
       startAt:Date.now()+900,results:[null,null]};
     clearTimeout(g.timer);
     g.timer=setTimeout(()=>{ // no click in time: red stick
       g.players.forEach((p,i)=>{if(!g.acted[i])tavernArmResult(g,i,false,true);});},
-      900+duration*3+2500);
+      900+duration*4+2500);
   }
   sendTavernGame(g);scheduleTavernBot(g);}
 function scheduleTavernBot(g){
-  // the bot rider plays by the same rules: cards are a random unused
-  // card, arm wrestling lands on green about half the time; it moves
-  // after a human-looking pause, never instantly
+  // the bot rider plays by the same rules and never peeks at the
+  // human's face-down card: in cards it spends low values early and
+  // keeps high dragons for the last turns; in arm wrestling it is
+  // very strong and lands on green almost every time, so it very
+  // rarely loses. It moves after a human-looking pause.
   if(g.botIdx==null||g.finished)return;
   clearTimeout(g.botTimer);
   const round=g.round,idx=g.botIdx;
@@ -875,13 +879,29 @@ function scheduleTavernBot(g){
   g.botTimer=setTimeout(()=>{
     if(g.finished||g.round!==round||g.acted[idx]||!tavernGames.has(g.id))return;
     if(g.game==='cards'){
-      const open=g.hands[idx].map((c,i)=>c.used?-1:i).filter(i=>i>=0);
-      if(open.length)tavernCardPick(g,idx,open[Math.floor(Math.random()*open.length)],true);
-    }else tavernArmResult(g,idx,Math.random()<0.52,true);
+      const open=g.hands[idx].map((c,i)=>c.used?-1:i).filter(i=>i>=0)
+        .sort((a,b)=>g.hands[idx][a].power-g.hands[idx][b].power);
+      if(open.length){
+        const left=open.length,oppLeft=g.hands[1-idx].filter(c=>!c.used).map(c=>c.power);
+        const oppMax=Math.max(...oppLeft),oppMin=Math.min(...oppLeft);
+        let pick;
+        if(left===1)pick=open[0];
+        else if(g.scores[idx]<g.scores[1-idx]&&left<=3)
+          pick=open[open.length-1]; // behind near the end: strong dragon out
+        else if(Math.random()<0.28)
+          pick=open[Math.floor(Math.random()*Math.min(2,left))]; // sacrifice a small one
+        else{
+          // just above the middle of what the opponent still holds,
+          // without wasting the very strongest dragon too early
+          const target=Math.max(oppMin+1,Math.round((oppMin+oppMax)/2)+1);
+          pick=open.find(i=>g.hands[idx][i].power>=target&&g.hands[idx][i].power<7)
+            ??open[Math.min(left-1,Math.floor(left/2))];}
+        tavernCardPick(g,idx,pick,true);}
+    }else tavernArmResult(g,idx,Math.random()<0.95,true);
   },delay);}
 function tavernRoundDone(g){
   clearTimeout(g.timer);
-  const done=g.game==='cards'?g.round>=3:
+  const done=g.game==='cards'?g.round>=7:
     (g.round>=5&&g.scores[0]!==g.scores[1])||g.round>=9;
   if(done){
     finishTavernGame(g,g.scores[0]===g.scores[1]?null:(g.scores[0]>g.scores[1]?0:1),'score');
@@ -894,12 +914,14 @@ function tavernCardPick(g,idx,cardIdx,auto){
   card.used=true;g.acted[idx]=true;g.picks[idx]={color:card.color,power:card.power};
   if(!(g.acted[0]&&g.acted[1])){sendTavernGame(g);return;}
   clearTimeout(g.timer);g.phase='reveal';g.reveal=g.picks;
+  if(!g.history)g.history=[];
+  g.history.push([{...g.picks[0]},{...g.picks[1]}]);
   const a=g.picks[0].power,b=g.picks[1].power;
   if(a>b){g.scores[0]++;g.sticks[0].push(true);g.sticks[1].push(false);}
   else if(b>a){g.scores[1]++;g.sticks[1].push(true);g.sticks[0].push(false);}
-  else{g.sticks[0].push(false);g.sticks[1].push(false);} // equal dragons: no stick for either
+  else{g.sticks[0].push(null);g.sticks[1].push(null);} // equal values: both cards are simply discarded, no stick for either
   sendTavernGame(g);
-  g.timer=setTimeout(()=>tavernRoundDone(g),2600);}
+  g.timer=setTimeout(()=>tavernRoundDone(g),2300);}
 function tavernArmResult(g,idx,hit,auto){
   if(g.finished||g.phase!=='spin'||g.acted[idx])return;
   g.acted[idx]=true;g.arm.results[idx]=!!hit;
@@ -916,11 +938,12 @@ function startTavernGame(lobby,guest){
     acted:[false,false],finished:false,timer:null,botTimer:null,message:null,
     botIdx:guest.isBot?1:(host.isBot?0:null)};
   if(g.game==='cards'){
-    const colors=DRAGON_IDS.slice();
-    const deal=()=>{const hand=[];for(let i=0;i<3;i++)
-      hand.push({color:colors[Math.floor(Math.random()*colors.length)],
-        power:2+Math.floor(Math.random()*9),used:false});return hand;};
-    g.hands=[deal(),deal()];}
+    // both riders get exactly the same set: values 1 to 7, one card
+    // each. You choose which value to play face down; higher value
+    // takes the turn, equal values are both discarded.
+    const colors={1:'brown',2:'green',3:'blue',4:'purple',5:'red',6:'silver',7:'gold'};
+    const deal=()=>[1,2,3,4,5,6,7].map(power=>({color:colors[power],power,used:false}));
+    g.hands=[deal(),deal()];g.history=[];}
   tavernGames.set(g.id,g);host.tavernGameId=g.id;guest.tavernGameId=g.id;
   // the stake leaves both purses now, exactly once each
   g.players.forEach(p=>sendToPlayer(p,{t:'tavernEscrow',escrowId:'te'+(nextId++),
@@ -973,7 +996,7 @@ function tavernAction(player,m){
   const g=tavernGames.get(player.tavernGameId);
   if(!g||g.finished)return;
   const idx=g.players[0]===player?0:1;
-  if(g.game==='cards')tavernCardPick(g,idx,clampInt(m.card,0,2),false);
+  if(g.game==='cards')tavernCardPick(g,idx,clampInt(m.card,0,6),false);
   else{
     if(g.phase!=='spin'||g.acted[idx])return;
     const angle=((+m.angle||0)%360+360)%360;

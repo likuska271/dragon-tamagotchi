@@ -100,7 +100,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch24')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch26')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -700,7 +700,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch24',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch26',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -1158,7 +1158,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("spikyTurtle:{name:'шипастая черепаха'")&&html.includes('spiky turtle')&&
     require('fs').existsSync(__dirname+'/assets/mob-spikyTurtle.webp')&&
     html.includes('hen whole: gentle bob and peck, legs never torn in halves')&&
-    !html.includes('hens step top-top')&&html.includes('?v=batch24'));
+    !html.includes('hens step top-top')&&html.includes('?v=batch26'));
   ok('batch19 server: turtle spawns/rewards/hp and trunk collision match client',
     srvSrc.includes("forest2:['boar','wolf','spikyTurtle','golem']")&&
     srvSrc.includes("forest3:['wolf','spikyTurtle','harpy','wolf']")&&
@@ -1177,7 +1177,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('dungeon rocks solid whole too')&&
     html.includes("dungeon1:'map-dungeon-ground'")&&
     html.includes('В пещере каменные ходы, а не тропинки')&&
-    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch24'));
+    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch26'));
   ok('batch20 server: cave walls/rocks and dungeon props solid, spawns match client',
     srvSrc.includes('const CAVE_WALLS=')&&srvSrc.includes('dark cave walls solid')&&
     srvSrc.includes('cave rocks solid whole: walk around them, never fade')&&
@@ -1256,13 +1256,12 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('.hotspot.travel:hover')&&html.includes("aria:'Дверь в город'}")&&
     html.includes("aria:'Проход на рынок'}")&&html.includes("aria:'Проход в таверну'}")&&
     (html.match(/travel:true/g)||[]).length>=20&&
-    html.includes('Rider page')&&html.includes('Dragon hunger')&&html.includes('?v=batch24'));
+    html.includes('Rider page')&&html.includes('Dragon hunger')&&html.includes('?v=batch26'));
   ok('batch24: picture bottom panel, rider visible, dragon home Zzz, gear slots, fantasy bg, faster arm',
-    html.includes('assets/ui-bottom-panel.webp?v=batch24')&&
-    html.includes('assets/ui-portrait-frame.webp?v=batch24')&&
-    html.includes('assets/page-fantasy-bg.webp?v=batch24')&&
+    html.includes('assets/ui-bottom-panel.webp?v=batch26')&&
+    html.includes('assets/page-fantasy-bg.webp?v=batch26')&&
     !html.includes("background:url('assets/room.webp")&&
-    html.includes('head and shoulders cropped from the rider picture')&&
+    html.includes('the whole rider in the arch, legs and boots visible')&&
     html.includes('rider must be visible')&&
     html.includes('id="dragonSleep"')&&html.includes('id="dragonClosedEye"')&&
     html.includes('dragonSleeping')&&html.includes('🏠 дома')&&
@@ -1271,12 +1270,45 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('function toggleDragonGearSlot')&&
     !html.includes('<b>Твой дракон</b>')&&!html.includes('Во дворе курочек')&&
     !html.includes('data-dg-off')&&
-    html.includes('assets/tavern-arm-bg.webp?v=batch24')&&
+    html.includes('assets/tavern-arm-bg.webp?v=batch26')&&
     html.includes('beautiful tavern table picture behind the spinning arrow')&&
-    srvSrc.includes('Math.max(680,1180-(g.round-1)*85)')&&
+    srvSrc.includes('Math.max(430,760-(g.round-1)*45)')&&
     html.includes('at home')&&html.includes('Breastplate')&&
-    html.includes('backdrop-filter:brightness(1.08)')&&
-    !html.includes('radial-gradient(ellipse at center,#fff8d9'));
+    html.includes('rgba(255,244,190,0) 80%')&&
+    !html.includes('backdrop-filter:brightness(1.08)'));
+  ok('batch25: cards 1-7 face down, bag picture, whole portraits, gradient glow, fast arm, strong bot',
+    html.includes('assets/ui-bag.webp?v=batch26')&&
+    require('fs').existsSync(__dirname+'/assets/ui-bag.webp')&&
+    !html.includes('storage-chest-2.webp?v=batch26" alt=""><span class="icoLbl">Сумка')&&
+    html.includes('#bottomDragonImg{object-fit:contain')&&
+    !html.includes('#bottomDragonImg{object-fit:cover')&&
+    html.includes('legs and boots visible, never')&&
+    html.includes('radial-gradient(ellipse at center,rgba(255,244,190,.38)')&&
+    html.includes('rgba(255,244,190,0) 80%')&&
+    html.includes("w:6,h:14,aria:'Проход на рынок'}")&&
+    html.includes('market passage glow three times smaller, top point kept')&&
+    html.includes('Семь карт от 1 до 7 у каждого')&&
+    html.includes('номиналы от 1 до 7')&&html.includes('рубашкой вверх')&&
+    html.includes('равные номиналы — обе карты скинуты')&&
+    html.includes('Seven cards from 1 to 7 each')&&
+    html.includes('both cards are simply discarded')&&
+    srvSrc.includes('[1,2,3,4,5,6,7].map(power=>')&&
+    srvSrc.includes('both riders get exactly the same set: values 1 to 7')&&
+    srvSrc.includes("g.game==='cards'?g.round>=7")&&
+    srvSrc.includes('equal values: both cards are simply discarded')&&
+    srvSrc.includes('clampInt(m.card,0,6)')&&
+    srvSrc.includes('Math.max(430,760-(g.round-1)*45)')&&
+    srvSrc.includes('Math.max(26,42-(g.round-1)*2)')&&
+    srvSrc.includes('Math.random()<0.95')&&
+    srvSrc.includes('never peeks at the'));
+  ok('batch26: rider and dragon icons are separate little windows, not fused into the site frame',
+    html.includes('separate little windows of their own')&&
+    html.includes('not fused into')&&
+    html.includes('.portraitBtn{position:relative;padding:0;overflow:hidden;background:url')&&
+    html.includes('border:3px solid #8d7a5c;border-radius:18px')&&
+    html.includes('transform:translateY(-6px)')&&
+    !html.includes('portraitFrame')&&
+    html.includes('id="riderPortraitBtn"')&&html.includes('id="dragonPortraitBtn"'));
   ok('batch21: chests by the house off the path, plain Chest labels, drag chest-bag',
     html.includes("['__chest1__',38,50,()=>openStorage(0)]")&&
     html.includes("['__chest2__',60,50,()=>openStorage(1)]")&&
@@ -1316,16 +1348,20 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     const escB=await waitFor(tB,m=>m.t==='tavernEscrow');
     ok('tavern: stake taken from both when challenge accepted',
       !!escA&&!!escB&&escA.delta===-7&&escB.delta===-7&&escA.escrowId!==escB.escrowId);
-    for(let round=0;round<3;round++){
+    const firstHand=await waitFor(tA,m=>m.t==='tavernGame'&&m.round===1&&m.phase==='pick',6000);
+    ok('tavern cards: identical values 1 to 7 in hand',
+      !!firstHand&&firstHand.hand.length===7&&
+      firstHand.hand.map(c=>c.power).join(',')==='1,2,3,4,5,6,7'&&firstHand.oppCards===7);
+    for(let round=0;round<7;round++){
       await waitFor(tA,m=>m.t==='tavernGame'&&m.round===round+1&&m.phase==='pick',6000);
       tA.ws.send(JSON.stringify({t:'tavernAction',card:round}));
       tB.ws.send(JSON.stringify({t:'tavernAction',card:round}));
-      await wait(2900);}
+      await wait(2600);}
     const setA=await waitFor(tA,m=>m.t==='tavernSettled',6000);
     const setB=await waitFor(tB,m=>m.t==='tavernSettled',6000);
-    ok('tavern cards: three turns settle the coins fairly',
-      !!setA&&!!setB&&((setA.delta===14&&setB.delta===0)||
-        (setA.delta===0&&setB.delta===14)||(setA.delta===7&&setB.delta===7)));
+    ok('tavern cards: seven equal values discarded, draw returns stakes',
+      !!setA&&!!setB&&setA.delta===7&&setB.delta===7&&
+      setA.mySticks.length===7&&setA.mySticks.every(x=>x===null));
     // cancel a waiting lobby: no coins move
     const escBefore=tA.msgs.filter(m=>m.t==='tavernEscrow').length;
     tA.ws.send(JSON.stringify({t:'tavernCreate',game:'arm',stake:5,coins:100}));
@@ -1353,15 +1389,15 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
       !!botEsc&&botEsc.delta===-4&&botEsc.oppNick.includes('Бот')&&
       tA.msgs.filter(m=>m.t==='tavernEscrow').length===escBotBefore+1);
     const botGameId=botEsc&&botEsc.gameId;
-    for(let round=0;round<3;round++){
+    for(let round=0;round<7;round++){
       await waitFor(tA,m=>m.t==='tavernGame'&&m.gameId===botGameId&&
         m.round===round+1&&m.phase==='pick',9000);
       tA.ws.send(JSON.stringify({t:'tavernAction',card:round}));
       await wait(500);}
     const botSet=await waitFor(tA,m=>m.t==='tavernSettled'&&m.gameId===botGameId,12000);
-    ok('tavern bot cards: bot plays all three turns and settles fairly',
+    ok('tavern bot cards: bot plays all seven turns and settles fairly',
       !!botSet&&[0,4,8].includes(botSet.delta)&&botSet.oppNick.includes('Бот')&&
-      botSet.mySticks.length===3&&botSet.oppSticks.length===3);
+      botSet.mySticks.length===7&&botSet.oppSticks.length===7);
     // bot arm wrestling starts; leaving gives the stake to the bot
     tA.ws.send(JSON.stringify({t:'tavernBot',game:'arm',stake:3,coins:100}));
     const botArmEsc=await waitFor(tA,m=>m.t==='tavernEscrow'&&m.stake===3,8000);
