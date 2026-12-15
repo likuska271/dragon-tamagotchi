@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Тамагочи-дракон</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/room.webp?v=city4') center/cover fixed,#f3e7f0;color:#463653;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/room.webp?v=sign5') center/cover fixed,#f3e7f0;color:#463653;min-height:100vh}
 body::before{content:'';position:fixed;inset:0;background:linear-gradient(160deg,#f7e8f3cc,#e6f2fbd9 55%,#eaf7e9cc);pointer-events:none;z-index:0}
 #editorWrap,#intro,#game{position:relative;z-index:1}
 button{font:inherit;cursor:pointer;border:2px solid #d9c6a8;border-radius:14px;padding:10px 14px;background:linear-gradient(#fffdf6,#f6ead2),url('assets/ui-texture.webp') center/cover;color:#5b4770;box-shadow:0 3px 0 #c9ae83,0 6px 14px #7a5a9a30;font-weight:700;text-shadow:0 1px #fff}
@@ -674,7 +674,7 @@ function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
 // ---------- generated picture sprites (pastel anime textures) ----------
 const SPRITES={};
-function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=city4';SPRITES[name]=im;}return SPRITES[name];}
+function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=sign5';SPRITES[name]=im;}return SPRITES[name];}
 ['mage','battle-bg','room','ui-texture','map-forest','map-cave','map-sky'].forEach(loadSprite);
 DRAGONS.forEach(d=>loadSprite('dragon-'+d.id));
 Object.keys(MOBS).forEach(m=>loadSprite('mob-'+m));
@@ -682,7 +682,7 @@ Object.keys(MOBS).forEach(m=>loadSprite('mob-'+m));
 ['npc-healer','npc-guard','npc-elder','npc-rider-girl','npc-rider-boy','city-healer-shop-front','city-fountain-front'].forEach(loadSprite);
 // every picture is a file in assets/ so it can be redrawn one by one:
 // yard chickens, eggs, chests, crystal ball, nest and bowl are pictures, never code drawings
-['chicken-white','chicken-brown','chicken-golden','egg-nest','egg','chest-closed','chest-open','crystal-ball','dragon-nest','meat-bowl','empty-bowl','chicken-coop','garden-gate'].forEach(loadSprite);
+['signpost','chicken-white','chicken-brown','chicken-golden','egg-nest','egg','chest-closed','chest-open','crystal-ball','dragon-nest','meat-bowl','empty-bowl','chicken-coop','garden-gate'].forEach(loadSprite);
 // market is three picture layers: street (sceneImg) -> moving merchants -> stalls in front
 ['smith','armor','food','dragon'].forEach(k=>{loadSprite('market-merchant-'+k);loadSprite('market-stall-'+k);});
 function spriteReady(im){return im&&((im.complete&&im.naturalWidth>0)||im.width>0&&im.tagName==='CANVAS');}
@@ -1127,10 +1127,10 @@ function arriveLoc(id){
   if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');return;}
   if(isNoDragonLoc(id)&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
   if(id!=='room'&&id!=='yard'&&S.dragon.hunger<35&&S.dragon.accompany){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Голодный дракон уснул дома.');}
-  loc=id;S.loc=id;pos={x:WORLD_W/2,y:WORLD_H/2};target=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;
+  loc=id;S.loc=id;pruneAmbientLines();pos={x:WORLD_W/2,y:WORLD_H/2};target=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;
   const baseFilter=LOCS[id].filter||(LOCS[id].dark?'brightness(.55) saturate(.8)':'');
-  $('sceneImg').src=LOCS[id].img+'?v=city4';$('sceneImg').style.filter=baseFilter;$('sceneImg').style.objectPosition=LOCS[id].pos||'50% 50%';
-  $('sceneBackdrop').src=LOCS[id].img+'?v=city4';
+  $('sceneImg').src=LOCS[id].img+'?v=sign5';$('sceneImg').style.filter=baseFilter;$('sceneImg').style.objectPosition=LOCS[id].pos||'50% 50%';
+  $('sceneBackdrop').src=LOCS[id].img+'?v=sign5';
   $('sceneBackdrop').style.filter=(baseFilter?baseFilter+' ':'')+'blur(18px) saturate(1.05) brightness(.94)';
   $('locTitle').textContent=LOCS[id].name;
   $('mapCard').classList.toggle('hidden',!!LOCS[id].safe);
@@ -1491,7 +1491,7 @@ function renderProfile(p,offline){
   const def=dragonDefOf(p);
   $('profileTitle').textContent='🧑 '+p.nick+' · ур. '+(p.level||1)+(p.id===myId?' (ты)':'');
   const img=$('profileDragonImg');
-  img.src='assets/dragon-'+def.id+'.webp?v=city4';img.alt=def.name+' дракон всадника '+p.nick;
+  img.src='assets/dragon-'+def.id+'.webp?v=sign5';img.alt=def.name+' дракон всадника '+p.nick;
   $('profileText').innerHTML=
     '<p class="profileLine"><b>Уровень всадника:</b> '+(p.level||1)+'<br>'+
     '<b>Сейчас:</b> '+(offline?'вышел из игры':esc(LOCS[p.loc]?LOCS[p.loc].name:'где-то в пути'))+'</p>'+
@@ -1554,12 +1554,21 @@ const AMBIENT_KINDS={
  apple:{line:'🍎 Упало яблоко и откатилось в сторону. Лежит и ждёт.',btn:'Взять яблоко',taken:'🍎 Яблоко уже взяли'},
  herb:{line:'🌿 Ветер принёс пучок лечебных трав прямо под ноги.',btn:'Взять травы',taken:'🌿 Травы уже взяли'}};
 const ambientLines=new Map();
+// Grey location events live only on their own location: leaving the
+// city for the forest takes the elder-by-the-fountain line (and any
+// unclaimed coin button) out of the chat. World messages from riders
+// stay, as before.
+function pruneAmbientLines(){
+  document.querySelectorAll('.ambientLine').forEach(d=>{
+    if(d.dataset.loc!==loc)d.remove();});
+  for(const [id,d] of ambientLines)if(!d.isConnected)ambientLines.delete(id);
+}
 function addAmbient(m){
   if(!m||m.loc!==loc)return;
   if(m.id&&ambientLines.has(m.id))return;
   const pool=AMBIENT_TEXTS[AMBIENT_POOLS[m.loc]||'city'];
   const kind=m.kind&&AMBIENT_KINDS[m.kind]?m.kind:null;
-  const d=document.createElement('div');d.className='ambientLine';d.dataset.kind=kind||'';
+  const d=document.createElement('div');d.className='ambientLine';d.dataset.kind=kind||'';d.dataset.loc=m.loc;
   const span=document.createElement('span');
   span.textContent=kind?AMBIENT_KINDS[kind].line:pool[Math.abs(m.idx|0)%pool.length];
   d.appendChild(span);
@@ -1701,7 +1710,7 @@ function drawYardLayers(c,t,def){
   // are all in assets/yard.webp itself; no bowl and no dragon here
   // until he is big: from level 10 he appears in the nest, large.
   ensureYard();
-  const cols=['chicken-white','chicken-brown','chicken-golden'];
+  const cols=['signpost','chicken-white','chicken-brown','chicken-golden'];
   for(let i=0;i<S.chickens;i++){
     const seed=i*2.39,range=54+(i%3)*26;
     const x=238+(i%4)*74+Math.sin(t*0.24+seed)*range;
@@ -1960,18 +1969,36 @@ function drawMapExits(c,t,front){
       c.beginPath();c.arc(e.x,e.y,pu,0,7);c.stroke();c.setLineDash([]);
       c.restore();
     }else{
-      // signpost board over the path end: where it leads and road time
+      // wooden signpost picture (assets/signpost.webp, redraw it there):
+      // brown post with a plank crossbar on top, arrow tip pointing the
+      // way out; the destination and road time are written on the plank
       const secs=ROUTES[loc]&&ROUTES[loc][e.to];
       const label=e.label+(secs?' · '+secs+' сек':'');
-      c.save();c.translate(e.x,e.y);
-      c.fillStyle='#46365333';c.beginPath();c.ellipse(0,34,52,11,0,0,7);c.fill();
-      c.fillStyle='#8a6a4a';rr(c,-5,-6,10,42,4);c.fill();
-      c.font='bold 25px system-ui';const w=c.measureText(label).width+34;
-      const bx=clamp(-w/2,-e.x+8,1600-e.x-w-8),by=e.y<160?26:-64;
-      c.fillStyle='#fff3d6';c.strokeStyle='#c9a13f';c.lineWidth=3;
-      rr(c,bx,by,w,44,14);c.fill();c.stroke();
-      c.fillStyle='#6b4f8f';c.textAlign='center';c.fillText(label,bx+w/2,by+31);
-      c.textAlign='left';c.restore();
+      const dir=e.x<400?-1:1; // arrow toward the exit side of the map
+      c.font='bold 24px system-ui';
+      const W=Math.max(230,c.measureText(label).width+96),H=118;
+      const postFrac=dir>0?0.372:0.628; // post centre inside the picture
+      const bx=clamp(e.x-postFrac*W,8,1600-W-8);
+      const plankCy=e.y<160?e.y+74:e.y-56; // plank centre; top exit hangs below its circle
+      const by=plankCy-125/330*H; // plank centre is 125/330 down the picture
+      const postX=bx+postFrac*W;
+      c.save();
+      c.fillStyle='#46365333';c.beginPath();c.ellipse(postX,by+H-4,46,10,0,0,7);c.fill();
+      const im=loadSprite('signpost');
+      if(spriteReady(im)){
+        // 3-slice stretch: post slice and arrow tip keep their shape,
+        // only the blank middle of the plank stretches to fit the label
+        c.save();c.translate(bx,by);if(dir<0){c.translate(W,0);c.scale(-1,1);}
+        const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+        const lW=210/398*W,rW=98/398*W,mW=W-lW-rW;
+        c.drawImage(im,0,0,210,ih,0,0,lW,H);
+        c.drawImage(im,210,0,90,ih,lW,0,mW,H);
+        c.drawImage(im,300,0,iw-300,ih,lW+mW,0,rW,H);
+        c.restore();
+      }
+      c.fillStyle='#5a3d22';c.textAlign='center';c.textBaseline='middle';
+      c.fillText(label,bx+W/2-dir*16,plankCy+1);
+      c.textAlign='left';c.textBaseline='alphabetic';c.restore();
     }});
 }
 function drawDungeonMaze(c,t){

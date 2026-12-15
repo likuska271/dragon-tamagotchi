@@ -77,6 +77,13 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("label:'🏘 В город'")&&html.includes("label:'🕳 В пещеру'")&&
     html.includes('function drawMapExits')&&html.includes('function checkMapExits')&&
     html.includes('requestTravel(inside.to)'));
+  ok('exit signpost is a wooden plank picture, arrow toward the exit',
+    html.includes("loadSprite('signpost')")||html.includes("'signpost','chicken-white'"),
+    );
+  ok('signpost plank crossbar over the brown post, label on the plank',
+    html.includes('assets/signpost.webp')&&html.includes('plank crossbar on top')&&
+    html.includes('arrow toward the exit side')&&html.includes('3-slice stretch')&&
+    !html.includes("rr(c,-5,-6,10,42,4)"));
   ok('no spawn text label on the map',!html.includes('скоро '+'моб'));
   ok('rustle sound before mob appears',html.includes('function playRustle')&&html.includes('seenWarnings')&&html.includes('createBufferSource'));
   ok('market is three picture layers',html.includes('assets/market-street.webp')&&html.includes('function drawMarketLayers')&&
@@ -92,7 +99,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("drawPictureRect(c,'city-healer-shop-front'")&&
     html.includes("loadSprite('npc-elder'),625,398")&&html.includes("loadSprite('npc-healer'),132,384")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',65,54")&&
-    !html.includes("npc-guard'),0,0,165")&&!html.includes("npc-healer'),132,432")&&html.includes('?v=city4')&&
+    !html.includes("npc-guard'),0,0,165")&&!html.includes("npc-healer'),132,432")&&html.includes('?v=sign5')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -451,6 +458,10 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   await wait(400);
   const ambMsg=await waitFor(ambA,m=>m.t==='ambient'&&m.loc==='market'&&m.kind==='coin',9000);
   ok('interactive dropped coin appears in market chat',!!ambMsg);
+  ok('grey location lines leave the chat when you leave the location',
+    html.includes('function pruneAmbientLines')&&html.includes('d.dataset.loc=m.loc')&&
+    html.includes('loc=id;S.loc=id;pruneAmbientLines()')&&
+    html.includes('if(!m||m.loc!==loc)return;'));
   ok('ambient event only for riders in that location',
     !!ambMsg&&!ambC.msgs.some(m=>m.t==='ambient'&&m.id===ambMsg.id));
   if(ambMsg){
