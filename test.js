@@ -99,7 +99,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch15')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch16')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -181,10 +181,10 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('interactive map facing: rider mirrored by native picture direction, dragon and creatures toward movement',
     html.includes("function riderNativeFace(app){return app&&app.gender==='boy'?-1:1;}")&&
     html.includes('const riderFlip=face!==riderNativeFace(app)')&&
-    html.includes('drawSprite(c,riderSprite(app),0,0,h,riderFlip)')&&
+    html.includes('drawSprite(c,riderSprite(app),0,0,h,riderFlip,pose.moving')&&
     html.includes('walking left showed the rider looking right')&&
-    html.includes('drawSprite(c,im,0,0,h,face>0)')&& // dragon picture faces left
-    html.includes("drawSprite(c,loadSprite('mob-'+type),0,0,165*s,f<0)")&& // creature pictures face right
+    html.includes('drawSprite(c,im,0,0,h,face>0,(pose.moving||act>0.05)')&& // dragon picture faces left
+    html.includes("drawSprite(c,loadSprite('mob-'+type),0,0,165*s,f<0,")&& // creature pictures face right
     html.includes("prev.face=x>prev.x?1:-1")&&
     html.includes('mapFace=pos.x>mapPrevPos.x?1:-1'));
   ok('victory loot announced to whole world in world chat',
@@ -670,7 +670,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch15',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch16',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -962,9 +962,9 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     !html.includes('NPC_NAMES')&&
     !['Ратмир','Злата','Снежан','Влас','Милан','Ratmir','Zlata','Snezhana','Vlas','Milana'].some(n=>html.includes(n))&&
     html.includes('🗡 Оружейник')&&html.includes('🛡 Лавка брони')&&
-    html.includes('🍖 Торговка едой')&&html.includes('🐉 Лавка для дракона')&&
+    html.includes('🍖 Лавка с едой')&&!html.includes('Торговка едой')&&html.includes('🐉 Лавка для дракона')&&
     html.includes('🗡 Weaponsmith')&&html.includes('🛡 Armour shop')&&
-    html.includes('🍖 Food trader')&&html.includes('🐉 Dragon shop')&&
+    html.includes('🍖 Food shop')&&html.includes('🐉 Dragon shop')&&
     html.includes("goal:'gather6',need:6")&&html.includes("goal:'parcel',need:1")&&
     html.includes("goal:'armor',need:1")&&html.includes("goal:'fistWin',need:2")&&
     html.includes("goal:'sword',need:1")&&html.includes("goal:'trophy',need:3")&&
@@ -972,7 +972,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     !html.includes("goal:'sky'")&&!html.includes("goal:'skyWin'")&&!html.includes("goal:'caveWin'")&&
     html.includes('the mage takes exactly one of the six gathered things, a random')&&
     html.includes('Это то, что мне надо было, спасибо')&&
-    html.includes('Остальное иди продай на рынок торговке едой')&&
+    html.includes('Остальное иди продай на рынок в лавку с едой')&&
     html.includes('Привет от мага? Спасибо, милый всадник!')&&
     html.includes('должно хватить. Иди на рынок в лавку брони и купи себе броню')&&
     html.includes('ты смог кулаками победить двух монстров! Наверное, тебе не понравилось')&&
@@ -982,11 +982,15 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('trophies drop not from every creature, rare herbs only in the thicket',
     html.includes('function rollTrophy(mobType)')&&
     html.includes("mobType==='rat')return Math.random()<0.45?'ratTail':null")&&
-    html.includes("Math.random()<0.35?'claw':null")&&
+    html.includes("mobType==='boar')return Math.random()<0.4?'boarTusk':null")&&
+    html.includes("mobType==='wolf')return Math.random()<0.4?'wolfFang':null")&&
+    html.includes("mobType==='imp')return Math.random()<0.45?'claw':null")&&
+    !html.includes("return Math.random()<0.35?'claw':null")&&
     html.includes('function applyTrophy(t)')&&
     html.includes("rareHerb:6")&&html.includes("questProgress('rareHerb'")&&
     html.includes("loadSprite('item-rare-herb')")&&
     html.includes("'item-rat-tail'")&&html.includes("'item-claw'")&&
+    html.includes("'boar-tusk'")&&html.includes("'wolf-fang'")&&
     html.includes("'item-parcel'")&&html.includes("'item-rare-herb'"));
   ok('sound toggle by the language button, off means no sounds at all',
     html.includes("const SOUND_KEY='dragonTamagotchiSound'")&&
@@ -1008,7 +1012,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('function sfxFountain()')&&html.includes('sfxFountain();')&&
     html.includes('function ambientStep()')&&
     html.includes('calm music at home')&&html.includes('hens clucking in the yard')&&
-    html.includes('fountain water splashing softly')&&
+    html.includes('light background noise only')&&html.includes('no knocking droplets')&&
     html.includes('like a real fountain: soft splashing water and droplets')&&
     html.includes('market murmur only, quiet: no beeping coin')&&!html.includes('if(r>0.8)sfxCoin()')&&
     html.includes('forest: proper birds, soft leaves, distant growl and hiss')&&
@@ -1052,6 +1056,36 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('const detail=selSell&&sellDetail?sellDetail:buyDetail')&&
     html.includes("b.className='primary shopActionBtn'")&&
     html.indexOf('sell.forEach(it=>sg.appendChild')<html.indexOf('const selBuy='));
+  ok('food shop name, smooth city/forest noise, rare natural growl',
+    html.includes('🍖 Лавка с едой')&&html.includes('🍖 Food shop')&&
+    !html.includes('торговке едой')&&html.includes('function ambientNoise(dur,vol,freq,type)')&&
+    html.includes('slow swell, no knock')&&
+    html.includes("ambientNoise(3.4,0.010,720,'lowpass')")&&
+    html.includes("ambientNoise(4.2,0.008*deep,560,'lowpass')")&&
+    html.includes('let nextGrowlAt=0')&&html.includes('nextGrowlAt=now+rnd(55000,110000)')&&
+    html.includes('natural low growl, never a motor')&&
+    !html.includes("o.type='sawtooth';o.frequency.setValueAtTime(rnd(72,92)")&&
+    html.includes('r>0.985)distantGrowl()'));
+  ok('trophy loot by creature in client and server, pictures are files',
+    html.includes('🐗 бивень кабана')&&html.includes('🐺 клык волка')&&
+    html.includes('🐗 boar tusk')&&html.includes('🐺 wolf fang')&&
+    html.includes('TROPHY_KEYS')&&
+    require('fs').existsSync(__dirname+'/assets/item-boar-tusk.webp')&&
+    require('fs').existsSync(__dirname+'/assets/item-wolf-fang.webp'));
+  ok('battle shadow under feet, legs top-top on map and battle, smoke dash and jump',
+    html.includes('feetPad')&&html.includes('shadow right under the feet, even mid-lunge')&&
+    html.includes('standing: legs together')&&html.includes('little legs go top-top')&&
+    html.includes('pose.moving?(pose.t||0)*11:null')&&
+    html.includes('pose.moving&&dead<=0?t*10+x*0.05:null')&&
+    html.includes('moving:meMoving')&&html.includes('moving:pMoving')&&
+    html.includes('a.movingUntil=Date.now()+300')&&
+    html.includes('function smokeFx(b,x,y,face,n,scale)')&&
+    html.includes('smoke puffs behind the dash')&&
+    html.includes('smoke kicked up behind the lunge')&&
+    html.includes('smoke behind the dragon dash')&&
+    html.includes('jump: smoke bursts from the feet')&&
+    html.includes('landing smoke both ways')&&
+    html.includes("f.kind==='smoke'"));
   await wait(500);
   dropA.ws.send(JSON.stringify({t:'chat',text:'/money'}));
   dropA.ws.send(JSON.stringify({t:'chat',text:'/rename СекретныйНик'}));

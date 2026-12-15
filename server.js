@@ -167,7 +167,7 @@ function announceLootWorld(nick,loc,fields){
     meat:clampInt(fields.meat||0,0,99),coins:clampInt(fields.coins||0,0,9999),
     crystals:clampInt(fields.crystals||0,0,99),
     loot:cleanLootDescriptor(fields.loot),
-    trophy:['ratTail','claw'].includes(fields.trophy)?fields.trophy:null};
+    trophy:['ratTail','boarTusk','wolfFang','claw'].includes(fields.trophy)?fields.trophy:null};
   worldChat.push(msg);if(worldChat.length>100)worldChat.shift();
   broadcastAll({t:'chat',msg});
   return msg;
@@ -350,7 +350,7 @@ function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)sen
 // there as its picture for everyone in the room, anyone can walk up
 // and pick it up (first one wins), and world chat says who dropped
 // what. Descriptors are strictly whitelisted, like loot.
-const DROP_STACK=['meat','eggs','herb','mushroom','flower','crystal','apple','healthJar','ratTail','claw','rareHerb','parcel'];
+const DROP_STACK=['meat','eggs','herb','mushroom','flower','crystal','apple','healthJar','ratTail','claw','boarTusk','wolfFang','rareHerb','parcel'];
 const GEAR_IDS=[];ARMOR_KEYS.forEach(k=>[1,2,3].forEach(t=>GEAR_IDS.push(k+t)));
 function cleanDropItem(item){
   if(!item||typeof item!=='object')return null;
@@ -616,10 +616,12 @@ function battleHit(player,m){
   const reward={meat:Math.random()<0.72?baseReward.meat+(depth>=3&&baseReward.meat?1:0):0,
     coins:Math.random()<0.8?Math.round(baseReward.coins*(1+(depth-1)*0.45)):0}; // loot not always, coins scarcer
   const loot=winner?rollBattleLoot(e.type,winner.luck,depth):null;
-  // trophies for the mage: rat tails from rats, claws from the rest,
-  // not from every creature
+  // trophies for the mage, each from its own creature: rat tail, boar
+  // tusk, wolf fang, and a monster claw only from the little imp
   const trophy=winner?(e.type==='rat'?(Math.random()<0.45?'ratTail':null)
-    :(Math.random()<0.35?'claw':null)):null;
+    :e.type==='boar'?(Math.random()<0.4?'boarTusk':null)
+    :e.type==='wolf'?(Math.random()<0.4?'wolfFang':null)
+    :e.type==='imp'?(Math.random()<0.45?'claw':null):null):null;
   const sharePct={};for(const [id,v] of Object.entries(shares))sharePct[id]=Math.round(v*100);
   const lootMsg={t:'battleLoot',battleId:b.id,mobId:e.mobId,type:e.type,
     winnerId,winnerNick:winner?winner.nick:null,eligible,shares:sharePct,
