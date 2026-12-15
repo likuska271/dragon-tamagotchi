@@ -83,10 +83,15 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
 #bagCard h2{margin:2px 42px 12px 0;color:#6b4f8f;font-size:26px}
 #bagClose{position:absolute;top:12px;right:12px;width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1}
 #bagGrid{position:relative;height:min(430px,58vh);min-height:340px;border-radius:22px;border:3px solid #7f5a3d;background:radial-gradient(ellipse at 50% 38%,#a97c50 0,#8a623d 52%,#6f4b2e 100%);box-shadow:inset 0 0 0 5px #c9a06a,inset 0 18px 34px #3d2715aa,inset 0 -22px 34px #3d271588;overflow:hidden;touch-action:none}
-.bagCell{position:absolute;width:82px;height:94px;background:transparent;border:2px solid transparent;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;text-align:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 5px 5px #2e1c0d88)}.bagCell:active{cursor:grabbing}.bagCell.sel{border-color:#ffe9a8;background:#ffffff22;box-shadow:0 0 0 2px #7a5a9a66}.bagCell img{pointer-events:none}.bagCell .nm{color:#fff3d6!important;text-shadow:0 1px 3px #2e1c0d;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bagEmptyNote{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe9c9;font-style:italic;padding:24px;text-align:center}
+.bagCell{position:absolute;width:82px;height:94px;background:transparent;border:2px solid transparent;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:4px 2px 6px;text-align:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 5px 5px #2e1c0d88)}.bagCell:active{cursor:grabbing}.bagCell.sel{border-color:#ffe9a8;background:#ffffff22;box-shadow:0 0 0 2px #7a5a9a66}.bagCell img{pointer-events:none;flex:0 0 auto}.bagCell .nm{color:#fff3d6!important;text-shadow:0 1px 3px #2e1c0d;flex:0 0 auto;line-height:1.2;white-space:normal;overflow:visible;overflow-wrap:break-word}.bagEmptyNote{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe9c9;font-style:italic;padding:24px;text-align:center}
 .bagCell.empty{opacity:.45;border-style:dashed}
 .bagCell .ico{font-size:34px;line-height:1.1}
 .bagCell .nm{font-size:13px;font-weight:700;color:#6b4f8f}
+#bagTools{display:flex;justify-content:flex-end;margin:0 0 10px}
+#bagTidyBtn{font-size:16px;padding:9px 18px}
+.ringSwapChoice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:8px 0;padding:9px 14px;font-size:16px}
+.ringSwapChoice img{width:46px;height:46px;object-fit:contain;flex:0 0 auto}
+.ringSwapChoice .ringSwapBonus{display:block;font-size:14px;font-weight:400;color:#7d6b91}
 .bagCell .cnt{position:absolute;top:6px;right:8px;background:#7a5a9a;color:#fff;border-radius:99px;padding:1px 8px;font-size:13px;font-weight:800}
 @media(max-width:520px){#bagGrid{min-height:380px}.bagCell{width:74px;height:88px}}
 #healOverlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:18px;background:#46365355;backdrop-filter:blur(2px)}
@@ -204,6 +209,7 @@ header{position:sticky;top:0;z-index:20;background:url('assets/ui-texture.webp')
   <div class="card" id="bagCard">
     <button id="bagClose" type="button" aria-label="Закрыть сумку" title="Закрыть">✕</button>
     <h2 id="bagTitle"><svg class="bagIco" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 8c2 4 12 4 14 0l-2 8c7 3 11 9 11 17 0 8-7 11-16 11S8 41 8 33c0-8 4-14 11-17z" fill="#b08968" stroke="#7f5a3d" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 17c5 3 11 3 16 0" fill="none" stroke="#7f5a3d" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="31" r="4" fill="#e8c37a" stroke="#a97c2f" stroke-width="2"/></svg>Сумка всадника</h2>
+    <div id="bagTools"><button id="bagTidyBtn" type="button" title="Разложить все предметы ровной сеткой">🧺 Упорядочить</button></div>
     <div id="bagGrid" aria-label="Сумка: предметы лежат внутри, их можно перетаскивать"></div><div id="bagWeight"></div><div id="bagDetail"></div>
   </div>
 </div>
@@ -336,7 +342,13 @@ Object.assign(I18N,{
 "Больше шести курочек во дворе не помещается.":"The yard cannot fit more than six hens.",
 "надетое лежит в окошке всадника, в сумке только то, что не надето":"worn gear lives in the rider window; the bag holds only what is not worn",
 " из ":" of ",
-". Они несут яйца со временем: собирай кнопкой «Собрать яйца», продавай на рынке. Курочек можно приобрести на рынке, в лавке еды, но во дворе помещается шесть курочек. Разводить курочек будем дальше.":". They lay eggs over time: collect them with the Collect eggs button and sell them at the market. Hens can be bought at the market food stall, but the yard fits six hens. Breeding hens comes later."
+". Они несут яйца со временем: собирай кнопкой «Собрать яйца», продавай на рынке. Курочек можно приобрести на рынке, в лавке еды, но во дворе помещается шесть курочек. Разводить курочек будем дальше.":". They lay eggs over time: collect them with the Collect eggs button and sell them at the market. Hens can be bought at the market food stall, but the yard fits six hens. Breeding hens comes later.",
+"🧺 Упорядочить":"🧺 Tidy up","Разложить все предметы ровной сеткой":"Lay all items out in a neat grid",
+"🧺 Сумка упорядочена: всё лежит ровной сеткой.":"🧺 Bag tidied: everything lies in a neat grid.",
+"Сумка пуста, упорядочивать нечего.":"The bag is empty, there is nothing to tidy.",
+"Все три кольца уже надеты. Какое кольцо снять и заменить?":"All three rings are already worn. Which ring should come off and be replaced?",
+"Новое кольцо: ":"New ring: ","Заменить это кольцо":"Replace this ring","снято в сумку":"taken off into the bag",
+"· здесь только ты: дом и задний двор — только твои":"· only you here: your home and backyard are yours alone"
 });
 const I18N_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
 const I18N_RES=I18N_KEYS.map(k=>new RegExp((/^[А-Яа-яЁё]/.test(k)?'(?<![А-Яа-яЁё])':'')+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/[А-Яа-яЁё]$/.test(k)?'(?![А-Яа-яЁё])':''),'g'));
@@ -426,6 +438,7 @@ const LOC_DEPTH={forest:1,forest2:2,forest3:3,cave:1,dungeon1:2,dungeon2:3,dunge
 const isDungeonLoc=id=>!!id&&id.startsWith('dungeon');
 const isForestLoc=id=>id==='forest'||id==='forest2'||id==='forest3';
 const isNoDragonLoc=id=>id==='cave'||isDungeonLoc(id); // dragon waits at the entrance
+const isPrivateLoc=id=>id==='room'||id==='yard'; // home and backyard are only yours: no other riders there, ever
 // dungeon and cave: skeletons and monsters only, no beasts underground
 const MOBS={rat:{name:'крыса',hp:42,dmg:8,meat:1,coins:2,xp:8},boar:{name:'кабанчик',hp:70,dmg:14,meat:2,coins:4,xp:14},wolf:{name:'волк',hp:86,dmg:27,meat:2,coins:6,xp:20},bat:{name:'летучая мышь',hp:48,dmg:11,meat:1,coins:4,xp:14},golem:{name:'каменный голем',hp:140,dmg:22,meat:0,coins:13,xp:32},harpy:{name:'гарпия',hp:95,dmg:20,meat:2,coins:11,xp:30},skeleton:{name:'скелет',hp:105,dmg:26,meat:0,coins:10,xp:30},skeletonMage:{name:'скелет-маг',hp:88,dmg:27,meat:0,coins:13,xp:36},imp:{name:'монстрик',hp:78,dmg:18,meat:0,coins:8,xp:26},ghoul:{name:'упырь',hp:145,dmg:25,meat:0,coins:12,xp:38},wraith:{name:'призрак',hp:115,dmg:31,meat:0,coins:16,xp:44},boneKnight:{name:'костяной рыцарь',hp:210,dmg:40,meat:0,coins:24,xp:58}};
 const ARMOR=[['helmet','Шлем',35],['armor','Броня',70],['pants','Штаны',45],['gloves','Перчатки',25],['boots','Ботинки',30],['bracers','Наручи',28]];
@@ -625,13 +638,23 @@ function rollLoot(mobType,depth){
   }
   return loot?applyLootDescriptor(loot):null;
 }
-function equipRing(idx){
+let pendingRingSwap=null; // bag index of a ring waiting for a replace choice
+function equipRing(idx,replaceSlot){
   ensureRings();const ring=S.bagRings[idx];if(!ring)return;
-  S.bagRings.splice(idx,1);
   const free=S.rings.indexOf(null);
+  if(free<0&&(replaceSlot==null||!S.rings[replaceSlot])){
+    // all three ring slots are taken: let the rider choose which
+    // worn ring to take off and replace, never swap silently
+    pendingRingSwap=idx;selectedBagKey='ring:'+idx;
+    toast('💍 Все три кольца уже надеты. Какое кольцо снять и заменить?');
+    renderBag();return;}
+  pendingRingSwap=null;
+  S.bagRings.splice(idx,1);
+  let replaced=null;
   if(free>=0)S.rings[free]=ring;
-  else{S.bagRings.push(S.rings[0]);S.rings[0]=ring;} // hand full: swap the first
-  toast('💍 '+ringLabel(ring)+' надето. '+RINGS[ring.kind].bonus+'.');
+  else{replaced=S.rings[replaceSlot];S.bagRings.push(replaced);S.rings[replaceSlot]=ring;}
+  toast('💍 '+ringLabel(ring)+' надето. '+RINGS[ring.kind].bonus+'.'+
+    (replaced?' '+ringLabel(replaced)+' снято в сумку.':''));
   save();refresh();
 }
 function unequipRing(slot){
@@ -1242,6 +1265,22 @@ function bagItemSize(it){ // realistic sizes inside the bag, UO style:
   if(it.key==='sword')return 134;
   if(it.key.startsWith('dg:'))return 126;
   return{meat:80,eggs:54,herb:68,mushroom:60,flower:64,crystal:58,apple:56,healthJar:64}[it.key]||72;}
+function bagCellDims(it,scale){
+  // picture plus a full two-line label under it: the label wraps
+  // inside the cell instead of being cut off at the bottom or by
+  // an ellipsis, even for tiny rings with long names
+  const k=clamp(scale==null?(S.bagScale||1):scale,0.38,1);
+  const sz=Math.round(bagItemSize(it)*k);
+  // when a crowded bag shrinks the pictures, the label shrinks a
+  // little too, so a tidy phone bag still fits on one screen
+  const font=k>=0.9?13:k>=0.7?12:11,labelW=k>=0.9?92:k>=0.7?84:76;
+  return{sz,font,w:Math.max(sz,labelW),h:sz+Math.round(font*2.4)+12};
+}
+function bagGridSize(){
+  const grid=$('bagGrid');
+  return{w:grid&&grid.clientWidth?grid.clientWidth:500,
+         h:grid&&grid.clientHeight?grid.clientHeight:430};
+}
 function bagPosFor(it,idx){
   if(!S.bagPos||typeof S.bagPos!=='object')S.bagPos={};
   let pos=S.bagPos[it.key];
@@ -1250,8 +1289,38 @@ function bagPosFor(it,idx){
     let h=0;for(const ch of it.key)h=(h*31+ch.charCodeAt(0))%997;
     pos={x:3+(idx%4)*24+(h%7),y:4+Math.floor(idx/4)*27+(h%5)};
     S.bagPos[it.key]=pos;}
-  const sz=bagItemSize(it);
-  pos.x=clamp(pos.x,0,Math.max(0,100-sz*0.20));pos.y=clamp(pos.y,0,Math.max(0,100-sz*0.24));return pos;
+  const dims=bagCellDims(it),gs=bagGridSize();
+  pos.x=clamp(pos.x,0,Math.max(0,100-dims.w/gs.w*100));
+  pos.y=clamp(pos.y,0,Math.max(0,100-dims.h/gs.h*100));return pos;
+}
+function tidyBag(){
+  // one tap: lay everything out in neat rows inside the bag window,
+  // biggest things first. Free dragging afterwards stays as before.
+  // If there is a lot of stuff, pictures shrink just enough to fit
+  // the whole bag on screen (handy on a phone); tidying an emptier
+  // bag brings the full size back.
+  const entries=bagEntries();
+  if(!entries.length){toast('🧺 Сумка пуста, упорядочивать нечего.');return;}
+  const gs=bagGridSize();
+  const pack=scale=>{
+    const items=entries.map((it,idx)=>({it,idx,dims:bagCellDims(it,scale)}))
+      .sort((a,b)=>b.dims.h-a.dims.h||b.dims.w-a.dims.w||a.idx-b.idx);
+    const pos={};let x=6,y=6,rowH=0;
+    items.forEach(({it,dims})=>{
+      if(x>6&&x+dims.w>gs.w-4){x=6;y+=rowH+6;rowH=0;}
+      pos[it.key]={x:x/gs.w*100,y:y/gs.h*100};
+      x+=dims.w+6;rowH=Math.max(rowH,dims.h);});
+    return{pos,fits:y+rowH<=gs.h-4};
+  };
+  let scale=0.38,packed=pack(scale);
+  for(const k of [1,0.92,0.84,0.76,0.68,0.6,0.52,0.45,0.38]){
+    const attempt=pack(k);
+    if(attempt.fits){scale=k;packed=attempt;break;}
+    packed=attempt;}
+  if(!S.bagPos||typeof S.bagPos!=='object')S.bagPos={};
+  Object.assign(S.bagPos,packed.pos);S.bagScale=scale;
+  save();renderBag();
+  toast('🧺 Сумка упорядочена: всё лежит ровной сеткой.');
 }
 function renderBag(){
   const grid=$('bagGrid');if(!grid||!S)return;ensureGear();ensureRings();grid.innerHTML='';
@@ -1264,12 +1333,12 @@ function renderBag(){
     const d=document.createElement('div');d.setAttribute('role','button');d.tabIndex=0;
     d.className='bagCell'+(it.key===selectedBagKey?' sel':'');
     d.title=it.name;d.setAttribute('aria-label',it.name);
-    const pos=bagPosFor(it,idx),sz=bagItemSize(it);
+    const pos=bagPosFor(it,idx),dims=bagCellDims(it),sz=dims.sz;
     d.style.left=pos.x+'%';d.style.top=pos.y+'%';d.style.zIndex=idx+1;
-    d.style.width=sz+'px';d.style.height=(sz+20)+'px';
+    d.style.width=dims.w+'px';d.style.height=dims.h+'px';
     d.innerHTML=(it.count>1?'<span class="cnt">×'+it.count+'</span>':'')+
       (it.img?'<img src="'+it.img+'" alt="'+it.name+'" draggable="false" style="width:'+sz+'px;height:'+sz+'px;object-fit:contain">':'<span class="ico">'+it.ico+'</span>')+
-      '<span class="nm" style="max-width:'+sz+'px">'+it.name+'</span>';
+      '<span class="nm" style="max-width:'+(dims.w-6)+'px;font-size:'+dims.font+'px">'+it.name+'</span>';
     let drag=null;
     d.addEventListener('pointerdown',e=>{
       drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:pos.x,y:pos.y,moved:false};
@@ -1277,8 +1346,8 @@ function renderBag(){
     d.addEventListener('pointermove',e=>{
       if(!drag||e.pointerId!==drag.id)return;
       const r=grid.getBoundingClientRect();
-      const nx=clamp(drag.x+(e.clientX-drag.sx)/r.width*100,0,Math.max(0,100-sz*0.20));
-      const ny=clamp(drag.y+(e.clientY-drag.sy)/r.height*100,0,Math.max(0,100-sz*0.24));
+      const nx=clamp(drag.x+(e.clientX-drag.sx)/r.width*100,0,Math.max(0,100-dims.w/r.width*100));
+      const ny=clamp(drag.y+(e.clientY-drag.sy)/r.height*100,0,Math.max(0,100-dims.h/r.height*100));
       if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>7)drag.moved=true;
       pos.x=nx;pos.y=ny;d.style.left=nx+'%';d.style.top=ny+'%';});
     d.addEventListener('pointerup',e=>{
@@ -1288,12 +1357,30 @@ function renderBag(){
     d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){selectedBagKey=it.key;renderBag();e.preventDefault();}});
     grid.appendChild(d);});
   const sel=entries.find(e=>e.key===selectedBagKey);
+  if(pendingRingSwap!=null&&selectedBagKey!=='ring:'+pendingRingSwap)pendingRingSwap=null;
+  const pendingRing=pendingRingSwap!=null?S.bagRings[pendingRingSwap]:null;
+  if(pendingRing&&S.rings.every(Boolean)){
+    // all three ring slots are full: choose which worn ring the
+    // new one replaces; the replaced ring returns to the bag
+    $('bagDetail').innerHTML='<div class="itemDetail"><img src="'+ringImg(pendingRing.kind)+'" alt="'+ringLabel(pendingRing)+'">'+
+      '<div><h3>Новое кольцо: '+ringLabel(pendingRing)+'</h3>'+
+      '<p>Все три кольца уже надеты. Какое кольцо снять и заменить?</p></div></div>'+
+      S.rings.map((r,i)=>'<button class="ringSwapChoice" type="button" data-ring-slot="'+i+'" title="Заменить это кольцо">'+
+        '<img src="'+ringImg(r.kind)+'" alt="'+ringLabel(r)+'"><span>'+ringLabel(r)+
+        '<span class="ringSwapBonus">'+RINGS[r.kind].bonus+'</span></span></button>').join('')+
+      '<button id="ringSwapCancel" type="button">Пока не надо</button>';
+    document.querySelectorAll('[data-ring-slot]').forEach(b=>{
+      b.onclick=()=>{equipRing(pendingRingSwap,+b.dataset.ringSlot);renderBag();};});
+    $('ringSwapCancel').onclick=()=>{pendingRingSwap=null;renderBag();};
+    return;
+  }
   $('bagDetail').innerHTML=sel?itemDetailHTML(sel):'<p class="small">Нажми на предмет в сумке, чтобы посмотреть, для чего он нужен. Предметы можно перетаскивать мышкой или пальцем.</p>';
   const act=$('bagItemAction');if(act&&sel&&sel.action)act.onclick=()=>{sel.action();renderBag();};
 }
-$('bagBtn').onclick=()=>{renderBag();$('bagOverlay').classList.remove('hidden');};
-$('bagClose').onclick=()=>$('bagOverlay').classList.add('hidden');
-$('bagOverlay').addEventListener('click',e=>{if(e.target.id==='bagOverlay')$('bagOverlay').classList.add('hidden');});
+$('bagBtn').onclick=()=>{$('bagOverlay').classList.remove('hidden');renderBag();};
+$('bagTidyBtn').onclick=()=>tidyBag();
+$('bagClose').onclick=()=>{pendingRingSwap=null;$('bagOverlay').classList.add('hidden');};
+$('bagOverlay').addEventListener('click',e=>{if(e.target.id==='bagOverlay'){pendingRingSwap=null;$('bagOverlay').classList.add('hidden');}});
 $('healSelf').onclick=()=>useHealthJar('self');
 $('healDragon').onclick=()=>useHealthJar('dragon');
 $('healCancel').onclick=()=>$('healOverlay').classList.add('hidden');
@@ -1419,6 +1506,7 @@ function arriveLoc(id){
   $('sceneBackdrop').style.filter=(baseFilter?baseFilter+' ':'')+'blur(18px) saturate(1.05) brightness(.94)';
   $('locTitle').textContent=LOCS[id].name;
   $('mapCard').classList.toggle('hidden',!!LOCS[id].safe);
+  if(LOCS[id].safe){roomId=null;roomPlayers=[];roomMobs=[];roomRes=[];roomWarnings=[];roomBattles=[];roomChests=[];$('roomInfo').textContent='';} // no interactive room at home, in the yard, city or market
   $('shopCard').classList.add('hidden');
   layoutSceneImage();buildHotspots();buildLocList();$('mageMenu').classList.add('hidden');
   const greet={room:'Тёплый свет, тихий дом и волшебный шар на подставке. В его стекле дремлет туман, а за домом — задний двор дракона.',
@@ -1833,7 +1921,8 @@ function connect(){
   ws.onclose=()=>{$('onlineState').textContent='🔴 нет связи, переподключение…';setTimeout(()=>{if(S)connect();},3000);};
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}
     if(m.t==='welcome')myId=m.id;
-    else if(m.t==='loc'){roomId=m.room;if(typeof m.x==='number'&&typeof m.y==='number'){pos={x:m.x,y:m.y};target=null;}
+    else if(m.t==='loc'){roomId=m.room;if(!m.room){roomPlayers=[];roomMobs=[];roomRes=[];roomWarnings=[];roomBattles=[];roomChests=[];$('roomInfo').textContent='';}
+      if(typeof m.x==='number'&&typeof m.y==='number'){pos={x:m.x,y:m.y};target=null;}
       (m.chat||[]).forEach(addChat);presenceList=m.players||[];drawPresence();}
     else if(m.t==='presence'){presenceList=m.players||[];drawPresence();}
     else if(m.t==='chat')addChat(m.msg);
@@ -1919,8 +2008,10 @@ function dragonDefOf(p){return DRAGONS.find(d=>d.id===(p.dragon||p.dragonColor))
 function drawPresence(){
   $('onlineBtn').textContent='👥 Онлайн: '+presenceList.length;
   const box=$('presence');box.innerHTML='';
-  const here=presenceList.filter(p=>p.loc===loc);
-  box.appendChild(document.createTextNode(here.length?'· здесь: ':'· здесь пока никого видно'));
+  const here=isPrivateLoc(loc)?[]:presenceList.filter(p=>p.loc===loc);
+  box.appendChild(document.createTextNode(isPrivateLoc(loc)?
+    '· здесь только ты: дом и задний двор — только твои':
+    here.length?'· здесь: ':'· здесь пока никого видно'));
   here.forEach(p=>{
     const b=document.createElement('button');b.type='button';b.className='presenceNick';
     b.textContent=p.nick+' (ур. '+p.level+')';b.title='Открыть страничку всадника '+p.nick;
@@ -2310,7 +2401,10 @@ function drawScene(){
   c.restore();
   // forest / cave / sky pictures stay clean: you and the dragon are on the map
   c.font='bold 15px system-ui';c.textAlign='center';
-  presenceList.filter(p=>p.id!==myId&&p.loc===loc).slice(0,4).forEach((p,i)=>{
+  // other riders are never shown at home or in the backyard:
+  // those are only yours (rooms of up to five are for the
+  // interactive forest/dungeon/sky map, not for home)
+  if(!isPrivateLoc(loc))presenceList.filter(p=>p.id!==myId&&p.loc===loc).slice(0,4).forEach((p,i)=>{
     const x=120+i*90,y=520;c.fillStyle='#ffffffcc';rr(c,x-42,y-22,84,24,12);c.fill();
     c.fillStyle='#6b4f8f';c.fillText('🧑 '+p.nick.slice(0,10),x,y-5);});
   c.textAlign='left';
@@ -2332,7 +2426,9 @@ function drawEquipmentWindow(cv,who){
   c.fillStyle='#b7dcb0';c.beginPath();c.ellipse(180,404,170,40,0,0,7);c.fill();
   // full body, legs and boots entirely visible, with room below the feet
   const riderX=who.dragonBeside?148:180;
-  drawRider(c,riderX,356,1.34,who.app,{bob:Math.sin(sceneT*2)*2,weapon:who.sword},who.armor);
+  // no sword (and no armor) drawn over the rider picture here:
+  // worn gear lives only in the equipment slots beside him
+  drawRider(c,riderX,356,1.34,who.app,{bob:Math.sin(sceneT*2)*2},who.armor);
   if(who.dragonBeside){ // taken along: the dragon stands beside the rider in his tab
     drawDragon(c,248,362,0.42,who.dragonBeside,{t:sceneT,lively:true,ready:true});
     c.font='15px system-ui';c.fillStyle='#c96a9a';c.textAlign='center';
@@ -2356,9 +2452,9 @@ function drawEquipmentWindow(cv,who){
   // three ring slots on one hand
   const rings=(who.rings||[]).slice(0,3);while(rings.length<3)rings.push(null);
   c.fillStyle='#7d6b91';c.font='bold 11px system-ui';c.textAlign='center';
-  c.fillText('кольца на руку',180,372);c.textAlign='left';
+  c.fillText('кольца на руку',180,364);c.textAlign='left';
   rings.forEach((r,i)=>{
-    const x=132+i*48,y=388;
+    const x=132+i*48,y=380; // whole ring circle inside the 400px canvas
     c.fillStyle=r?'#fff3d6':'#ffffff88';c.beginPath();c.arc(x,y,19,0,7);c.fill();
     c.strokeStyle=r?'#c9a13f':'#cbb8d9';c.lineWidth=r?3:2;
     if(!r)c.setLineDash([4,4]);c.beginPath();c.arc(x,y,19,0,7);c.stroke();c.setLineDash([]);

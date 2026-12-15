@@ -4,6 +4,10 @@ const {WebSocketServer}=require('ws');
 const PORT=process.env.PORT||8080, ROOT=__dirname;
 const LOCATIONS=['room','yard','city','market','forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky'];
 const DANGEROUS=new Set(['forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky']);
+// Home and backyard are private: only yours, no other riders there.
+// Interactive rooms of up to five exist only on the dangerous
+// locations above (forest, cave, dungeon floors, sky crag).
+const PRIVATE_LOCS=new Set(['room','yard']);
 // Deeper forest and deeper dungeon floors: stronger creatures, better loot.
 const LOC_DEPTH={forest:1,forest2:2,forest3:3,cave:1,dungeon1:2,dungeon2:3,dungeon3:4,sky:2};
 // no beasts underground: the cave and dungeon are skeletons and monsters only
@@ -224,7 +228,7 @@ function chooseEntryPoint(room){
 }
 function assignRoom(player){
   leaveRoom(player);
-  if(!DANGEROUS.has(player.loc)){player.room=null;return null;}
+  if(PRIVATE_LOCS.has(player.loc)||!DANGEROUS.has(player.loc)){player.room=null;return null;}
   let open=[...rooms.values()].filter(r=>r.loc===player.loc&&r.players.size<5);
   let room=open.length?open[Math.floor(Math.random()*open.length)]:makeRoom(player.loc,[{x:player.x,y:player.y}]);
   room.players.add(player.id);player.room=room.id;
@@ -280,7 +284,10 @@ function sendToLoc(loc,obj){for(const [ws,p] of clients)if(p.loc===loc)send(ws,o
 function ambientTick(){
   const now=Date.now();
   for(const [id,it] of ambientItems)
-    if(!it.taken&&now>it.expiresAt){ambientItems.delete(id);sendToLoc(it.loc,{t:'ambientGone',id});}
+    if(!it.taken&&now>it.expiresAt){ambientItems.delete(id);
+      if(it.ownerId){const owner=[...clients.values()].find(p=>p.id===it.ownerId);
+        if(owner)sendToPlayer(owner,{t:'ambientGone',id});}
+      else sendToLoc(it.loc,{t:'ambientGone',id});}
   if(now<nextAmbientAt||!clients.size)return;
   // rarely: one grey world line every few minutes (2.5-4.5), not
   // every minute — too frequent lines spam the chat
@@ -292,22 +299,31 @@ function ambientTick(){
   if(count>1&&idx===lastAmbientIdx[pool])idx=(idx+1)%count; // not the same line twice
   lastAmbientIdx[pool]=idx;
   const kinds=AMBIENT_KINDS[loc]||[],force=process.env.AMBIENT_FORCE_KIND;
+  // a find at home or in the yard is private to one rider there:
+  // each home is only its owner's, strangers never share it
+  const privates=PRIVATE_LOCS.has(loc)?[...clients.values()].filter(p=>p.loc===loc):[];
+  const owner=privates.length?privates[Math.floor(Math.random()*privates.length)]:null;
   const interactive=kinds.length&&(force?kinds.includes(force):Math.random()<0.2)&&
     now-lastInteractiveAt>(AMBIENT_MS?0:240000)&&
-    ![...ambientItems.values()].some(it=>it.loc===loc&&!it.taken);
+    ![...ambientItems.values()].some(it=>it.loc===loc&&!it.taken&&
+      (!owner||it.ownerId===owner.id));
   const kind=interactive?(force||kinds[Math.floor(Math.random()*kinds.length)]):null;
   const id='a'+(nextId++);
-  if(kind){ambientItems.set(id,{loc,kind,expiresAt:now+45000,taken:false});lastInteractiveAt=now;}
-  sendToLoc(loc,{t:'ambient',id,loc,idx,kind});
+  if(kind){ambientItems.set(id,{loc,kind,expiresAt:now+45000,taken:false,
+    ownerId:owner?owner.id:null});lastInteractiveAt=now;}
+  if(kind&&owner)sendToPlayer(owner,{t:'ambient',id,loc,idx,kind});
+  else sendToLoc(loc,{t:'ambient',id,loc,idx,kind});
 }
 setInterval(ambientTick,AMBIENT_MS?200:5000);
 function ambientGrab(player,id){
   const it=ambientItems.get(id);
   if(!it||it.taken||Date.now()>it.expiresAt){sendToPlayer(player,{t:'ambientGone',id});return;}
   if(player.loc!==it.loc)return; // only riders standing there can pick it up
+  if(it.ownerId&&player.id!==it.ownerId)return; // a private home find is the owner's alone
   it.taken=true;ambientItems.delete(id); // first one wins
   sendToPlayer(player,{t:'ambientReward',id,kind:it.kind});
-  sendToLoc(it.loc,{t:'ambientTaken',id,kind:it.kind,nick:player.nick});
+  if(it.ownerId)sendToPlayer(player,{t:'ambientTaken',id,kind:it.kind,nick:player.nick});
+  else sendToLoc(it.loc,{t:'ambientTaken',id,kind:it.kind,nick:player.nick});
 }
 
 // ---------- co-op battles ----------

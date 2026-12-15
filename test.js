@@ -632,6 +632,72 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("'assets/item-saddle.webp?v=batch12',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
+  // batch: tidy button, full bag labels, no sword on rider picture,
+  // ring replace choice, private home and backyard
+  ok('bag tidy button lays items in a neat grid, free dragging kept',
+    html.includes('id="bagTidyBtn"')&&html.includes('🧺 Упорядочить')&&
+    html.includes('function tidyBag')&&html.includes('S.bagScale=scale')&&
+    html.includes('pointerdown')&&html.includes('setPointerCapture')&&
+    html.includes('things lie scattered inside the bag, Ultima Online style'));
+  ok('bag labels fully visible: wrap in cell, no ellipsis, room below picture',
+    html.includes('function bagCellDims')&&html.includes('h:sz+Math.round(font*2.4)+12')&&
+    html.includes('white-space:normal;overflow:visible')&&
+    !html.includes('text-overflow:ellipsis;white-space:nowrap')&&
+    html.includes("max-width:'+(dims.w-6)+'px"));
+  ok('no sword drawn over rider in equipment window, sword only in its slot',
+    !html.includes('weapon:who.sword')&&
+    html.includes('no sword (and no armor) drawn over the rider picture')&&
+    html.includes("['sword','🗡️','Оружие'")&&html.includes('weapon:S.sword'));
+  ok('full ring slots ask which ring to replace, never swap silently',
+    html.includes('pendingRingSwap')&&html.includes('data-ring-slot')&&
+    html.includes('Какое кольцо снять и заменить?')&&
+    html.includes('ringSwapCancel')&&!html.includes('swap the first'));
+  ok('home and backyard private in client: no strangers in scene or presence',
+    html.includes("const isPrivateLoc=id=>id==='room'||id==='yard'")&&
+    html.includes('if(!isPrivateLoc(loc))presenceList.filter')&&
+    html.includes('дом и задний двор — только твои'));
+  ok('new batch texts translated to English',
+    html.includes('"🧺 Упорядочить":"🧺 Tidy up"')&&
+    html.includes('"Все три кольца уже надеты. Какое кольцо снять и заменить?":"All three rings are already worn.'));
+  const homeA=await client('ДомашнийА'),homeB=await client('ДомашнийБ');
+  for(const [c,nick] of [[homeA,'ДомашнийА'],[homeB,'ДомашнийБ']]){
+    c.ws.send(JSON.stringify({t:'hello',nick,level:1,dragonColor:'green'}));
+    c.ws.send(JSON.stringify({t:'loc',loc:'room'}));}
+  await wait(400);
+  const homeLocA=[...homeA.msgs].reverse().find(m=>m.t==='loc'&&m.loc==='room');
+  const homeLocB=[...homeB.msgs].reverse().find(m=>m.t==='loc'&&m.loc==='room');
+  ok('home has no interactive room for anyone',!!homeLocA&&homeLocA.room===null&&!!homeLocB&&homeLocB.room===null);
+  homeA.ws.send(JSON.stringify({t:'loc',loc:'yard'}));homeB.ws.send(JSON.stringify({t:'loc',loc:'yard'}));
+  await wait(400);
+  const yardLocA=[...homeA.msgs].reverse().find(m=>m.t==='loc'&&m.loc==='yard');
+  const yardLocB=[...homeB.msgs].reverse().find(m=>m.t==='loc'&&m.loc==='yard');
+  ok('backyard has no interactive room for anyone',!!yardLocA&&yardLocA.room===null&&!!yardLocB&&yardLocB.room===null);
+  homeA.ws.send(JSON.stringify({t:'loc',loc:'room'}));homeB.ws.send(JSON.stringify({t:'loc',loc:'room'}));
+  await wait(300);
+  // a dropped coin at home belongs to that home's owner alone:
+  // the other rider at "home" never sees it and cannot take it
+  let homeCoin=null,homeOwner=null,homeOther=null;
+  for(let i=0;i<300&&!homeCoin;i++){
+    for(const [c,o] of [[homeA,homeB],[homeB,homeA]]){
+      const m=c.msgs.find(x=>x.t==='ambient'&&x.loc==='room'&&x.kind==='coin');
+      if(m){homeCoin=m;homeOwner=c;homeOther=o;break;}}
+    if(!homeCoin)await wait(50);}
+  ok('ambient coin at home appears for its owner',!!homeCoin);
+  if(homeCoin){
+    await wait(400);
+    ok('other rider at home does not see the private coin',
+      !homeOther.msgs.some(m=>m.t==='ambient'&&m.id===homeCoin.id));
+    homeOther.ws.send(JSON.stringify({t:'ambientGrab',id:homeCoin.id}));await wait(400);
+    ok('other rider cannot take the private home coin',
+      !homeOther.msgs.some(m=>m.t==='ambientReward'&&m.id===homeCoin.id));
+    homeOwner.ws.send(JSON.stringify({t:'ambientGrab',id:homeCoin.id}));
+    const homeReward=await waitFor(homeOwner,m=>m.t==='ambientReward'&&m.id===homeCoin.id,3000);
+    ok('home owner picks up the private coin',!!homeReward&&homeReward.kind==='coin');
+    await wait(300);
+    ok('other rider is not told who took the private coin',
+      !homeOther.msgs.some(m=>m.t==='ambientTaken'&&m.id===homeCoin.id));
+  }
+  homeA.ws.close();homeB.ws.close();
   clients.forEach(c=>c.ws.close());srv.kill();
   console.log(pass+'/'+(pass+fail)+' PASS');
   process.exit(fail?1:0);
