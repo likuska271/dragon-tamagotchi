@@ -1298,8 +1298,9 @@ function drawDragon(c,x,y,s,def,pose){
     const t=pose.t||0,iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,w=h*iw/ih;
     const awake=!pose.sleep;
     const breath=Math.sin(t*(awake?2.1:1.1));
-    const hop=awake?Math.abs(Math.sin(t*5.2))*17*s:0;
-    const shuffle=awake?Math.sin(t*2.6)*5*s:0;
+    const dance=awake&&pose.dance; // meat in the bowl: he dances by it while the timer runs
+    const hop=awake?Math.abs(Math.sin(t*(dance?6.4:5.2)))*(dance?27:17)*s:0;
+    const shuffle=awake?Math.sin(t*(dance?6.4:2.6))*(dance?15:5)*s:0;
     c.save();c.translate(x+shuffle,y);
     c.fillStyle='#00000026';c.beginPath();c.ellipse(0,3-(feetPad||0)*h,w*0.34,Math.max(4,h*0.035),0,0,7);c.fill(); // shadow at the feet, not under the picture padding
     if(!awake){ // nest cushion under the curled-up dragon
@@ -1308,13 +1309,13 @@ function drawDragon(c,x,y,s,def,pose){
       c.strokeStyle='#b99a68';c.lineWidth=2*s;
       for(let i=-2;i<=2;i++){c.beginPath();c.arc(i*w*0.13,3,w*0.10,0.15*Math.PI,0.85*Math.PI);c.stroke();}}
     c.translate(0,-hop);
-    c.rotate(awake?Math.sin(t*5.2)*0.045:0.055+Math.sin(t*1.1)*0.01);
-    if(awake)c.scale(1+Math.sin(t*5.2)*0.02,1-Math.sin(t*5.2)*0.025+breath*0.008);
+    c.rotate(awake?Math.sin(t*(dance?6.4:5.2))*(dance?0.13:0.045):0.055+Math.sin(t*1.1)*0.01);
+    if(awake)c.scale(1+Math.sin(t*(dance?6.4:5.2))*(dance?0.045:0.02),1-Math.sin(t*(dance?6.4:5.2))*(dance?0.05:0.025)+breath*0.008);
     else c.scale(1.15+breath*0.015,0.77+breath*0.02); // curled up low, breathing slowly
     const bx=w*0.08,by=-h*0.24; // tail base
     // tail first: he wags his tail when ready, wraps it round him asleep
     c.save();c.translate(bx,by);
-    c.rotate(awake?Math.sin(t*3.2)*0.16:0.38+Math.sin(t*1.1)*0.04);
+    c.rotate(awake?Math.sin(t*(dance?6.4:3.2))*(dance?0.30:0.16):0.38+Math.sin(t*1.1)*0.04);
     c.translate(-bx,-by);
     c.beginPath();c.moveTo(w*0.02,-h*0.46);c.lineTo(w/2,-h*0.52);c.lineTo(w/2,0);c.lineTo(w*0.10,0);
     c.quadraticCurveTo(w*0.02,-h*0.20,w*0.02,-h*0.46);c.closePath();c.clip();
@@ -2044,6 +2045,7 @@ function arriveLoc(id,from){
   if(LOCS[id].safe){roomId=null;roomPlayers=[];roomMobs=[];roomRes=[];roomWarnings=[];roomBattles=[];roomChests=[];roomDrops=[];$('roomInfo').textContent='';} // no interactive room at home, in the yard, city or market
   $('shopCard').classList.add('hidden');
   layoutSceneImage();buildHotspots();buildLocList();$('mageMenu').classList.add('hidden');
+  drawScene(); // redraw at once: home ball/bowl/cold box never linger in the yard
   const greet={room:'Тёплый свет, тихий дом и волшебный шар на подставке. В его стекле дремлет туман, а за домом — задний двор дракона.',
     yard:'За домом тихо шелестит трава, а за крышей виднеется город. Здесь большое гнездо дракона, а в курятнике на сене возятся курочки.',
     city:'Город встречает фонтаном, запахом трав и неспешными разговорами. Слева лекарь у двери своей лавки, справа страж у дороги в лес, за фонтаном старейшина, а улочка за фонтаном уходит к рынку.',
@@ -3141,7 +3143,9 @@ function drawYardLayers(c,t,def){
   }
 }
 function drawScene(){
-  const c=$('sceneCanvas').getContext('2d');c.clearRect(0,0,960,540);if(!S||battle)return;
+  const c=$('sceneCanvas').getContext('2d');
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,960,540); // always wipe the previous location first
+  if(!S||battle)return;
   const t=sceneT,def=dragonDef();
   // your own character is NOT drawn on location pictures (he lives in his
   // separate window, on the interactive map and in battle); NPCs are shown.
@@ -3211,8 +3215,8 @@ function drawScene(){
     if(S.dragon.level<YARD_DRAGON_LEVEL){
       const eating=bowlEating();
       const asleep=!eating&&(!S.dragon.awake||S.dragon.hunger<35);
-      // while eating he stands by the bowl, awake and lively
-      drawDragon(c,eating?688:752,500,0.5,def,{t,lively:!asleep,ready:S.dragon.accompany&&!asleep&&!eating,sleep:asleep});
+      // meat in the bowl, timer running: he dances by the bowl, happy
+      drawDragon(c,eating?688:752,500,0.5,def,{t,lively:!asleep,dance:eating,ready:S.dragon.accompany&&!asleep&&!eating,sleep:asleep});
       if(asleep){c.font='bold 18px system-ui';c.fillStyle='#7a5a9a';
         c.fillText('Z',786+Math.sin(t*1.6)*3,416-Math.sin(t*1.6)*6);}
       else if(S.dragon.accompany){c.font='16px system-ui';c.fillStyle='#c96a9a';
@@ -4437,9 +4441,12 @@ window.addEventListener('keyup',e=>{keys[e.code]=false;});
 // ---------- main loop / start ----------
 let hungerTick=0;
 function frame(now){
+  requestAnimationFrame(frame); // schedule first: one bad frame must never freeze the scene
   const dt=Math.min(0.05,(now-lastFrame)/1000);lastFrame=now;sceneT+=dt;
   if(S&&!$('game').classList.contains('hidden')){
-    updateBowl();updateSleep(dt);updateTravel(dt);updateGather(dt);if(!travel)updateInteractive(dt);updateBattle(dt);drawScene();drawMap();drawBattle();drawCharWindow();
+    try{updateBowl();updateSleep(dt);updateTravel(dt);updateGather(dt);if(!travel)updateInteractive(dt);updateBattle(dt);}
+    catch(e){console.error(e);}
+    drawScene();drawMap();drawBattle();drawCharWindow();
     if(profileSnapshot&&!$('profileOverlay').classList.contains('hidden'))
       drawEquipmentWindow($('profileCanvas'),{app:safeApp(profileSnapshot.app),armor:profileSnapshot.armor||{},
         sword:!!profileSnapshot.sword,shieldTier:profileSnapshot.shield|0,
@@ -4460,7 +4467,6 @@ function frame(now){
       const hungerChanged=updateDragonHungerNotice(); // chat warning, then a minute of grace at zero
       if(wasAccompany||hungerChanged)refresh();}
   }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 function startGame(fresh){ensureRings();ensureBowl();updateBowl();ensureQuestItems();if(S.app)S.app.face=0; // face variants removed

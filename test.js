@@ -163,6 +163,17 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('Миска пустая')&&html.includes('над миской идёт таймер')&&
     !html.includes("['🍖 Миска',62,82")&&
     html.includes('Курочка для заднего двора')&&html.includes("['eggs','🥚','Яйца',8]"));
+  ok('yard has no home ball, bowl or cold box; they stay in the house',
+    !html.slice(html.indexOf('function drawYardLayers'),html.indexOf('function drawScene')).match(/crystal-ball|cold-box|meat-bowl|empty-bowl/)&&
+    html.includes("drawSprite(c,loadSprite('crystal-ball'),bx,by")&&
+    html.includes("drawSprite(c,loadSprite('cold-box'),cbx,cby")&&
+    html.includes('c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,960,540)')&&
+    html.includes('home ball/bowl/cold box never linger in the yard')&&
+    html.includes('requestAnimationFrame(frame); // schedule first'));
+  ok('meat in the home bowl: meat picture, timer ring, dragon dances by the bowl',
+    html.includes("drawPictureRect(c,bowlEating()?'meat-bowl':'empty-bowl'")&&
+    html.includes('bowlSecondsLeft()')&&html.includes('dance:eating')&&
+    html.includes('meat in the bowl: he dances by it while the timer runs'));
   ok('every picture is a file in assets, no code-drawn pictures',
     !html.includes('function drawRiderCode')&&!html.includes('function drawDragonCode')&&
     !html.includes('function drawMobCode')&&!html.includes('function drawNPCCode')&&
