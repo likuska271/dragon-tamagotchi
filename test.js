@@ -79,9 +79,16 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('crystal-ball')")&&!html.includes('function drawCrystalBall')&&
     !html.includes('drawMage(c,470,525')&&html.includes('🔮 Волшебный шар')&&
     html.includes('🔮 Маг из шара')&&html.includes('mage speaks from the crystal ball picture')&&
-    html.includes('кликни по нему — маг говорит из шара и даёт квесты')&&
+    html.includes('В его стекле дремлет туман')&&
     html.includes('сдай его магу через волшебный шар')&&
     html.includes('lively:true')&&html.includes('tail wagging'));
+  ok('location texts atmospheric, no click instructions',!html.includes('кликай по ним')&&
+    !html.includes('Кликни по')&&!html.includes('кликни по')&&!html.includes('Кликай по')&&
+    !html.includes('click them')&&!html.includes('Click the crystal ball')&&
+    html.includes('Город встречает фонтаном, запахом трав')&&
+    html.includes('The town greets you with its fountain')&&
+    html.includes('Лес дышит прохладой и смолой')&&
+    html.includes('The forest breathes cool air and resin'));
   ok('location pictures farther, small foreground people and stalls',
     html.includes('id="sceneBackdrop"')&&html.includes('function sceneView')&&
     html.includes('Location pictures farther away')&&html.includes('small people inside the big city picture')&&
@@ -151,7 +158,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('HINT_COOLDOWN_MS=15000')&&html.includes('markHintSeen'));
   ok('dragon home button, curled sleep Zzz, ready hopping',html.includes('function dragonHomeLabel')&&
     html.includes('Оставить дракона дома')&&html.includes('Взять дракона с собой')&&
-    html.includes('curled up')&&html.includes('Zzz rising')&&html.includes('ля-ля-ля')&&
+    html.includes('curled up')&&html.includes('Zzz rising')&&!html.includes('ля-ля-ля')&&!html.toLowerCase().includes('la-la-la')&&html.includes('♫')&&html.includes('♪')&&
     html.includes('ready:S.dragon.awake'));
   ok('healer sells health jar with target choice',html.includes('function useHealthJar')&&html.includes("openShop('healer')")&&
     html.includes('id="healDragon"')&&html.includes('Банка здоровья')&&!html.includes('не забывай кормить, всадник'));
