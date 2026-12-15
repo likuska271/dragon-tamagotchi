@@ -178,6 +178,20 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('creatures named properly in game texts',!/моб/i.test(html));
   ok('world chat in client with author location',html.includes('Мировой чат')&&html.includes('Написать всему миру')&&
     html.includes('seenChatIds')&&html.includes("LOCS[msg.loc].name")&&!html.includes('Чат локации'));
+  ok('interactive map facing: rider mirrored by native picture direction, dragon and creatures toward movement',
+    html.includes("function riderNativeFace(app){return app&&app.gender==='boy'?-1:1;}")&&
+    html.includes('const riderFlip=face!==riderNativeFace(app)')&&
+    html.includes('drawSprite(c,riderSprite(app),0,0,h,riderFlip)')&&
+    html.includes('walking left showed the rider looking right')&&
+    html.includes('drawSprite(c,im,0,0,h,face>0)')&& // dragon picture faces left
+    html.includes("drawSprite(c,loadSprite('mob-'+type),0,0,165*s,f<0)")&& // creature pictures face right
+    html.includes("prev.face=x>prev.x?1:-1")&&
+    html.includes('mapFace=pos.x>mapPrevPos.x?1:-1'));
+  ok('victory loot announced to whole world in world chat',
+    html.includes('function lootChatText')&&html.includes("msg.kind==='loot'")&&
+    html.includes('visible to the whole world')&&
+    html.includes('весь мир видит добычу в мировом чате')&&
+    html.includes("t:'lootAnnounce'")&&html.includes('function announceLootWorld'));
   ok('online window with clickable rider profiles',html.includes('id="onlineOverlay"')&&html.includes('id="profileOverlay"')&&
     html.includes('Всадники онлайн')&&html.includes('function openProfile')&&html.includes('function renderOnlineList')&&
     html.includes('function renderProfile')&&html.includes("b.className='presenceNick'"));
@@ -392,6 +406,29 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     loot1.eligible.includes(idOf(clients[0]))&&loot1.eligible.includes(idOf(clients[1]))&&
     [idOf(clients[0]),idOf(clients[1])].includes(loot1.winnerId)&&
     typeof loot1.meat==='number'&&typeof loot1.coins==='number');
+  // the whole world sees the victory and the loot: a rider in the
+  // city gets the loot line in world chat, with nick, creature, drop
+  const lootWorld=await waitFor(clients[6],m=>m.t==='chat'&&m.msg.kind==='loot'&&
+    m.msg.mobType===coopMob.type&&['Игрок0','Игрок1'].includes(m.msg.nick));
+  ok('loot announced to whole world chat with nick and creature',!!lootWorld&&
+    lootWorld.msg.loc==='forest'&&typeof lootWorld.msg.meat==='number'&&
+    typeof lootWorld.msg.coins==='number'&&!!lootWorld.msg.id);
+  ok('world loot line matches the rolled loot',!!lootWorld&&
+    lootWorld.msg.nick===loot1.winnerNick&&lootWorld.msg.meat===loot1.meat&&
+    lootWorld.msg.coins===loot1.coins);
+  // and it stays in world chat history after moving location
+  clients[6].ws.send(JSON.stringify({t:'loc',loc:'market'}));await wait(300);
+  const lootHistory=[...clients[6].msgs].reverse().find(m=>m.t==='loc'&&m.loc==='market');
+  ok('loot line kept in world chat history',!!lootHistory&&
+    lootHistory.chat.some(m=>m.kind==='loot'&&m.mobType===coopMob.type));
+  clients[6].ws.send(JSON.stringify({t:'loc',loc:'city'}));await wait(200);
+  // local-fallback loot announcement is sanitised and clamped
+  clients[0].ws.send(JSON.stringify({t:'lootAnnounce',mobType:'wolf',meat:999,coins:5,
+    loot:{kind:'ring',ring:{kind:'ember',tier:99}}}));
+  const lootLocal=await waitFor(clients[6],m=>m.t==='chat'&&m.msg.kind==='loot'&&
+    m.msg.mobType==='wolf'&&m.msg.nick==='Игрок0');
+  ok('local loot announcement reaches world, values clamped',!!lootLocal&&
+    lootLocal.msg.meat===99&&lootLocal.msg.loot.ring.tier===3);
   const end1=await waitFor(clients[1],m=>m.t==='battleEnd'&&m.battleId===started.battleId);
   ok('co-op battle ends for ally too',!!end1&&end1.win===true);
   await wait(400);

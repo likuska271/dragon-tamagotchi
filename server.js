@@ -110,6 +110,33 @@ function presence(){return [...clients.values()].map(publicPlayer);}
 function broadcastAll(obj){for(const ws of clients.keys())send(ws,obj);}
 function broadcastPresence(){const obj={t:'presence',players:presence()};
   for(const ws of clients.keys())send(ws,obj);}
+// Victory and loot are announced to the whole world in world chat:
+// everyone sees which rider won, over which creature, and what
+// dropped. The line stays in world chat history like any message.
+// Structured fields, so each client renders it in its own language.
+const MOB_TYPE_IDS=['rat','boar','wolf','bat','golem','harpy','skeleton','skeletonMage','imp','ghoul','wraith','boneKnight'];
+function cleanLootDescriptor(loot){
+  if(!loot||typeof loot!=='object')return null;
+  if(loot.kind==='ring'&&loot.ring&&RING_KINDS.includes(loot.ring.kind))
+    return{kind:'ring',ring:{kind:loot.ring.kind,tier:clampInt(loot.ring.tier||1,1,3)}};
+  if(loot.kind==='shield'&&loot.shield)
+    return{kind:'shield',shield:{tier:clampInt(loot.shield.tier||1,1,3)}};
+  if(loot.kind==='find'&&['herb','mushroom','flower','crystal'].includes(loot.find))
+    return{kind:'find',find:loot.find};
+  return null;
+}
+function announceLootWorld(nick,loc,fields){
+  const msg={id:'c'+(nextId++),nick,loc:LOCATIONS.includes(loc)?loc:'forest',
+    time:new Date().toISOString(),kind:'loot',
+    mobType:MOB_TYPE_IDS.includes(fields.mobType)?fields.mobType:null,
+    chest:!!fields.chest,
+    meat:clampInt(fields.meat||0,0,99),coins:clampInt(fields.coins||0,0,9999),
+    crystals:clampInt(fields.crystals||0,0,99),
+    loot:cleanLootDescriptor(fields.loot)};
+  worldChat.push(msg);if(worldChat.length>100)worldChat.shift();
+  broadcastAll({t:'chat',msg});
+  return msg;
+}
 // The interactive world is 1600x800, split into a 4x2 grid of home zones.
 // Each mob lives and wanders in its own zone, so mobs stay spread over the
 // whole map instead of drifting together into the middle.
@@ -200,11 +227,16 @@ function openChest(player,id){
   if(Date.now()-last<CHEST_COOLDOWN_MS){sendToPlayer(player,{t:'chestLoot',id,cooldown:true});return;}
   chest.opened=true;chestOpenedAt.set(player.nick,Date.now());
   const depth=LOC_DEPTH[room.loc]||2;
-  if(Math.random()<0.12){sendToPlayer(player,{t:'chestLoot',id,empty:true});broadcastRoom(room);return;}
+  if(Math.random()<0.12){sendToPlayer(player,{t:'chestLoot',id,empty:true});
+    announceLootWorld(player.nick,room.loc,{chest:true});
+    broadcastRoom(room);return;}
   const loot=Math.random()<0.55?rollBattleLoot('boneKnight',player.luck,depth+1):null;
+  const chestCoins=Math.round((35+Math.random()*45)*(1+(depth-2)*0.6));
+  const chestMeat=Math.random()<0.6?2:0,chestCrystals=1+(Math.random()<0.4?1:0);
   sendToPlayer(player,{t:'chestLoot',id,
-    coins:Math.round((35+Math.random()*45)*(1+(depth-2)*0.6)),
-    meat:Math.random()<0.6?2:0,crystals:1+(Math.random()<0.4?1:0),loot});
+    coins:chestCoins,meat:chestMeat,crystals:chestCrystals,loot});
+  announceLootWorld(player.nick,room.loc,{chest:true,coins:chestCoins,
+    meat:chestMeat,crystals:chestCrystals,loot});
   broadcastRoom(room);
 }
 function makeRoom(loc,avoid){const room={id:loc+'-'+(nextRoom++),loc,players:new Set(),mobs:[],resources:[],warnings:[],chests:rollChests(loc)};
@@ -479,6 +511,9 @@ function battleHit(player,m){
     meat:reward.meat,coins:reward.coins,loot};
   sendBattle(b,lootMsg);
   if(winner&&!b.participants.has(winner.id))sendToPlayer(winner,lootMsg);
+  // the whole world sees the victory and what dropped, in world chat
+  announceLootWorld(winner?winner.nick:b.initiator.nick,b.loc,
+    {mobType:e.type,meat:winner?reward.meat:0,coins:winner?reward.coins:0,loot});
   if([...b.enemies.values()].every(x=>x.dead)){
     sendBattle(b,{t:'battleEnd',battleId:b.id,win:true});
     endBattleSession(b);
@@ -546,6 +581,15 @@ wss.on('connection',ws=>{
           setTimeout(()=>{if(rooms.has(room.id)&&room.resources.length<RES_MAX){
             room.resources.push(spawnRes(room.loc,room.resources));broadcastRoom(room);}},45000+Math.random()*45000);
           send(ws,{t:'collected',kind:r.type,rare:r.rare,n:r.rare?2:1});broadcastRoom(room);}}}
+    else if(m.t==='lootAnnounce'){
+      // loot rolled locally (no shared battle session): still shown
+      // to the whole world, fields whitelisted/clamped, bursts capped
+      const now=Date.now();
+      player.lootAnnounceAt=(player.lootAnnounceAt||[]).filter(t=>now-t<10000);
+      if(MOB_TYPE_IDS.includes(m.mobType)&&player.lootAnnounceAt.length<8){
+        player.lootAnnounceAt.push(now);
+        announceLootWorld(player.nick,player.loc,{mobType:m.mobType,
+          meat:m.meat,coins:m.coins,loot:m.loot});}}
     else if(m.t==='chest')openChest(player,m.id);
     else if(m.t==='ambientGrab')ambientGrab(player,m.id);
     else if(m.t==='travelChase')startChase(player,m.seconds);

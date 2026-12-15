@@ -348,7 +348,10 @@ Object.assign(I18N,{
 "Сумка пуста, упорядочивать нечего.":"The bag is empty, there is nothing to tidy.",
 "Все три кольца уже надеты. Какое кольцо снять и заменить?":"All three rings are already worn. Which ring should come off and be replaced?",
 "Новое кольцо: ":"New ring: ","Заменить это кольцо":"Replace this ring","снято в сумку":"taken off into the bag",
-"· здесь только ты: дом и задний двор — только твои":"· only you here: your home and backyard are yours alone"
+"· здесь только ты: дом и задний двор — только твои":"· only you here: your home and backyard are yours alone",
+"победа":"victory","Выпало":"Dropped","открыт сундук":"opened a chest",
+"💎 кристалл ×":"💎 crystals ×","🪙 монеты ×":"🪙 coins ×",
+"весь мир видит добычу в мировом чате":"the whole world sees the loot in world chat"
 });
 const I18N_KEYS=Object.keys(I18N).sort((a,b)=>b.length-a.length);
 const I18N_RES=I18N_KEYS.map(k=>new RegExp((/^[А-Яа-яЁё]/.test(k)?'(?<![А-Яа-яЁё])':'')+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/[А-Яа-яЁё]$/.test(k)?'(?![А-Яа-яЁё])':''),'g'));
@@ -605,6 +608,17 @@ function useHealthJar(target){
 function ringBonus(kind){ensureRings();
   return S.rings.reduce((n,r)=>n+(r&&r.kind===kind?(r.tier||1):0),0);}
 function ringLabel(r){const d=RINGS[r.kind];return d.name+' · '+RING_QUALITY[r.tier||1];}
+function lootDescriptorLabel(loot){
+  if(!loot)return'';
+  if(loot.kind==='ring'&&loot.ring&&RINGS[loot.ring.kind])
+    return '💍 '+ringLabel(loot.ring);
+  if(loot.kind==='shield'&&loot.shield&&SHIELDS[loot.shield.tier])
+    return '🛡️ '+shieldLabel(loot.shield);
+  if(loot.kind==='find'&&loot.find){
+    const names={herb:'🌿 травы',mushroom:'🍄 гриб',flower:'🌸 цветок',crystal:'💎 кристалл'};
+    if(names[loot.find])return names[loot.find];}
+  return'';
+}
 function applyLootDescriptor(loot){
   if(!loot)return'';
   if(loot.kind==='ring'&&loot.ring&&RINGS[loot.ring.kind]){
@@ -619,7 +633,7 @@ function applyLootDescriptor(loot){
     if(names[loot.find]){S[loot.find]++;return '✨ Находка в сумку: '+names[loot.find]+'.';}}
   return'';
 }
-function rollLoot(mobType,depth){
+function rollLootDescriptor(mobType,depth){
   // loot into the bag: rings first of all, sometimes a shield or a find;
   // deeper forest and deeper dungeon floors drop better loot
   const strong=({rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16,imp:0.08,skeleton:0.10,ghoul:0.14,skeletonMage:0.16,wraith:0.20,boneKnight:0.26}[mobType]||0)+((depth||1)-1)*0.045;
@@ -636,6 +650,10 @@ function rollLoot(mobType,depth){
     const finds=['herb','mushroom','flower','crystal'];
     loot={kind:'find',find:finds[ri(0,finds.length-1)]};
   }
+  return loot;
+}
+function rollLoot(mobType,depth){
+  const loot=rollLootDescriptor(mobType,depth);
   return loot?applyLootDescriptor(loot):null;
 }
 let pendingRingSwap=null; // bag index of a ring waiting for a replace choice
@@ -932,8 +950,13 @@ function riderSprite(app){
   c.putImageData(img,0,0);
   hairTintCache[key]=cv;return cv;
 }
+function riderNativeFace(app){return app&&app.gender==='boy'?-1:1;}
 function drawRider(c,x,y,s,app,pose,armor){
   pose=pose||{};const h=225*s,face=pose.face||1;
+  // the boy pictures natively look left and the girl pictures right:
+  // mirror only when the wanted direction differs from the picture,
+  // otherwise walking left showed the rider looking right and back
+  const riderFlip=face!==riderNativeFace(app);
   // in battle the whole body leans toward the foe he faces, and a
   // strike throws him into a visible lunge that way: the front-facing
   // sprite mirror alone was too subtle to read as facing the enemy
@@ -942,7 +965,7 @@ function drawRider(c,x,y,s,app,pose,armor){
   const lungeX=face*((pose.lean?8:0)+(pose.punch||0)*30+(pose.sword||0)*38)*s;
   c.save();c.translate(x+lungeX,y+(pose.bob||0)-strike*7*s);c.rotate(tilt);
   if(strike>0)c.scale(1+strike*0.05,1-strike*0.03); // squash into the blow
-  const ok=drawSprite(c,riderSprite(app),0,0,h,face<0);
+  const ok=drawSprite(c,riderSprite(app),0,0,h,riderFlip);
   c.restore();
   if(!ok)return; // picture sprite from assets, no code drawing
   // worn armor is NOT drawn on the rider: no helmet/armor/boots
@@ -1955,7 +1978,7 @@ function connect(){
       else if(m.empty){say('🧰 Сундук!','Сундук оказался пустым…');}
       else{S.coins+=m.coins||0;S.meat+=m.meat||0;S.crystal+=m.crystals||0;
         const lootNote=m.loot?applyLootDescriptor(m.loot):'';
-        const chestText='🧰 Сундук: выпало 🪙 монеты ×'+m.coins+(m.meat?' · 🍖 мясо ×'+m.meat:'')+(m.crystals?' · 💎 кристалл ×'+m.crystals:'')+(lootNote?' · '+lootNote:'')+'.';addLootChat(chestText);say('🧰 Сундук!',chestText);
+        const chestText='🧰 Сундук: выпало 🪙 монеты ×'+m.coins+(m.meat?' · 🍖 мясо ×'+m.meat:'')+(m.crystals?' · 💎 кристалл ×'+m.crystals:'')+(lootNote?' · '+lootNote:'')+'.';say('🧰 Сундук!',chestText); // весь мир видит добычу в мировом чате: сервер объявляет её всем
         save();refresh();}
     }
     else if(m.t==='battleLoot')applyBattleLoot(m);
@@ -2091,6 +2114,27 @@ $('profileClose').onclick=closeProfile;
 $('profileBack').onclick=()=>{closeProfile();renderOnlineList();$('onlineOverlay').classList.remove('hidden');};
 $('profileOverlay').addEventListener('click',e=>{if(e.target.id==='profileOverlay')closeProfile();});
 const seenChatIds=new Set();
+function lootChatText(msg){
+  const en=LANG==='en',parts=[];
+  if(msg.meat)parts.push('🍖 мясо ×'+msg.meat);
+  if(msg.coins)parts.push('🪙 монеты ×'+msg.coins);
+  if(msg.crystals)parts.push('💎 кристалл ×'+msg.crystals);
+  const extra=lootDescriptorLabel(msg.loot);if(extra)parts.push(extra);
+  const dropped=parts.length?parts.join(' · '):'ничего';
+  const where=msg.loc&&LOCS[msg.loc]?' ('+LOCS[msg.loc].name+')':'';
+  if(msg.chest)return en?'🧰 '+msg.nick+where+' opened a chest. Dropped: '+trText(dropped)+'.'
+    :'🧰 '+msg.nick+where+' · открыт сундук. Выпало: '+dropped+'.';
+  const mob=(MOBS[msg.mobType]||{}).name||msg.mobType||'';
+  return en?'🏆 '+msg.nick+where+' · victory: '+trText(mob)+'. Dropped: '+trText(dropped)+'.'
+    :'🏆 '+msg.nick+where+' · победа: '+mob+'. Выпало: '+dropped+'.';
+}
+function announceLootWorld(mobType,meat,coins,loot){
+  // local-fallback loot (no shared server battle): the whole world
+  // still sees it in world chat; offline it stays in your own chat
+  const msg={nick:S.nick,loc:loc,mobType,meat:meat||0,coins:coins||0,loot:loot||null};
+  if(ws&&ws.readyState===1)sendWS({t:'lootAnnounce',mobType,meat:msg.meat,coins:msg.coins,loot:msg.loot});
+  else addLootChat(lootChatText(msg));
+}
 function addLootChat(text){
   const d=document.createElement('div');d.className='lootLine';d.dataset.chat='1';
   const time=new Date();
@@ -2101,8 +2145,10 @@ function addLootChat(text){
 }
 function addChat(msg){if(msg.id){if(seenChatIds.has(msg.id))return;seenChatIds.add(msg.id);}
   const d=document.createElement('div');d.dataset.chat='1';const time=new Date(msg.time);
+  if(msg.kind==='loot')d.className='lootLine'; // victory + loot, visible to the whole world
   const where=msg.loc&&LOCS[msg.loc]?' ('+LOCS[msg.loc].name+')':'';
-  d.textContent=time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+msg.nick+where+': '+msg.text;
+  d.textContent=time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+
+    (msg.kind==='loot'?lootChatText(msg):msg.nick+where+': '+msg.text);
   const log=$('chatLog');log.appendChild(d);
   while(log.children.length>100)log.removeChild(log.firstChild);
   log.scrollTop=1e9;}
@@ -3016,7 +3062,8 @@ function applyBattleLoot(m){
   }else{
     note='🎁 '+name+': тебе ничего не выпало.';
   }
-  addLootChat(note);
+  // no local line: the server announces victory and loot to the
+  // whole world in world chat, participants included
   save();refresh();
 }
 function startBattle(type,mobId,ambush,opts){
@@ -3081,9 +3128,9 @@ function endBattle(){
       if(!shared){const em=Math.random()<0.72?base.meat+((b.depth||1)>=3&&base.meat?1:0):0;
         const ec=Math.random()<0.8?Math.round(base.coins*(1+((b.depth||1)-1)*0.45)):0; // coins are scarcer, loot not always
         meat+=em;coins+=ec;
-        const loot=rollLoot(e.type,b.depth);if(loot)loots.push(loot);
-        const parts=[];if(em)parts.push('🍖 мясо ×'+em);if(ec)parts.push('🪙 монеты ×'+ec);if(loot)parts.push(loot);
-        addLootChat('🎁 '+base.name+': выпало '+(parts.length?parts.join(' · '):'ничего')+'.');
+        const lootDesc=rollLootDescriptor(e.type,b.depth);
+        const loot=lootDesc?applyLootDescriptor(lootDesc):null;if(loot)loots.push(loot);
+        announceLootWorld(e.type,em,ec,lootDesc);
         if(e.mobId)sendWS({t:'kill',id:e.mobId});}});
     // co-op: meat, coins and loot were already rolled by the server
     // randomly among participants with at least 30% damage per creature
