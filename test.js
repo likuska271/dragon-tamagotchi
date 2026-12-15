@@ -99,11 +99,26 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch9')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch10')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
   ok('rider window plain bg with equipment slots',html.includes('plain background picture, no objects')&&html.includes("'Шлем'")&&html.includes("'Наручи'")&&html.includes("'Оружие'"));
+  ok('bag like Ultima Online: items lie inside, draggable, weight below',
+    html.includes('Ultima Online style')&&html.includes('S.bagPos')&&
+    html.includes('pointerdown')&&html.includes('setPointerCapture')&&
+    html.indexOf('id="bagGrid"')<html.indexOf('id="bagWeight"')&&
+    html.includes('перетаскивать мышкой или пальцем'));
+  ok('battle attack cooldowns, no nonstop fists',
+    html.includes('attackCd')&&html.includes('b.punchCd=0.95')&&
+    html.includes('b.swordCd=1.25')&&html.includes('function refreshBattleCdButtons')&&
+    html.includes('no nonstop fists')&&html.includes('!e.repeat'));
+  ok('gather only by pressing the resource, never by walking up',
+    html.includes('pendingGather')&&html.includes('gathering only by pressing')&&
+    !html.includes('walk up to a resource and the ring starts turning'));
+  ok('different ring pictures by kind, worn rings change in rider window',
+    html.includes('function ringImg')&&html.includes("'item-ring-'+r.kind")&&
+    !html.includes("img:'assets/item-ring.webp"));
   ok('bag window cells, no bag text card',html.includes('id="bagOverlay"')&&html.includes('function renderBag')&&!html.includes('Сумка и броня'));
   ok('three ring slots on one hand',html.includes('rings:[null,null,null]')&&html.includes('кольца на руку')&&html.includes('три кольца'));
   ok('loot rings drop and equip from bag',html.includes('function rollLoot')&&html.includes('function equipRing')&&html.includes('Выпало кольцо'));
@@ -179,7 +194,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('ARENA_TOP=205')&&html.includes('return 0.40+')&&
     html.includes('pastel dragon arena')&&html.includes('no code-drawn field markings')&&
     !html.includes('perspective lines converging'));
-  ok('no battle invitation, orange circle to step into, loot by 30% damage',
+  ok('no battle invitation, orange circle to step into, loot history in chat',
     !html.includes('battleInvite')&&!html.includes('BattleInvite')&&!html.includes('battleJoinBtn')&&
     html.includes('connect();arriveLoc(loc)')&&
     html.includes('оранжевый круг')&&html.includes('Приглашений нет')&&
@@ -187,7 +202,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('roomBattles')&&html.includes('⚔ БОЙ')&&
     html.includes("t:'battleStart'")&&html.includes("t:'battleJoin'")&&
     html.includes("t:'battleHit'")&&html.includes('function applyBattleLoot')&&
-    html.includes('хотя бы 30% урона')&&html.includes('одна тычка лута не даёт')&&
+    html.includes('function addLootChat')&&html.includes('выпало ')&&!html.includes('% урона')&&!html.includes('лут достался тебе')&&
     html.includes('kind:\'ally\'')&&html.includes('b.myDamage'));
   ok('no attacking from across the map: click walks up close first',
     html.includes('pendingAttack')&&
