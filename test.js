@@ -74,8 +74,14 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('Крепкий щит — удары заметно смягчаются')&&html.includes('Выпал щит')&&html.includes('S.shield.tier*0.06'));
   ok('bag icon is a neutral pouch, no pink backpack',!html.includes('🎒')&&html.includes('class="bagIco"'));
   ok('bag shows only owned items, no zeroes',html.includes('return items.filter(it=>it[2]>0)'));
-  ok('mage stands on the floor, dragon alive in room',html.includes('drawMage(c,470,525,1.0,t)')&&
-    html.includes('lively:true')&&html.includes('wags his tail')&&html.includes('feet planted'));
+  ok('starting location is your home, mage speaks from crystal ball',html.includes("room:{name:'🏠 Твой дом'")&&
+    html.includes('"🏠 Твой дом":"🏠 Your home"')&&!html.includes('Комната мага')&&
+    html.includes('function drawCrystalBall')&&html.includes('drawCrystalBall(c,470,525,t)')&&
+    !html.includes('drawMage(c,470,525')&&html.includes('🔮 Волшебный шар')&&
+    html.includes('🔮 Маг из шара')&&html.includes('mage speaks from inside it')&&
+    html.includes('кликни по нему — маг говорит из шара и даёт квесты')&&
+    html.includes('сдай его магу через волшебный шар')&&
+    html.includes('lively:true')&&html.includes('wags his tail'));
   ok('creatures named properly in game texts',!/моб/i.test(html));
   ok('world chat in client with author location',html.includes('Мировой чат')&&html.includes('Написать всему миру')&&
     html.includes('seenChatIds')&&html.includes("LOCS[msg.loc].name")&&!html.includes('Чат локации'));
