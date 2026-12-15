@@ -39,6 +39,22 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     !html.includes('🌸 Цветочки')&&!html.includes('🍄 Грибочки')&&!html.includes('💎 Кристаллы')&&
     html.includes('resources grow'));
   ok('no useless deeper-path button in forest',!html.includes('Тропинка глубже'));
+  ok('location list shows neighbours only',html.includes('only neighbouring locations')&&
+    html.includes('Object.entries(ROUTES[loc]||{})')&&!html.includes('Object.entries(LOCS).forEach'));
+  ok('deeper forest levels with stronger creatures and better loot',
+    html.includes("forest2:{name:'🌲🌲 Глубже в лес'")&&html.includes("forest3:{name:'🌲🌲🌲 Чаща леса'")&&
+    html.includes('forest:{city:30,forest2:20')&&html.includes('forest2:{forest:20,forest3:20}')&&
+    html.includes('LOC_DEPTH')&&html.includes('deeper: stronger creatures'));
+  ok('dungeon labyrinth floors, doors, stairs down',
+    html.includes("dungeon1:{name:'🏰 Подземелье · 1 этаж'")&&
+    html.includes("dungeon3:{name:'🏰 Подземелье · 3 этаж'")&&
+    html.includes('const DUNGEON_WALLS=')&&html.includes('function drawDungeonMaze')&&
+    html.includes('function dungeonCollide')&&html.includes('⬇ Вниз · 2 этаж')&&
+    html.includes('stairs down at the far end'));
+  ok('battle calmer and prettier: slower, slash arcs, rings, sparkles',
+    html.includes('BATTLE_SPEED=0.72')&&html.includes('function slashFx')&&
+    html.includes('function ringFx')&&html.includes('function sparkleFx')&&
+    html.includes('visible telegraph before the lunge')&&html.includes('ambient petals'));
   ok('map exits at path ends with signposts',html.includes('const MAP_EXITS=')&&
     html.includes("label:'🏘 В город'")&&html.includes("label:'🕳 В пещеру'")&&
     html.includes('function drawMapExits')&&html.includes('function checkMapExits')&&
@@ -278,6 +294,24 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   const newMob=backMsg&&backMsg.mobs.find(m=>!beforeKill.mobs.some(o=>o.id===m.id));
   ok('mob appears after warning at warned spot',!!newMob&&!!warn&&Math.hypot(newMob.x-warn.x,newMob.y-warn.y)<30);
   ok('spawned mob far from every rider, with spawn effect time',!!newMob&&backMsg.players.every(p=>Math.hypot(newMob.x-p.x,newMob.y-p.y)>=200)&&typeof newMob.spawnAt==='number');
+  // deeper forest and dungeon floors exist on the server with rooms,
+  // creatures outside the labyrinth walls, and scaled loot depth
+  const deep=await client('Глубокий');
+  deep.ws.send(JSON.stringify({t:'hello',nick:'Глубокий',level:3,dragonColor:'green'}));
+  for(const locId of ['forest2','forest3','dungeon1','dungeon2','dungeon3']){
+    deep.ws.send(JSON.stringify({t:'loc',loc:locId}));await wait(350);
+    const lm=[...deep.msgs].reverse().find(m=>m.t==='loc'&&m.loc===locId);
+    const rm2=[...deep.msgs].reverse().find(m=>m.t==='room'&&m.loc===locId);
+    ok('server location '+locId+' has interactive room',!!lm&&!!lm.room&&!!rm2&&rm2.mobs.length>=3);
+    if(locId.startsWith('dungeon')){
+      const walls=[[386,0,28,620],[786,180,28,620],[1186,0,28,620],[0,386,250,28],[550,386,236,28],[814,386,236,28],[1350,386,250,28],[180,120,28,180],[580,560,28,180],[980,80,28,180],[1400,560,28,180]];
+      const inWall=(x,y,pad)=>walls.some(w=>x>w[0]-pad&&x<w[0]+w[2]+pad&&y>w[1]-pad&&y<w[1]+w[3]+pad);
+      ok('dungeon creatures and resources outside walls '+locId,!!rm2&&
+        rm2.mobs.every(m=>!inWall(m.x,m.y,20))&&rm2.resources.every(r=>!inWall(r.x,r.y,20)));
+      ok('dungeon entry not inside wall '+locId,!!lm&&!inWall(lm.x,lm.y,10));
+    }
+  }
+  deep.ws.close();
   clients.forEach(c=>c.ws.close());srv.kill();
   console.log(pass+'/'+(pass+fail)+' PASS');
   process.exit(fail?1:0);

@@ -2,10 +2,25 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const {WebSocketServer}=require('ws');
 const PORT=process.env.PORT||8080, ROOT=__dirname;
-const LOCATIONS=['room','city','market','forest','cave','sky'];
-const DANGEROUS=new Set(['forest','cave','sky']);
-const MOB_TYPES={forest:['rat','boar','wolf'],cave:['bat','rat','golem'],sky:['harpy','wolf','golem']};
-const RES_TYPES={forest:['herb','mushroom','flower'],cave:['crystal','mushroom','herb'],sky:['crystal','flower','herb']};
+const LOCATIONS=['room','city','market','forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky'];
+const DANGEROUS=new Set(['forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky']);
+// Deeper forest and deeper dungeon floors: stronger creatures, better loot.
+const LOC_DEPTH={forest:1,forest2:2,forest3:3,cave:1,dungeon1:2,dungeon2:3,dungeon3:4,sky:2};
+const MOB_TYPES={forest:['rat','boar','wolf'],forest2:['boar','wolf','wolf','golem'],
+  forest3:['wolf','golem','harpy','wolf'],cave:['bat','rat','golem'],
+  dungeon1:['bat','rat','golem','wolf'],dungeon2:['bat','golem','wolf','harpy'],
+  dungeon3:['golem','harpy','wolf','golem'],sky:['harpy','wolf','golem']};
+const RES_TYPES={forest:['herb','mushroom','flower'],forest2:['mushroom','herb','crystal','flower'],
+  forest3:['crystal','flower','mushroom','crystal'],cave:['crystal','mushroom','herb'],
+  dungeon1:['crystal','mushroom','herb'],dungeon2:['crystal','crystal','mushroom'],
+  dungeon3:['crystal','crystal','flower','mushroom'],sky:['crystal','flower','herb']};
+// Dungeon labyrinth walls (same layout the client draws and collides with):
+// stone walls with door gaps left/right, stairs down at the far end.
+const DUNGEON_WALLS=[[386,0,28,620],[786,180,28,620],[1186,0,28,620],
+  [0,386,250,28],[550,386,236,28],[814,386,236,28],[1350,386,250,28],
+  [180,120,28,180],[580,560,28,180],[980,80,28,180],[1400,560,28,180]];
+const isDungeon=loc=>loc&&loc.startsWith('dungeon');
+function inWall(x,y,pad){pad=pad||0;return DUNGEON_WALLS.some(w=>x>w[0]-pad&&x<w[0]+w[2]+pad&&y>w[1]-pad&&y<w[1]+w[3]+pad);}
 let nextId=1,nextRoom=1;
 const clients=new Map(); // ws -> player
 // One world chat for everyone, wherever they are. Each message carries
@@ -72,9 +87,9 @@ function minDistTo(p,points){return points&&points.length?Math.min(...points.map
 // from every rider. Usually far away; rarely (15%) just past the minimum, so
 // it can appear nearby-but-not-point-blank, visible on the map with its ring.
 // Returns null when no spot in the zone is far enough right now.
-function chooseSpawnPoint(zone,avoid){
+function chooseSpawnPoint(zone,avoid,loc){
   const allowed=[];
-  for(let i=0;i<80;i++){const p=zonePoint(zone);const d=minDistTo(p,avoid);
+  for(let i=0;i<120;i++){const p=zonePoint(zone);if(isDungeon(loc)&&inWall(p.x,p.y,42))continue;const d=minDistTo(p,avoid);
     if(d>=MOB_SPAWN_MIN_DIST)allowed.push({p,d});}
   if(!allowed.length)return null;
   allowed.sort((a,b)=>a.d-b.d);
@@ -84,8 +99,8 @@ function chooseSpawnPoint(zone,avoid){
   return far[Math.floor(Math.random()*far.length)].p;
 }
 function spawnMob(loc,zone,avoid,point,type){const types=MOB_TYPES[loc];
-  const p=point||chooseSpawnPoint(zone,avoid);if(!p)return null;
-  const t=zonePoint(zone);
+  const p=point||chooseSpawnPoint(zone,avoid,loc);if(!p)return null;
+  let t=zonePoint(zone);for(let i=0;i<40&&isDungeon(loc)&&inWall(t.x,t.y,42);i++)t=zonePoint(zone);
   return{id:'m'+(nextId++),type:type||types[Math.floor(Math.random()*types.length)],zone,x:p.x,y:p.y,vx:0,vy:0,tx:t.x,ty:t.y,change:12000+Math.random()*8000,spawnAt:Date.now()};}
 function roomPlayerPoints(room){return [...clients.values()].filter(p=>p.room===room.id).map(p=>({x:p.x,y:p.y}));}
 // Respawn is never sudden: first a warning sign/circle shows on the map for a
@@ -97,7 +112,7 @@ function scheduleMobRespawn(room,zone,delay){
     if(!rooms.has(room.id))return;
     const types=MOB_TYPES[room.loc];
     const type=types[Math.floor(Math.random()*types.length)];
-    const point=chooseSpawnPoint(zone,roomPlayerPoints(room));
+    const point=chooseSpawnPoint(zone,roomPlayerPoints(room),room.loc);
     if(!point){scheduleMobRespawn(room,zone,3000);return;} // riders everywhere in the zone: wait
     const warn={id:'w'+(nextId++),zone,type,x:point.x,y:point.y,at:Date.now(),inMs:MOB_SPAWN_WARN_MS};
     room.warnings.push(warn);broadcastRoom(room);
@@ -115,11 +130,12 @@ function scheduleMobRespawn(room,zone,delay){
 const GATHER_TIME={herb:3,mushroom:4,flower:5,crystal:7};
 const RES_MAX=5; // mushrooms and flowers are scarce now, not a carpet
 function spawnRes(loc,existing){const types=RES_TYPES[loc];const type=types[Math.floor(Math.random()*types.length)];
-  const rare=Math.random()<0.16; // a really cool flower: rarer and much slower to gather
+  const rare=Math.random()<0.16+((LOC_DEPTH[loc]||1)-1)*0.07; // deeper: rare finds more often, slower to gather
   // spread resources out too: of several random spots keep the one farthest
   // from the resources already on the map
   let best=null,bestDist=-1;
-  for(let i=0;i<24;i++){const p={x:60+Math.random()*1480,y:60+Math.random()*680};
+  for(let i=0;i<60;i++){const p={x:60+Math.random()*1480,y:60+Math.random()*680};
+    if(isDungeon(loc)&&inWall(p.x,p.y,46))continue;
     const d=existing&&existing.length?Math.min(...existing.map(r=>Math.hypot(r.x-p.x,r.y-p.y))):1e9;
     if(d>bestDist){bestDist=d;best=p;}}
   return{id:'r'+(nextId++),type,rare,x:best.x,y:best.y};}
@@ -130,8 +146,14 @@ function makeRoom(loc,avoid){const room={id:loc+'-'+(nextRoom++),loc,players:new
 // Entering a dangerous location also never drops you on top of a mob:
 // pick an entry spot far from every mob (and its ring) when possible.
 function chooseEntryPoint(room){
-  let best={x:800,y:400},bestDist=minDistTo(best,room.mobs);
-  for(let i=0;i<80;i++){const p={x:80+Math.random()*1440,y:80+Math.random()*640};
+  // arrive at the path entrance: left end for deeper forest and dungeon
+  // floors (stairs up behind you, labyrinth ahead), never inside a wall
+  const pref=isDungeon(room.loc)?{x:120,y:470}:
+    (room.loc==='forest2'||room.loc==='forest3')?{x:140,y:400}:{x:800,y:400};
+  if(minDistTo(pref,room.mobs)>190&&!inWall(pref.x,pref.y,30))return pref;
+  let best=pref,bestDist=minDistTo(best,room.mobs);
+  for(let i=0;i<120;i++){const p={x:80+Math.random()*1440,y:80+Math.random()*640};
+    if(isDungeon(room.loc)&&inWall(p.x,p.y,34))continue;
     const d=minDistTo(p,room.mobs);if(d>bestDist){bestDist=d;best=p;}}
   return best;
 }
@@ -196,8 +218,8 @@ function nearBattle(player,b){
   const c=battleCircle(b,room);if(!c)return false;
   return Math.hypot(player.x-c.x,player.y-c.y)<=c.r+40;
 }
-function rollBattleLoot(type,luck){
-  const strong={rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16}[type]||0;
+function rollBattleLoot(type,luck,depth){
+  const strong=({rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16}[type]||0)+((depth||1)-1)*0.045; // deeper floors drop better loot
   luck=luck||0;
   if(Math.random()<0.24+strong+luck*0.03){
     const kind=RING_KINDS[Math.floor(Math.random()*RING_KINDS.length)];
@@ -289,8 +311,11 @@ function battleHit(player,m){
       scheduleMobRespawn(room,zone,7000+Math.random()*4000);}}
   const {winnerId,shares,eligible}=pickLootWinner(e);
   const winner=winnerId?b.everParticipants.get(winnerId):null; // even if they fell/left
-  const reward=MOB_REWARDS[e.type]||{meat:0,coins:0};
-  const loot=winner?rollBattleLoot(e.type,winner.luck):null;
+  const baseReward=MOB_REWARDS[e.type]||{meat:0,coins:0};
+  const depth=LOC_DEPTH[b.loc]||1;
+  const reward={meat:baseReward.meat+(depth>=3&&baseReward.meat?1:0),
+    coins:Math.round(baseReward.coins*(1+(depth-1)*0.45))}; // deeper: better loot
+  const loot=winner?rollBattleLoot(e.type,winner.luck,depth):null;
   const sharePct={};for(const [id,v] of Object.entries(shares))sharePct[id]=Math.round(v*100);
   const lootMsg={t:'battleLoot',battleId:b.id,mobId:e.mobId,type:e.type,
     winnerId,winnerNick:winner?winner.nick:null,eligible,shares:sharePct,
@@ -314,7 +339,9 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
       if(m.change<=0||d<=6){ // reached the spot (or wandered long enough): pick a new one in the home zone, sometimes just pause
         if(Math.random()<0.25){m.tx=m.x;m.ty=m.y;m.change=2000+Math.random()*2500;}
         else{const t=zonePoint(m.zone||0);m.tx=t.x;m.ty=t.y;m.change=12000+Math.random()*8000;}}
-      else{m.x+=dx/d*sp*2.2;m.y+=dy/d*sp*2.2;}}
+      else{const nx=m.x+dx/d*sp*2.2,ny=m.y+dy/d*sp*2.2;
+        if(isDungeon(room.loc)&&inWall(nx,ny,24)){m.change=0;} // stone wall: pick another way
+        else{m.x=nx;m.y=ny;}}}
     if(room.players.size)broadcastRoom(room);
   }
 },100);
