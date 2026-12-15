@@ -99,7 +99,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch17')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch18')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -307,7 +307,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
    ok('assets path traversal blocked',trav.status===403||trav.status===404);
    const src=await fetch('http://127.0.0.1:'+PORT+'/server.js');
    ok('server source not public',src.status===404);}
-  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','forest-deep.webp','forest-thicket.webp','map-forest-ground.webp','map-cave-ground.webp','map-sky-ground.webp','map-tree-1.webp','map-tree-5.webp','map-rock-1.webp','map-crystal-1.webp','map-sakura-1.webp','map-crystal-sky.webp',
+  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','forest-deep.webp','forest-thicket.webp','map-forest-ground.webp','map-forest-deep-ground.webp','map-forest-thicket-ground.webp','map-cave-ground.webp','map-sky-ground.webp','map-tree-1.webp','map-tree-5.webp','map-tree-6.webp','map-rock-1.webp','map-crystal-1.webp','map-sakura-1.webp','map-crystal-sky.webp',
     'market-street.webp','market-merchant-smith.webp','market-merchant-armor.webp','market-merchant-food.webp','market-merchant-dragon.webp',
     'market-stall-smith.webp','market-stall-armor.webp','market-stall-food.webp','market-stall-dragon.webp']){
     const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+a);
@@ -699,7 +699,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch17',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch18',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -835,14 +835,14 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   { // solid picture things: pond and trees block, spawn and exits free, all exits reachable
     const i=html.indexOf('const MAP_OBSTACLES='),j=html.indexOf('};',i);
     const obs=eval('('+html.slice(i+20,j+1)+')');
-    const byLoc={forest:obs.forest,forest2:obs.forest,forest3:obs.forest,cave:obs.cave,sky:obs.sky};
-    const kindOf=(loc,i)=>loc.startsWith('forest')?(i===0?'pond':'tree'):loc==='cave'?((i===10||i===11)?'pool':i>=12?'crystal':'rock'):(i===5||i===12)?'crystal':'sakura';
+    const byLoc={forest:obs.forest,forest2:obs.forest2,forest3:obs.forest3,cave:obs.cave,sky:obs.sky};
+    const kindOf=(loc,i)=>loc==='forest'?(i===0?'pond':'tree'):loc.startsWith('forest')?'tree':loc==='cave'?((i===10||i===11)?'pool':i>=12?'crystal':'rock'):(i===5||i===12)?'crystal':'sakura';
     const blocked=(loc,x,y,pad=24)=>byLoc[loc].some((o,i)=>{const k=kindOf(loc,i);
       const e=(k==='pond'||k==='pool')?o:[o[0],o[1]+o[3]*0.72,Math.min(72,o[2]*0.30),36]; // trunk/base only
       const dx=(x-e[0])/(e[2]+pad),dy=(y-e[1])/(e[3]+pad);return dx*dx+dy*dy<1;});
-    const exits={forest:[[156,800],[3044,500],[3044,1120],[1600,156]],forest2:[[156,800],[3044,800]],
-      forest3:[[156,800]],cave:[[156,800],[3044,800]],sky:[[1600,1444]]};
-    const spawns={forest:[1600,800],forest2:[280,800],forest3:[280,800],cave:[1600,800],sky:[1600,800]};
+    const exits={forest:[[156,800],[3044,500],[3044,1120],[1600,156]],forest2:[[156,650],[3044,650]],
+      forest3:[[156,980]],cave:[[156,800],[3044,800]],sky:[[1600,1444]]};
+    const spawns={forest:[1600,800],forest2:[296,650],forest3:[296,980],cave:[1600,800],sky:[1600,800]};
     let allReach=true;
     for(const loc of Object.keys(exits)){
       const seen=new Set(),q=[spawns[loc]],key=(x,y)=>Math.floor(x/40)+','+Math.floor(y/40);
@@ -861,7 +861,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
       blocked('cave',980,980)&&blocked('sky',1200,1080+137)&&
       Object.keys(exits).every(loc=>!blocked(loc,...spawns[loc])&&exits[loc].every(e=>!blocked(loc,...e)))&&
       allReach&&html.includes('function obstacleCollide()')&&html.includes('slide along the shore')&&
-      html.includes('function mapProps(locId)')&&html.includes('translucent behind the tree')&&
+      html.includes('function mapProps(locId)')&&html.includes('translucent only behind my own tree')&&
       html.includes('depthQueue.sort')&&html.includes('map-forest-ground')&&
       html.includes('map-cave-ground')&&html.includes('map-sky-ground')&&
       html.includes('DUNGEON_PROPS')&&
@@ -874,6 +874,16 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('bird hovers smoothly, no jitter hop')&&
     !html.includes('Math.sin(sceneT*3.1+e.x)')&&
     html.includes('soft smooth impact shake, capped'));
+  ok('beautiful maps: top-down crowns, own deep/thicket grounds, tree fades only for me',
+    html.includes('map-forest-deep-ground')&&html.includes('map-forest-thicket-ground')&&
+    html.includes('forest2:')&&html.includes('forest3:')&&
+    html.includes('no pond deeper in')&&html.includes('crowns from above, only slightly from the side')&&
+    html.includes('no code-drawn stick trunk')&&!html.includes("rr(c,pr.x-13")&&
+    html.includes('A crown fades ONLY when I myself am behind it')&&
+    html.includes('hidden behind a tree cannot be clicked')&&
+    html.includes('no ring giving it away')&&
+    html.includes("forest2:[['🌲 Обратно в лес'")&&
+    html.includes("'map-tree-6'"));
   ok('private cheat codes /speed /money /hp handled locally, never sent to world chat',
     html.includes('function runCheatCommand(v)')&&html.includes("cmd==='speed'")&&
     html.includes("cmd==='money'")&&html.includes("cmd==='hp'")&&
@@ -958,7 +968,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('appear by the entrance you came from, beside the exit, not straight back',
     html.includes('const ENTRANCE_SPAWNS={')&&
     html.includes('forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]}')&&
-    html.includes('forest2:{forest:[296,800],forest3:[3004,660]}')&&
+    html.includes('forest2:{forest:[296,650],forest3:[3004,650]}')&&
     html.includes('cave:{forest:[296,800],dungeon1:[3004,660]}')&&
     html.includes('dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]}')&&
     html.includes('sky:{forest:[1460,1404]}')&&

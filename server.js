@@ -11,8 +11,8 @@ const DANGEROUS=new Set(['forest','forest2','forest3','cave','dungeon1','dungeon
 // straight back by accident.
 const ENTRANCE_SPAWNS={
  forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]},
- forest2:{forest:[296,800],forest3:[3004,660]},
- forest3:{forest2:[296,800]},
+ forest2:{forest:[296,650],forest3:[3004,650]},
+ forest3:{forest2:[296,980]},
  cave:{forest:[296,800],dungeon1:[3004,660]},
  dungeon1:{cave:[296,940],dungeon2:[2904,940]},
  dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]},
@@ -50,10 +50,12 @@ function inWall(x,y,pad){pad=pad||0;return DUNGEON_WALLS.some(w=>x>w[0]-pad&&x<w
 // resources never spawn inside them and creatures walk around them.
 const MAP_OBSTACLES={
  forest:[[2100,1380,400,300],[700,120,270,140],[1250,90,210,120],[1850,120,230,140],[2500,190,340,200],[930,390,300,190],[860,710,230,240],[1890,790,230,170],[2180,390,260,170],[2800,920,220,200],[150,1030,240,190],[320,1410,320,220],[1280,1350,300,260],[2820,1480,300,180],[100,170,220,180]],
+ forest2:[[420,180,260,150],[1050,180,300,160],[1750,170,280,150],[2450,200,320,170],[3050,180,240,150],[250,1250,280,180],[900,1400,320,170],[1550,1280,280,180],[2200,1380,330,180],[2900,1300,300,190],[650,1050,220,140],[2050,1020,230,150],[1350,330,210,130],[2750,980,210,140]],
+ forest3:[[350,220,300,180],[950,180,330,190],[1600,240,340,200],[2250,190,330,190],[2900,250,300,180],[600,620,240,150],[1250,560,260,150],[1950,620,250,150],[2600,560,240,150],[300,1420,300,160],[1000,1480,330,150],[1750,1450,320,160],[2450,1480,330,150],[3050,1400,260,160],[1550,820,220,130]],
  cave:[[350,180,360,220],[1500,110,500,170],[60,1120,190,240],[950,560,380,300],[1560,1080,220,240],[2250,430,360,300],[3150,1150,200,260],[700,1450,500,220],[1900,1500,550,200],[2700,1420,420,220],[980,980,220,130],[2300,930,220,140],[340,330,90,130],[620,700,80,120],[2850,760,100,170],[2950,1020,110,180]],
  sky:[[940,620,150,150],[1080,760,170,170],[1360,560,180,180],[1440,700,130,130],[1420,900,160,160],[1200,1080,190,190],[2780,660,180,180],[2720,1020,200,200],[760,820,130,130],[720,980,90,130],[820,1280,100,150],[1050,1320,130,170],[1520,940,100,140]]};
 function mapObstaclesSrv(locId){
-  if(locId==='forest'||locId==='forest2'||locId==='forest3')return MAP_OBSTACLES.forest;
+  if(locId==='forest'||locId==='forest2'||locId==='forest3')return MAP_OBSTACLES[locId];
   if(locId==='cave')return MAP_OBSTACLES.cave; // dungeon floors keep their stone labyrinth walls
   if(locId==='sky')return MAP_OBSTACLES.sky;
   return [];}
@@ -63,7 +65,8 @@ function inMapObstacle(locId,x,y,pad){pad=pad||0;
 // trees, rocks and crystals are a second layer you can walk behind,
 // same solid ellipses as the client. Spawning still avoids crowns.
 function obstacleKindSrv(locId,i){
-  if(locId==='forest'||locId==='forest2'||locId==='forest3')return i===0?'pond':'tree';
+  if(locId==='forest')return i===0?'pond':'tree';
+  if(locId==='forest2'||locId==='forest3')return 'tree';
   if(locId==='cave')return (i===10||i===11)?'pool':(i>=12?'crystal':'rock');
   if(locId==='sky')return (i===5||i===12)?'crystal':'sakura';
   return 'rock';}

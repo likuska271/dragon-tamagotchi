@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Тамагочи-дракон</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/room.webp?v=batch17') center/cover fixed,#f3e7f0;color:#463653;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/room.webp?v=batch18') center/cover fixed,#f3e7f0;color:#463653;min-height:100vh}
 body::before{content:'';position:fixed;inset:0;background:linear-gradient(160deg,#f7e8f3cc,#e6f2fbd9 55%,#eaf7e9cc);pointer-events:none;z-index:0}
 #editorWrap,#intro,#game{position:relative;z-index:1}
 button{font:inherit;cursor:pointer;border:2px solid #d9c6a8;border-radius:14px;padding:10px 14px;background:linear-gradient(#fffdf6,#f6ead2),url('assets/ui-texture.webp') center/cover;color:#5b4770;box-shadow:0 3px 0 #c9ae83,0 6px 14px #7a5a9a30;font-weight:700;text-shadow:0 1px #fff}
@@ -752,7 +752,7 @@ const RINGS={
  wind:{ico:'💍',gem:'🌬️',name:'Кольцо ветра',bonus:'дорога легче и ты ловчее'},
  luck:{ico:'💍',gem:'🍀',name:'Кольцо удачи',bonus:'находки попадаются чаще'},
  heart:{ico:'💍',gem:'💗',name:'Кольцо сердца',bonus:'дракон рядом спокойнее и сытнее'}};
-function ringImg(kind){return 'assets/item-ring-'+kind+'.webp?v=batch17';}
+function ringImg(kind){return 'assets/item-ring-'+kind+'.webp?v=batch18';}
 const RING_QUALITY=['','обычное','редкое','сияющее']; // words only, no numbers in UI
 const SHIELDS=[null,
  {name:'Деревянный щит',bonus:'броня растёт, удары смягчаются, поднятый щит иногда отбивает удар совсем'},
@@ -1026,9 +1026,9 @@ const MAP_EXITS={
          {to:'forest2',x:3044,y:500,label:'🌲 Глубже в лес'},
          {to:'cave',x:3044,y:1120,label:'🕳 В пещеру'},
          {to:'sky',x:1600,y:156,label:'☁️ На утёс'}],
- forest2:[{to:'forest',x:156,y:800,label:'🌲 Обратно в лес'},
-          {to:'forest3',x:3044,y:800,label:'🌲🌲 В чащу леса'}],
- forest3:[{to:'forest2',x:156,y:800,label:'🌲 Обратно из чащи'}],
+ forest2:[{to:'forest',x:156,y:650,label:'🌲 Обратно в лес'},
+          {to:'forest3',x:3044,y:650,label:'🌲🌲 В чащу леса'}],
+ forest3:[{to:'forest2',x:156,y:980,label:'🌲 Обратно из чащи'}],
  cave:[{to:'forest',x:156,y:800,label:'🌲 В лес'},
        {to:'dungeon1',x:3044,y:800,label:'🏰 В подземелье'}],
  dungeon1:[{to:'cave',x:156,y:940,label:'⬆ Наверх в пещеру'},
@@ -1045,8 +1045,8 @@ const MAP_EXITS={
 // purpose still takes you back. Same table on the server.
 const ENTRANCE_SPAWNS={
  forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]},
- forest2:{forest:[296,800],forest3:[3004,660]},
- forest3:{forest2:[296,800]},
+ forest2:{forest:[296,650],forest3:[3004,650]},
+ forest3:{forest2:[296,980]},
  cave:{forest:[296,800],dungeon1:[3004,660]},
  dungeon1:{cave:[296,940],dungeon2:[2904,940]},
  dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]},
@@ -1081,10 +1081,14 @@ function dungeonCollide(){
 // creatures and resources end up inside a pond or a tree.
 const MAP_OBSTACLES={
  forest:[[2100,1380,400,300],[700,120,270,140],[1250,90,210,120],[1850,120,230,140],[2500,190,340,200],[930,390,300,190],[860,710,230,240],[1890,790,230,170],[2180,390,260,170],[2800,920,220,200],[150,1030,240,190],[320,1410,320,220],[1280,1350,300,260],[2820,1480,300,180],[100,170,220,180]],
+ // deeper forest has its own winding path and no pond; the thicket
+ // is darker still, with its own low path and denser crowns
+ forest2:[[420,180,260,150],[1050,180,300,160],[1750,170,280,150],[2450,200,320,170],[3050,180,240,150],[250,1250,280,180],[900,1400,320,170],[1550,1280,280,180],[2200,1380,330,180],[2900,1300,300,190],[650,1050,220,140],[2050,1020,230,150],[1350,330,210,130],[2750,980,210,140]],
+ forest3:[[350,220,300,180],[950,180,330,190],[1600,240,340,200],[2250,190,330,190],[2900,250,300,180],[600,620,240,150],[1250,560,260,150],[1950,620,250,150],[2600,560,240,150],[300,1420,300,160],[1000,1480,330,150],[1750,1450,320,160],[2450,1480,330,150],[3050,1400,260,160],[1550,820,220,130]],
  cave:[[350,180,360,220],[1500,110,500,170],[60,1120,190,240],[950,560,380,300],[1560,1080,220,240],[2250,430,360,300],[3150,1150,200,260],[700,1450,500,220],[1900,1500,550,200],[2700,1420,420,220],[980,980,220,130],[2300,930,220,140],[340,330,90,130],[620,700,80,120],[2850,760,100,170],[2950,1020,110,180]],
  sky:[[940,620,150,150],[1080,760,170,170],[1360,560,180,180],[1440,700,130,130],[1420,900,160,160],[1200,1080,190,190],[2780,660,180,180],[2720,1020,200,200],[760,820,130,130],[720,980,90,130],[820,1280,100,150],[1050,1320,130,170],[1520,940,100,140]]};
 function mapObstacles(locId){
-  if(locId==='forest'||locId==='forest2'||locId==='forest3')return MAP_OBSTACLES.forest;
+  if(locId==='forest'||locId==='forest2'||locId==='forest3')return MAP_OBSTACLES[locId];
   if(locId==='cave')return MAP_OBSTACLES.cave; // dungeon floors keep their stone labyrinth walls
   if(locId==='sky')return MAP_OBSTACLES.sky;
   return [];}
@@ -1097,7 +1101,8 @@ function inMapObstacle(locId,x,y,pad){pad=pad||0;
 // behind it. Only the trunk/base is solid; the crown you can go
 // behind. The pond and the cave pools stay solid all the way.
 function obstacleKind(locId,i){
-  if(locId==='forest'||locId==='forest2'||locId==='forest3')return i===0?'pond':'tree';
+  if(locId==='forest')return i===0?'pond':'tree';
+  if(locId==='forest2'||locId==='forest3')return 'tree'; // no pond deeper in
   if(locId==='cave')return (i===10||i===11)?'pool':(i>=12?'crystal':'rock');
   if(locId==='sky')return (i===5||i===12)?'crystal':'sakura';
   return 'rock';}
@@ -1126,31 +1131,33 @@ function mapProps(locId){
   mapObstacles(locId).forEach((o,i)=>{
     const kind=obstacleKind(locId,i);
     if(kind==='pond'||kind==='pool')return; // water is on the ground picture
-    const sprite=kind==='tree'?'map-tree-'+(1+i%5):kind==='sakura'?'map-sakura-'+(1+i%3):
+    const sprite=kind==='tree'||kind==='sakura'?'map-tree-'+(1+(i+(locId==='forest3'?2:locId==='forest2'?1:0))%6):
       kind==='crystal'?(locId==='sky'?'map-crystal-sky':'map-crystal-'+(1+i%2)):'map-rock-'+(1+i%3);
-    const w=o[2]*(kind==='tree'?2.6:kind==='sakura'?2.5:kind==='crystal'?2.3:2.2);
-    const h=w*(kind==='tree'?0.62:kind==='sakura'?0.80:kind==='crystal'?1.02:0.66);
-    props.push({x:o[0],baseY:o[1]+o[3]*1.05,w,h,sprite,kind});});
+    const w=o[2]*(kind==='tree'||kind==='sakura'?1.6:kind==='crystal'?2.3:2.2);
+    const h=w*(kind==='tree'||kind==='sakura'?0.84:kind==='crystal'?1.02:0.66); // crowns from above, only slightly from the side
+    props.push({x:o[0],baseY:o[1]+o[3]*0.95,w,h,sprite,kind});});
   return props;}
-function drawMapProp(c,pr,t,entities){
+function propCovers(pr,x,y){ // is a figure hidden behind this crown/rock from my point of view?
+  const dx=(x-pr.x)/(pr.w*0.46),dy=(y-(pr.baseY-pr.h*0.42))/(pr.h*0.52);
+  return y<pr.baseY+8&&dx*dx+dy*dy<1;}
+function hiddenBehindProp(x,y){return mapProps(loc).some(pr=>propCovers(pr,x,y));}
+function drawMapProp(c,pr,t){
   const im=loadSprite(pr.sprite);if(!spriteReady(im))return;
-  // somebody behind the crown/rock: it turns translucent so the
-  // rider or creature stays visible behind the tree
-  const behind=entities.some(e=>e.y<pr.baseY&&e.y>pr.baseY-pr.h&&Math.abs(e.x-pr.x)<pr.w/2);
+  // A crown fades ONLY when I myself am behind it, and only on my
+  // own screen. A creature or another rider behind a tree stays
+  // hidden: the tree keeps its full colour and covers them.
+  const meBehind=propCovers(pr,pos.x,pos.y+30);
   c.save();
-  c.fillStyle='#46365330';c.beginPath();c.ellipse(pr.x,pr.baseY+6,pr.w*0.34,20,0,0,7);c.fill(); // shadow at the base
-  if(pr.kind==='tree'||pr.kind==='sakura'){ // a little trunk: view from above, slightly from the side
-    c.fillStyle='#8a6a4a';rr(c,pr.x-13,pr.baseY-pr.h*0.30,26,pr.h*0.30,9);c.fill();
-    c.fillStyle='#75563a';rr(c,pr.x+2,pr.baseY-pr.h*0.30,11,pr.h*0.30,6);c.fill();}
-  c.globalAlpha=behind?0.42:1; // translucent behind the tree
-  if(loc==='forest2')c.filter='brightness(.90)';
-  else if(loc==='forest3')c.filter='brightness(.78) saturate(1.08)';
+  c.fillStyle='#46365326';c.beginPath();c.ellipse(pr.x,pr.baseY+8,pr.w*0.30,17,0,0,7);c.fill(); // soft shadow at the base
+  c.globalAlpha=meBehind?0.42:1; // translucent only behind my own tree
+  if(pr.kind==='sakura')c.filter='hue-rotate(105deg) saturate(1.25) brightness(1.12)';
+  else if(loc==='forest2')c.filter='brightness(.94)';
+  else if(loc==='forest3')c.filter='brightness(.80) saturate(1.10)';
   else if(isDungeonLoc(loc))c.filter='brightness(.72) saturate(.85)';
   else if(loc==='cave')c.filter='brightness(.92)';
-  const sway=(pr.kind==='tree'||pr.kind==='sakura')?Math.sin(t*1.1+pr.x*0.01)*0.012:0; // crowns breathe in the wind
+  const sway=(pr.kind==='tree'||pr.kind==='sakura')?Math.sin(t*1.1+pr.x*0.01)*0.008:0; // crowns breathe in the wind
   c.translate(pr.x,pr.baseY);c.rotate(sway);
-  const lift=(pr.kind==='tree'||pr.kind==='sakura')?pr.h*0.14:0;
-  c.drawImage(im,-pr.w/2,-pr.h-lift,pr.w,pr.h);
+  c.drawImage(im,-pr.w/2,-pr.h,pr.w,pr.h); // crown picture itself, no code-drawn stick trunk
   c.restore();}
 const EXIT_R=64;
 let exitArmed=false,exitBlocked=null; // armed once you have stepped clear of exits after arriving
@@ -1271,9 +1278,9 @@ function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
 // ---------- generated picture sprites (pastel anime textures) ----------
 const SPRITES={};
-function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=batch17';SPRITES[name]=im;}return SPRITES[name];}
-['mage','battle-bg','room','ui-texture','map-forest-ground','map-cave-ground','map-sky-ground'].forEach(loadSprite);
-['map-tree-1','map-tree-2','map-tree-3','map-tree-4','map-tree-5','map-rock-1','map-rock-2','map-rock-3','map-crystal-1','map-crystal-2','map-sakura-1','map-sakura-2','map-sakura-3','map-crystal-sky'].forEach(loadSprite); // second layer: trees, rocks, crystals, sakuras are picture files
+function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=batch18';SPRITES[name]=im;}return SPRITES[name];}
+['mage','battle-bg','room','ui-texture','map-forest-ground','map-forest-deep-ground','map-forest-thicket-ground','map-cave-ground','map-sky-ground'].forEach(loadSprite);
+['map-tree-1','map-tree-2','map-tree-3','map-tree-4','map-tree-5','map-tree-6','map-rock-1','map-rock-2','map-rock-3','map-crystal-1','map-crystal-2','map-sakura-1','map-sakura-2','map-sakura-3','map-crystal-sky'].forEach(loadSprite); // second layer: trees, rocks, crystals, sakuras are picture files
 DRAGONS.forEach(d=>loadSprite('dragon-'+d.id));
 Object.keys(MOBS).forEach(m=>loadSprite('mob-'+m));
 ['girl','boy'].forEach(g=>{for(let i=0;i<4;i++)loadSprite('rider-'+g+'-'+i);});
@@ -1747,14 +1754,14 @@ function bagEntries(){
    ['rareHerb','🌿','Редкие травы','растут только в чаще леса, лекарь их очень ждёт','item-rare-herb'],
    ['parcel','🎁','Свёрток из лавки с едой','В лавке с едой передали его для мага: отнеси домой и сдай через шар','item-parcel']];
   stack.forEach(a=>{if(S[a[0]]>0)out.push({key:a[0],ico:a[1],name:a[2],count:S[a[0]],desc:a[3],
-    img:'assets/'+a[4]+'.webp?v=batch17',
+    img:'assets/'+a[4]+'.webp?v=batch18',
     weight:Math.round(S[a[0]]*ITEM_WEIGHTS[a[0]]*10)/10,
     actionLabel:a[0]==='meat'?'Покормить дракона':null,
     action:a[0]==='meat'?()=>feedDragonFromBag():null});});
   if(S.healthJar>0)out.push({key:'healthJar',ico:'❤️',img:'assets/health-jar.webp',name:'Банка здоровья',count:S.healthJar,
     desc:'лечит тебя или дракона полностью',weight:Math.round(S.healthJar*ITEM_WEIGHTS.healthJar*10)/10,
     actionLabel:'Использовать',action:()=>$('healOverlay').classList.remove('hidden')});
-  if(S.apple>0)out.push({key:'apple',ico:'🍎',img:'assets/item-apple.webp?v=batch17',name:S.apple===1?'Яблоко':'Яблоки',count:S.apple,desc:'съесть для сил',
+  if(S.apple>0)out.push({key:'apple',ico:'🍎',img:'assets/item-apple.webp?v=batch18',name:S.apple===1?'Яблоко':'Яблоки',count:S.apple,desc:'съесть для сил',
     weight:Math.round(S.apple*ITEM_WEIGHTS.apple*10)/10,actionLabel:'Съесть',action:()=>{
       if(battle){toast('🍎 В бою яблоко не съесть.');return;}
       if(S.hp>=maxHp()){toast('🍎 Здоровье полное, яблоко подождёт в сумке.');return;}
@@ -1763,21 +1770,21 @@ function bagEntries(){
   // take it off there and it comes back into the bag
   GEAR_CATALOG.forEach(g=>{if(!S.gearOwned[g.id])return;
     if(S.equipped[g.slot]===g.id)return; // worn: not in the bag
-    out.push({key:'gear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch17',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,level:g.level,
+    out.push({key:'gear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch18',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,level:g.level,
       dur:gearDur(g.id),slot:g.slot,
       weight:g.weight,actionLabel:'Надеть',
       action:()=>equipGear(g.id)});});
-  if(S.swordOwned&&!S.sword)out.push({key:'sword',ico:'🗡',img:'assets/item-sword.webp?v=batch17',name:'Меч всадника'+(swordPlus()?' +'+swordPlus():''),count:1,desc:'удары мечом сильнее кулака',
+  if(S.swordOwned&&!S.sword)out.push({key:'sword',ico:'🗡',img:'assets/item-sword.webp?v=batch18',name:'Меч всадника'+(swordPlus()?' +'+swordPlus():''),count:1,desc:'удары мечом сильнее кулака',
     plus:swordPlus(),dur:swordDur(),
     weight:1.8,actionLabel:'Надеть',
     action:()=>{S.sword=true;toast('🗡 Меч всадника — Предмет надет.');save();refresh();}});
   const dgInfo={'нагрудник':['🛡','дракону спокойнее в бою, удары по нему слабее',3.2,'item-dragon-breastplate'],
     'седло':['🪶','летать на утёс легче, дорога с драконом короче',4.5,'item-saddle']};
   Object.keys(S.dragonGearOwned).forEach(k=>{if(!S.dragonGearOwned[k]||S.dragonGear[k])return;const info=dgInfo[k]||['🐉',k,1];
-    out.push({key:'dg:'+k,ico:info[0],img:info[3]?'assets/'+info[3]+'.webp?v=batch17':null,name:k[0].toUpperCase()+k.slice(1),count:1,desc:info[1],bonus:info[1],
+    out.push({key:'dg:'+k,ico:info[0],img:info[3]?'assets/'+info[3]+'.webp?v=batch18':null,name:k[0].toUpperCase()+k.slice(1),count:1,desc:info[1],bonus:info[1],
       weight:info[2],actionLabel:'Надеть',
       action:()=>{S.dragonGear[k]=true;toast(info[0]+' '+k+' — Предмет надет.');save();refresh();}});});
-  S.bagShields.forEach((sh,idx)=>out.push({key:'shield:'+idx,ico:'🛡️',img:'assets/item-shield'+sh.tier+'.webp?v=batch17',name:shieldLabel(sh),count:1,
+  S.bagShields.forEach((sh,idx)=>out.push({key:'shield:'+idx,ico:'🛡️',img:'assets/item-shield'+sh.tier+'.webp?v=batch18',name:shieldLabel(sh),count:1,
     desc:SHIELDS[sh.tier].bonus,bonus:SHIELDS[sh.tier].bonus,dur:sh.dur==null?100:sh.dur,weight:2.4,actionLabel:'Надеть',action:()=>equipShield(idx)}));
   S.bagRings.forEach((r,idx)=>out.push({key:'ring:'+idx,ico:'💍'+RINGS[r.kind].gem,img:ringImg(r.kind),name:ringLabel(r),count:1,
     desc:RINGS[r.kind].bonus,bonus:RINGS[r.kind].bonus,weight:0.05,actionLabel:'Надеть',action:()=>equipRing(idx)}));
@@ -1948,13 +1955,13 @@ function dropItemLabel(item){
 }
 function dropItemImg(item){
   if(!item)return null;
-  if(item.kind==='stack')return item.stack==='healthJar'?'assets/health-jar.webp?v=batch17':
-    'assets/item-'+({meat:'meat',eggs:'egg',herb:'herb',mushroom:'mushroom',flower:'flower',crystal:'crystal',apple:'apple',ratTail:'rat-tail',claw:'claw',boarTusk:'boar-tusk',wolfFang:'wolf-fang',rareHerb:'rare-herb',parcel:'parcel'}[item.stack])+'.webp?v=batch17';
-  if(item.kind==='gear')return'assets/item-'+item.gear+'.webp?v=batch17';
-  if(item.kind==='sword')return'assets/item-sword.webp?v=batch17';
-  if(item.kind==='shield')return'assets/item-shield'+item.shield.tier+'.webp?v=batch17';
+  if(item.kind==='stack')return item.stack==='healthJar'?'assets/health-jar.webp?v=batch18':
+    'assets/item-'+({meat:'meat',eggs:'egg',herb:'herb',mushroom:'mushroom',flower:'flower',crystal:'crystal',apple:'apple',ratTail:'rat-tail',claw:'claw',boarTusk:'boar-tusk',wolfFang:'wolf-fang',rareHerb:'rare-herb',parcel:'parcel'}[item.stack])+'.webp?v=batch18';
+  if(item.kind==='gear')return'assets/item-'+item.gear+'.webp?v=batch18';
+  if(item.kind==='sword')return'assets/item-sword.webp?v=batch18';
+  if(item.kind==='shield')return'assets/item-shield'+item.shield.tier+'.webp?v=batch18';
   if(item.kind==='ring')return ringImg(item.ring.kind);
-  if(item.kind==='dragonGear')return'assets/item-'+(item.dragonGear==='седло'?'saddle':'dragon-breastplate')+'.webp?v=batch17';
+  if(item.kind==='dragonGear')return'assets/item-'+(item.dragonGear==='седло'?'saddle':'dragon-breastplate')+'.webp?v=batch18';
   return null;
 }
 function dropItemWeight(item){
@@ -2011,7 +2018,7 @@ const HOTSPOTS={
        ['🏠 Твой дом',13,96,()=>goLoc('room')]], // under the healer, bottom-left on the picture
  market:[['🏘 В город',50,10,()=>goLoc('city')],['🗡 Оружейник',14,94,()=>openShop('smith')],['🛡 Лавка брони',38,91,()=>openShop('armor')],['🍖 Лавка с едой',62,91,()=>openShop('food')],['🐉 Лавка для дракона',86,94,()=>openShop('dragonGear')]],
  forest:[['🏘 В город',12,92,()=>goLoc('city')],['🌲 Глубже в лес',50,38,()=>goLoc('forest2')],['🕳 Пещера',82,42,()=>goLoc('cave')]],
- forest2:[['🌲🌲 В чащу леса',56,40,()=>goLoc('forest3')]],
+ forest2:[['🌲 Обратно в лес',14,88,()=>goLoc('forest')],['🌲🌲 В чащу леса',56,40,()=>goLoc('forest3')]],
  forest3:[['🌲 Обратно из чащи',24,42,()=>goLoc('forest2')]],
  cave:[['🏰 В подземелье',72,52,()=>goLoc('dungeon1')],['🌑 Осмотреться',40,62,()=>explore()]],
  dungeon1:[['⬇ Лестница вниз',78,52,()=>goLoc('dungeon2')]],
@@ -2115,8 +2122,8 @@ function arriveLoc(id,from,keepPos){
   if(id!=='room'&&id!=='yard'&&S.dragon.accompany&&dragonHungerGraceExpired()){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Дракон совсем проголодался и улетел домой спать. Покорми его мясом.');}
   loc=id;S.loc=id;pruneAmbientLines();pos=(keepPos&&isFinite(keepPos.x)&&isFinite(keepPos.y))?{x:clamp(keepPos.x,24,WORLD_W-24),y:clamp(keepPos.y,32,WORLD_H-24)}:entranceSpawn(id,from); // reload/reconnect: stay on your spotmapCam.snap=true;target=null;pendingAttack=null;pendingGather=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;
   const baseFilter=LOCS[id].filter||(LOCS[id].dark?'brightness(.55) saturate(.8)':'');
-  $('sceneImg').src=LOCS[id].img+'?v=batch17';$('sceneImg').style.filter=baseFilter;$('sceneImg').style.objectPosition=LOCS[id].pos||'50% 50%';
-  $('sceneBackdrop').src=LOCS[id].img+'?v=batch17';
+  $('sceneImg').src=LOCS[id].img+'?v=batch18';$('sceneImg').style.filter=baseFilter;$('sceneImg').style.objectPosition=LOCS[id].pos||'50% 50%';
+  $('sceneBackdrop').src=LOCS[id].img+'?v=batch18';
   $('sceneBackdrop').style.filter=(baseFilter?baseFilter+' ':'')+'blur(18px) saturate(1.05) brightness(.94)';
   $('locTitle').textContent=LOCS[id].name;
   $('mapCard').classList.toggle('hidden',!!LOCS[id].safe);
@@ -2204,7 +2211,7 @@ function openColdBox(){
   $('shopTitle').textContent='❄️ Холодный магический шкафчик';
   const box=$('shopItems');box.innerHTML='';
   const info=document.createElement('div');
-  info.innerHTML='<img src="assets/cold-box.webp?v=batch17" alt="Холодный магический шкафчик" style="width:190px;max-width:70%;display:block;margin:4px auto">'+
+  info.innerHTML='<img src="assets/cold-box.webp?v=batch18" alt="Холодный магический шкафчик" style="width:190px;max-width:70%;display:block;margin:4px auto">'+
     '<p><b>🍖 В шкафчике мяса: '+S.coldBoxMeat+' / '+COLD_BOX_MAX+'</b> · в сумке мяса: '+S.meat+'</p>'+
     '<p class="small">Кусок мяса весит '+ITEM_WEIGHTS.meat+' кг, сумка держит '+BAG_LIMIT_KG+' кг. Влезает кусков: '+COLD_BOX_MAX+'.</p>';
   box.appendChild(info);
@@ -2394,25 +2401,25 @@ function openShop(kind){
   if(kind==='smith'){
     addBuy('sword','🗡','Меч всадника',80,1.8,'удары мечом сильнее кулака',
       ()=>{S.swordOwned=true;S.sword=true;S.swordDur=100;toast('🗡 Меч твой. В бою кнопка меча бьёт сильнее кулака.');questProgress('sword',1);},
-      S.swordOwned,'assets/item-sword.webp?v=batch17',1,null,{plus:swordPlus(),dur:S.swordOwned?swordDur():null});
+      S.swordOwned,'assets/item-sword.webp?v=batch18',1,null,{plus:swordPlus(),dur:S.swordOwned?swordDur():null});
     // no whetstone any more: the smith repairs the sword and sharpens
     // it up to +3, and sharpening costs good money
     const rc=swordRepairCost();
     addBuy('swordRepair','🔨','Починить меч',rc||1,0,'оружейник починит меч до полной прочности',
       ()=>{S.swordDur=100;toast('🔨 Меч починен: прочность полная.');},
-      !S.swordOwned||rc===0,'assets/item-sword.webp?v=batch17',null,'Починить',{dur:S.swordOwned?swordDur():null});
+      !S.swordOwned||rc===0,'assets/item-sword.webp?v=batch18',null,'Починить',{dur:S.swordOwned?swordDur():null});
     const plus=swordPlus();
     addBuy('swordSharpen','✨','Наточить меч'+(plus<3?' до +'+(plus+1):' +3'),
       plus<3?SHARPEN_COSTS[plus]:1,0,'меч станет острее, удары сильнее',
       ()=>{S.swordPlus=plus+1;toast('✨ Меч наточен до +'+S.swordPlus+'.');},
-      !S.swordOwned||plus>=3,'assets/item-sword.webp?v=batch17',null,'Наточить',{plus});
+      !S.swordOwned||plus>=3,'assets/item-sword.webp?v=batch18',null,'Наточить',{plus});
   }
   if(kind==='armor'){
     GEAR_CATALOG.forEach(g=>addBuy('gear:'+g.id,g.ico,g.name,g.price,g.weight,g.bonus,
       ()=>{S.gearOwned[g.id]=true;
         if(S.level>=g.level&&!S.equipped[g.slot]){S.equipped[g.slot]=g.id;ensureGear();toast(g.ico+' '+g.name+' — Предмет надет.');}
         else toast(g.ico+' '+g.name+' в сумке. Надеть можно из сумки'+(S.level<g.level?', нужен уровень '+g.level:'')+'.');
-        questProgress('armor',1);},S.gearOwned[g.id],'assets/item-'+g.id+'.webp?v=batch17',g.level,null,
+        questProgress('armor',1);},S.gearOwned[g.id],'assets/item-'+g.id+'.webp?v=batch18',g.level,null,
         {dur:S.gearOwned[g.id]?gearDur(g.id):null}));
     ensureShield();
     addBuy('shield2','🛡️','Крепкий щит',60,2.4,'броня заметно растёт, поднятый щит чаще отбивает удар совсем',()=>{
@@ -2420,37 +2427,37 @@ function openShop(kind){
       if(!S.shield){S.shield=sh;toast('🛡️ Крепкий щит надет: броня выросла, в бою щит виден на руке.');}
       else{S.bagShields.push(sh);toast('🛡️ Крепкий щит в сумке, надень его оттуда.');}
       questProgress('armor',1);
-    },(S.shield&&S.shield.tier>=2)||S.bagShields.some(sh=>sh.tier>=2),'assets/item-shield2.webp?v=batch17',2);
+    },(S.shield&&S.shield.tier>=2)||S.bagShields.some(sh=>sh.tier>=2),'assets/item-shield2.webp?v=batch18',2);
     const arc=armorRepairCost();
     addBuy('armorRepair','🔨','Починить броню',arc||1,0,'починить всю надетую броню и щит',
       ()=>{Object.values(S.equipped).forEach(id=>S.gearDur[id]=100);
         if(S.shield)S.shield.dur=100;toast('🔨 Броня починена: прочность полная.');},
-      arc===0,'assets/item-armor2.webp?v=batch17',null,'Починить');
+      arc===0,'assets/item-armor2.webp?v=batch18',null,'Починить');
   }
   if(kind==='healer'){
     addBuy('healthJar','❤️','Банка здоровья',30,ITEM_WEIGHTS.healthJar,'лечит тебя или дракона полностью',
-      qty=>{S.healthJar+=qty;toast('Банка здоровья в сумке. Используй её оттуда и выбери, кого лечить.');},false,'assets/health-jar.webp?v=batch17',null,null,
+      qty=>{S.healthJar+=qty;toast('Банка здоровья в сумке. Используй её оттуда и выбери, кого лечить.');},false,'assets/health-jar.webp?v=batch18',null,null,
       {qtyMax:Math.max(0,Math.min(20,Math.floor(S.coins/30),Math.floor((BAG_LIMIT_KG-bagWeight())/ITEM_WEIGHTS.healthJar)))});
   }
   if(kind==='food'){
     addBuy('meat1','🍖','Мясо для дракона',28,ITEM_WEIGHTS.meat,'сытость дракона, кормить из миски дома',
-      qty=>{S.meat+=qty;toast('🍖 Мясо дорогое, дракон ест очень хорошо.');},false,'assets/item-meat.webp?v=batch17',null,null,
+      qty=>{S.meat+=qty;toast('🍖 Мясо дорогое, дракон ест очень хорошо.');},false,'assets/item-meat.webp?v=batch18',null,null,
       {qtyMax:Math.max(0,Math.min(50,Math.floor(S.coins/28),Math.floor((BAG_LIMIT_KG-bagWeight())/ITEM_WEIGHTS.meat)))});
     ensureYard();
     addBuy('chicken','🐔','Курочка для заднего двора',60,0,'живёт во дворе и несёт яйца, но редко; во дворе помещается шесть курочек',
       qty=>{if((S.chickens||0)>=CHICKENS_MAX){toast('🐔 Больше шести курочек во дворе не помещается.');return;}S.chickens=Math.min(CHICKENS_MAX,(S.chickens||0)+qty);toast('🐔 Курочка теперь живёт на заднем дворе и будет нести яйца.');},
-      (S.chickens||0)>=CHICKENS_MAX,'assets/chicken-brown.webp?v=batch17',null,null,
+      (S.chickens||0)>=CHICKENS_MAX,'assets/chicken-brown.webp?v=batch18',null,null,
       {qtyMax:Math.max(0,Math.min(CHICKENS_MAX-(S.chickens||0),Math.floor(S.coins/60)))});
   }
   if(kind==='dragonGear'){
     addBuy('dg:нагрудник','🛡','Лёгкий нагрудник дракона',90,3.2,'нагрудник именно для дракона: ему спокойнее в бою, удары по нему слабее',
       ()=>{S.dragonGearOwned['нагрудник']=true;S.dragonGear['нагрудник']=true;toast('🛡 Дракону спокойнее в бою.');},
-      S.dragonGearOwned['нагрудник'],'assets/item-dragon-breastplate.webp?v=batch17',2);
+      S.dragonGearOwned['нагрудник'],'assets/item-dragon-breastplate.webp?v=batch18',2);
     // the saddle appears only when the dragon is big enough to ride:
     // dragon level 10, not sold a moment earlier
     if(S.dragon.level>=10)addBuy('dg:седло','🪶','Удобное седло',110,4.5,'седло для дракона десятого уровня: можно садиться на дракона',
       ()=>{S.dragonGearOwned['седло']=true;S.dragonGear['седло']=true;toast('🪶 Теперь можно садиться на дракона.');},
-      S.dragonGearOwned['седло'],'assets/item-saddle.webp?v=batch17',10);
+      S.dragonGearOwned['седло'],'assets/item-saddle.webp?v=batch18',10);
   }
   // your bag under the seller: what this seller buys from you.
   // Crystals are sold at the dragon shop, not at the food stall.
@@ -2463,7 +2470,7 @@ function openShop(kind){
   }[kind]||[];
   const sellImg={meat:'item-meat',eggs:'item-egg',apple:'item-apple',herb:'item-herb',mushroom:'item-mushroom',flower:'item-flower',crystal:'item-crystal'};
   const sell=sellDefs.filter(d=>S[d[0]]>0).map(d=>({key:'sell:'+d[0],ico:d[1],name:d[0]==='apple'&&S.apple===1?'Яблоко':d[2],count:S[d[0]],
-    img:'assets/'+sellImg[d[0]]+'.webp?v=batch17',
+    img:'assets/'+sellImg[d[0]]+'.webp?v=batch18',
     price:d[3],weight:Math.round(S[d[0]]*ITEM_WEIGHTS[d[0]]*10)/10,
     desc:d[0]==='crystal'?'продать в лавке для дракона':'продать на рынке',sellKey:d[0]}));
   // rings from the bag are sold at the dragon shop, dearer by quality;
@@ -2474,7 +2481,7 @@ function openShop(kind){
   // unequipped armour can be sold back at the armour stall
   if(kind==='armor')GEAR_CATALOG.forEach(g=>{
     if(S.gearOwned[g.id]&&S.equipped[g.slot]!==g.id)
-      sell.push({key:'sellGear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch17',name:g.name,count:1,price:Math.round(g.price/2),
+      sell.push({key:'sellGear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch18',name:g.name,count:1,price:Math.round(g.price/2),
         weight:g.weight,desc:g.bonus,level:g.level,dur:gearDur(g.id),sellGear:g.id});});
 
   function doBuy(it,q){
@@ -2922,7 +2929,7 @@ function renderProfile(p,offline){
   const def=dragonDefOf(p);
   $('profileTitle').textContent='🧑 '+p.nick+' · ур. '+(p.level||1)+(p.id===myId?' (ты)':'');
   const img=$('profileDragonImg');
-  img.src='assets/dragon-'+def.id+'.webp?v=batch17';img.alt=def.name+' дракон всадника '+p.nick;
+  img.src='assets/dragon-'+def.id+'.webp?v=batch18';img.alt=def.name+' дракон всадника '+p.nick;
   $('profileText').innerHTML=
     '<p class="profileLine"><b>Уровень всадника:</b> '+(p.level||1)+'<br>'+
     '<b>Сейчас:</b> '+(offline?'вышел из игры':esc(LOCS[p.loc]?LOCS[p.loc].name:'где-то в пути'))+'</p>'+
@@ -3400,22 +3407,22 @@ function showCharItem(slot){
   if(!S)return;ensureGear();ensureRings();ensureShield();
   const box=$('charItemDetail');if(!box)return;
   let it=null;
-  if(slot==='sword'&&S.swordOwned)it={ico:'🗡',img:'assets/item-sword.webp?v=batch17',
+  if(slot==='sword'&&S.swordOwned)it={ico:'🗡',img:'assets/item-sword.webp?v=batch18',
     name:'Меч всадника'+(swordPlus()?' +'+swordPlus():''),count:1,desc:'удары мечом сильнее кулака',
     plus:swordPlus(),dur:swordDur(),weight:S.sword?0:1.8,equipped:!!S.sword,
     actionLabel:S.sword?'Снять':'Надеть',
     action:()=>{S.sword=!S.sword;toast(S.sword?'🗡 Меч всадника — Предмет надет.':'🗡 Меч всадника — Предмет снят в сумку.');save();refresh();showCharItem('sword');}};
-  else if(slot==='shield'&&S.shield)it={ico:'🛡️',img:'assets/item-shield'+S.shield.tier+'.webp?v=batch17',
+  else if(slot==='shield'&&S.shield)it={ico:'🛡️',img:'assets/item-shield'+S.shield.tier+'.webp?v=batch18',
     name:shieldLabel(S.shield),count:1,desc:SHIELDS[S.shield.tier].bonus,bonus:SHIELDS[S.shield.tier].bonus,
     dur:S.shield.dur==null?100:S.shield.dur,weight:0,equipped:true,actionLabel:'Снять',
     action:()=>{unequipShield();showCharItem('shield');}};
   else if(S.equipped[slot]){const g=GEAR_BY_ID[S.equipped[slot]];
-    it={ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch17',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,
+    it={ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch18',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,
       level:g.level,dur:gearDur(g.id),weight:0,equipped:true,actionLabel:'Снять',
       action:()=>{unequipGear(slot);showCharItem(slot);}};}
   else{const owned=GEAR_CATALOG.filter(g=>g.slot===slot&&S.gearOwned[g.id])
       .sort((a,b)=>b.tier-a.tier)[0];
-    if(owned)it={ico:owned.ico,img:'assets/item-'+owned.id+'.webp?v=batch17',name:owned.name,count:1,
+    if(owned)it={ico:owned.ico,img:'assets/item-'+owned.id+'.webp?v=batch18',name:owned.name,count:1,
       desc:owned.bonus,bonus:owned.bonus,level:owned.level,dur:gearDur(owned.id),weight:owned.weight,
       actionLabel:'Надеть',action:()=>{equipGear(owned.id);showCharItem(slot);}};}
   box.innerHTML=it?itemDetailHTML(it):
@@ -3437,7 +3444,7 @@ function showCharItem(slot){
         const act=$('bagItemAction');if(act)act.onclick=()=>{unequipRing(i);$('charItemDetail').innerHTML='';};}}
   });})();
 // ---------- interactive map: picture background + organic shapes ----------
-const MAP_BG={forest:'map-forest-ground',forest2:'map-forest-ground',forest3:'map-forest-ground',cave:'map-cave-ground',dungeon1:'map-cave-ground',dungeon2:'map-cave-ground',dungeon3:'map-cave-ground',sky:'map-sky-ground'}; // ground only, no trees baked in: trees are the second layer
+const MAP_BG={forest:'map-forest-ground',forest2:'map-forest-deep-ground',forest3:'map-forest-thicket-ground',cave:'map-cave-ground',dungeon1:'map-cave-ground',dungeon2:'map-cave-ground',dungeon3:'map-cave-ground',sky:'map-sky-ground'}; // ground only, no trees baked in: trees are the second layer
 const mapStaticCache={};
 function seeded(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
 function blobPath(c,x,y,rx,ry,seed,wob){
@@ -3473,8 +3480,8 @@ function mapStatic(locId){
   const g=c.createLinearGradient(0,0,800,400);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);
   c.fillStyle=g;c.fillRect(0,0,800,400);
   if(ready)c.drawImage(bg,0,0,800,400);
-  if(locId==='forest2'||locId==='forest3'){ // deeper forest: darker, denser
-    c.fillStyle=locId==='forest3'?'#1d3a2680':'#2e523866';c.fillRect(0,0,800,400);}
+  // forest2/forest3 have their own ground pictures (own paths, no
+  // pond, darker moss) — no dark wash over the same forest any more
   if(isDungeonLoc(locId)){c.fillStyle='#241e3d99';c.fillRect(0,0,800,400);}
   // soft light + vignette so sprites sit in the picture
   const v=c.createRadialGradient(400,190,180,400,200,560);
@@ -3700,6 +3707,7 @@ roomRes.forEach((r,idx)=>{
     // or any ring while you yourself fight, never burns red with no
     // countdown behind it
     if(battle||m.inBattle)return;
+    if(hiddenBehindProp(m.x,m.y)&&Math.hypot(m.x-pos.x,m.y-pos.y)>=aggroR())return; // hidden behind a tree: no ring giving it away
     const R=aggroR();
     // the ring is around whichever rider the creature is about to
     // attack — you or a neighbour on the same shared map
@@ -3739,10 +3747,7 @@ roomRes.forEach((r,idx)=>{
   // walking behind a tree really puts you behind it (and it turns
   // translucent), walking in front puts you in front of it
   const depthQueue=[];
-  const mapEntities=[{x:pos.x,y:pos.y},
-    ...roomPlayers.filter(p=>p.id!==myId).map(p=>({x:p.x,y:p.y})),
-    ...roomMobs.map(m=>({x:m.x,y:m.y}))];
-  mapProps(loc).forEach(pr=>depthQueue.push({y:pr.baseY,draw:()=>drawMapProp(c,pr,t,mapEntities)}));
+  mapProps(loc).forEach(pr=>depthQueue.push({y:pr.baseY,draw:()=>drawMapProp(c,pr,t)}));
   roomMobs.forEach((m,idx)=>depthQueue.push({y:m.y+26,draw:()=>{
     // visible spawn effect: expanding rings and sparkles as the mob appears
     const age=m.spawnAt?Date.now()-m.spawnAt:99999;
@@ -3803,8 +3808,8 @@ roomRes.forEach((r,idx)=>{
       c.fillStyle='rgba(192,57,75,0.9)';c.beginPath();c.arc(x,y+bob,23,0,7);c.fill();
       c.strokeStyle='#ffd9a8';c.lineWidth=3;c.stroke();
       c.font='29px system-ui';c.textAlign='center';c.fillText('⚔️',x,y+bob+10);c.textAlign='left';};
-    roomMobs.forEach(m=>{if(m.inBattle)mark(m.x,m.y-96);});
-    roomPlayers.filter(pl=>pl.id!==myId&&pl.inBattle).forEach(pl=>mark(pl.x,pl.y-104));}
+    roomMobs.forEach(m=>{if(m.inBattle&&!hiddenBehindProp(m.x,m.y))mark(m.x,m.y-96);});
+    roomPlayers.filter(pl=>pl.id!==myId&&pl.inBattle&&!hiddenBehindProp(pl.x,pl.y)).forEach(pl=>mark(pl.x,pl.y-104));}
   // no signposts on the map and no code-drawn roads: the picture paths and green exit circles are enough
 }
 function updateInteractive(dt){
@@ -3883,11 +3888,11 @@ $('map').addEventListener('pointerdown',e=>{
     if(Math.hypot(chest.x-pos.x,chest.y-pos.y)<95)sendWS({t:'chest',id:chest.id});
     else{target={x:chest.x,y:chest.y+40};pendingChest=chest.id;}
     return;}
-  const mob=roomMobs.find(m=>Math.hypot(m.x-x,m.y-y)<72);
+  const mob=roomMobs.find(m=>!hiddenBehindProp(m.x,m.y)&&Math.hypot(m.x-x,m.y-y)<72); // hidden behind a tree cannot be clicked
   if(mob&&mob.inBattle){pendingAttack=null; // clicked a creature in somebody's battle
     const b=roomBattles.find(z=>(z.mobIds||[]).includes(mob.id));
     if(b)approachBattleCircle(b);return;}
-  const fighter=roomPlayers.find(p=>p.id!==myId&&p.inBattle&&Math.hypot(p.x-x,p.y-y)<72);
+  const fighter=roomPlayers.find(p=>p.id!==myId&&p.inBattle&&!hiddenBehindProp(p.x,p.y)&&Math.hypot(p.x-x,p.y-y)<72);
   if(fighter){pendingAttack=null; // clicked the fighting rider themselves
     const b=roomBattles.find(z=>(z.playerIds||[]).includes(fighter.id));
     if(b){approachBattleCircle(b);return;}}
