@@ -99,7 +99,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch13')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch14')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -667,7 +667,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch13',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch14',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -792,6 +792,41 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('map animation richer: walking dust, hopping creatures, orbiting battle swords',
     html.includes('function mapMoving')&&html.includes('dust puffs under walking feet')&&
     html.includes('swords orbit the battle circle')&&html.includes('rider mirrors and runs'));
+  ok('no code-drawn roads to exits, picture paths only, exit circles stay',
+    !html.includes('sandy trail')&&!html.includes('footprints along the trail')&&
+    html.includes('no code-drawn roads')&&html.includes('the exit circle: step in and you leave'));
+  ok('phone camera follows the rider, zoomed window, big world stays',
+    html.includes('function mapView()')&&html.includes('window.innerWidth>900')&&
+    html.includes('const w=1600,h=800')&&html.includes('smooth follow')&&
+    html.includes('clicks land in world coordinates through the phone camera')&&
+    html.includes('const WORLD_W=3200,WORLD_H=1600'));
+  { // solid picture things: pond and trees block, spawn and exits free, all exits reachable
+    const i=html.indexOf('const MAP_OBSTACLES='),j=html.indexOf('};',i);
+    const obs=eval('('+html.slice(i+20,j+1)+')');
+    const byLoc={forest:obs.forest,forest2:obs.forest,forest3:obs.forest,cave:obs.cave,sky:obs.sky};
+    const blocked=(loc,x,y,pad=24)=>byLoc[loc].some(o=>{const dx=(x-o[0])/(o[2]+pad),dy=(y-o[1])/(o[3]+pad);return dx*dx+dy*dy<1;});
+    const exits={forest:[[156,800],[3044,500],[3044,1120],[1600,156]],forest2:[[156,800],[3044,800]],
+      forest3:[[156,800]],cave:[[156,800],[3044,800]],sky:[[1600,1444]]};
+    const spawns={forest:[1600,800],forest2:[280,800],forest3:[280,800],cave:[1600,800],sky:[1600,800]};
+    let allReach=true;
+    for(const loc of Object.keys(exits)){
+      const seen=new Set(),q=[spawns[loc]],key=(x,y)=>Math.floor(x/40)+','+Math.floor(y/40);
+      seen.add(key(...spawns[loc]));
+      while(q.length){const[x,y]=q.pop();
+        for(const[dx,dy]of[[40,0],[-40,0],[0,40],[0,-40]]){const nx=x+dx,ny=y+dy;
+          if(nx<24||nx>3176||ny<32||ny>1576||seen.has(key(nx,ny))||blocked(loc,nx,ny))continue;
+          seen.add(key(nx,ny));q.push([nx,ny]);}}
+      for(const e of exits[loc]){
+        let hit=false;
+        for(const k of seen){const[cx,cy]=k.split(',').map(Number);
+          if(Math.hypot(cx*40+20-e[0],cy*40+20-e[1])<90){hit=true;break;}}
+        if(!hit)allReach=false;}}
+    ok('pond, trees, rocks and crystals are solid, spawn and exits free and reachable',
+      blocked('forest',2100,1380)&&blocked('forest',860,710)&&blocked('cave',980,980)&&
+      blocked('sky',1200,1080)&&
+      Object.keys(exits).every(loc=>!blocked(loc,...spawns[loc])&&exits[loc].every(e=>!blocked(loc,...e)))&&
+      allReach&&html.includes('function obstacleCollide()')&&html.includes('slide along the shore'));
+  }
   dropB.ws.send(JSON.stringify({t:'battleLeave'}));
   dropA.ws.close();dropB.ws.close();
   clients.forEach(c=>c.ws.close());srv.kill();

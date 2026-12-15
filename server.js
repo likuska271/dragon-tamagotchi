@@ -27,6 +27,22 @@ const WORLD_W=3200,WORLD_H=1600; // interactive map twice as big again: room to 
 const DUNGEON_WALLS=[[772,0,56,1240],[1572,360,56,1240],[2372,0,56,1240],[0,772,500,56],[1100,772,472,56],[1628,772,472,56],[2700,772,500,56],[360,240,56,360],[1160,1120,56,360],[1960,160,56,360],[2800,1120,56,360],[240,360,400,48],[1040,1240,400,48],[1840,360,400,48],[2640,1240,400,48],[1240,240,48,360],[2040,1000,48,360],[440,1120,360,48],[2400,240,360,48]];
 const isDungeon=loc=>loc&&loc.startsWith('dungeon');
 function inWall(x,y,pad){pad=pad||0;return DUNGEON_WALLS.some(w=>x>w[0]-pad&&x<w[0]+w[2]+pad&&y>w[1]-pad&&y<w[1]+w[3]+pad);}
+// Solid things on the location pictures, same ellipses as the client:
+// pond and tree crowns in the forest, rocks, pools and crystals in
+// the cave, pink trees and crystals on the sky crag. Creatures and
+// resources never spawn inside them and creatures walk around them.
+const MAP_OBSTACLES={
+ forest:[[2100,1380,400,300],[700,120,270,140],[1250,90,210,120],[1850,120,230,140],[2500,190,340,200],[930,390,300,190],[860,710,230,240],[1890,790,230,170],[2180,390,260,170],[2800,920,220,200],[150,1030,240,190],[320,1410,320,220],[1280,1350,300,260],[2820,1480,300,180],[100,170,220,180]],
+ cave:[[350,180,360,220],[1500,110,500,170],[60,1120,190,240],[950,560,380,300],[1560,1080,220,240],[2250,430,360,300],[3150,1150,200,260],[700,1450,500,220],[1900,1500,550,200],[2700,1420,420,220],[980,980,220,130],[2300,930,220,140],[340,330,90,130],[620,700,80,120],[2850,760,100,170],[2950,1020,110,180]],
+ sky:[[940,620,150,150],[1080,760,170,170],[1360,560,180,180],[1440,700,130,130],[1420,900,160,160],[1200,1080,190,190],[2780,660,180,180],[2720,1020,200,200],[760,820,130,130],[720,980,90,130],[820,1280,100,150],[1050,1320,130,170],[1520,940,100,140]]};
+function mapObstaclesSrv(locId){
+  if(locId==='forest'||locId==='forest2'||locId==='forest3')return MAP_OBSTACLES.forest;
+  if(locId==='cave')return MAP_OBSTACLES.cave; // dungeon floors keep their stone labyrinth walls
+  if(locId==='sky')return MAP_OBSTACLES.sky;
+  return [];}
+function inMapObstacle(locId,x,y,pad){pad=pad||0;
+  return mapObstaclesSrv(locId).some(o=>{const dx=(x-o[0])/(o[2]+pad),dy=(y-o[1])/(o[3]+pad);return dx*dx+dy*dy<1;});}
+
 let nextId=1,nextRoom=1;
 const clients=new Map(); // ws -> player
 // One world chat for everyone, wherever they are. Each message carries
@@ -152,8 +168,14 @@ function minDistTo(p,points){return points&&points.length?Math.min(...points.map
 // Returns null when no spot in the zone is far enough right now.
 function chooseSpawnPoint(zone,avoid,loc){
   const allowed=[];
-  for(let i=0;i<120;i++){const p=zonePoint(zone);if(isDungeon(loc)&&inWall(p.x,p.y,42))continue;const d=minDistTo(p,avoid);
+  for(let i=0;i<120;i++){const p=zonePoint(zone);if(isDungeon(loc)&&inWall(p.x,p.y,42))continue;if(inMapObstacle(loc,p.x,p.y,42))continue;const d=minDistTo(p,avoid);
     if(d>=MOB_SPAWN_MIN_DIST)allowed.push({p,d});}
+  if(!allowed.length){ // home zone is all pond / tree crowns right now:
+    // fall back to any free spot on the map, still far from riders
+    for(let i=0;i<200;i++){const p={x:60+Math.random()*3080,y:60+Math.random()*1480};
+      if(isDungeon(loc)&&inWall(p.x,p.y,42))continue;
+      if(inMapObstacle(loc,p.x,p.y,42))continue;
+      const d=minDistTo(p,avoid);if(d>=MOB_SPAWN_MIN_DIST)allowed.push({p,d});}}
   if(!allowed.length)return null;
   allowed.sort((a,b)=>a.d-b.d);
   if(Math.random()<0.15){const near=allowed.filter(a=>a.d<MOB_SPAWN_MIN_DIST+140);
@@ -163,7 +185,7 @@ function chooseSpawnPoint(zone,avoid,loc){
 }
 function spawnMob(loc,zone,avoid,point,type){const types=MOB_TYPES[loc];
   const p=point||chooseSpawnPoint(zone,avoid,loc);if(!p)return null;
-  let t=zonePoint(zone);for(let i=0;i<40&&isDungeon(loc)&&inWall(t.x,t.y,42);i++)t=zonePoint(zone);
+  let t=zonePoint(zone);for(let i=0;i<40&&((isDungeon(loc)&&inWall(t.x,t.y,42))||inMapObstacle(loc,t.x,t.y,42));i++)t=zonePoint(zone);
   return{id:'m'+(nextId++),type:type||types[Math.floor(Math.random()*types.length)],zone,x:p.x,y:p.y,vx:0,vy:0,tx:p.x,ty:p.y,change:2600,spawnAt:Date.now()};} // stands a moment where it appeared
 function roomPlayerPoints(room){return [...clients.values()].filter(p=>p.room===room.id).map(p=>({x:p.x,y:p.y}));}
 // Respawn is never sudden: first a warning sign/circle shows on the map for a
@@ -199,6 +221,7 @@ function spawnRes(loc,existing){const types=RES_TYPES[loc];const type=types[Math
   let best=null,bestDist=-1;
   for(let i=0;i<60;i++){const p={x:60+Math.random()*3080,y:60+Math.random()*1480};
     if(isDungeon(loc)&&inWall(p.x,p.y,46))continue;
+    if(inMapObstacle(loc,p.x,p.y,46))continue; // never inside the pond or a tree crown
     const d=existing&&existing.length?Math.min(...existing.map(r=>Math.hypot(r.x-p.x,r.y-p.y))):1e9;
     if(d>bestDist){bestDist=d;best=p;}}
   return{id:'r'+(nextId++),type,rare,x:best.x,y:best.y};}
@@ -252,10 +275,11 @@ function chooseEntryPoint(room){
   // floors (stairs up behind you, labyrinth ahead), never inside a wall
   const pref=isDungeon(room.loc)?{x:240,y:940}:
     (room.loc==='forest2'||room.loc==='forest3')?{x:280,y:800}:{x:1600,y:800};
-  if(minDistTo(pref,room.mobs)>190&&!inWall(pref.x,pref.y,30))return pref;
+  if(minDistTo(pref,room.mobs)>190&&!inWall(pref.x,pref.y,30)&&!inMapObstacle(room.loc,pref.x,pref.y,30))return pref;
   let best=pref,bestDist=minDistTo(best,room.mobs);
   for(let i=0;i<120;i++){const p={x:80+Math.random()*3040,y:80+Math.random()*1440};
     if(isDungeon(room.loc)&&inWall(p.x,p.y,34))continue;
+    if(inMapObstacle(room.loc,p.x,p.y,34))continue;
     const d=minDistTo(p,room.mobs);if(d>bestDist){bestDist=d;best=p;}}
   return best;
 }
@@ -635,15 +659,15 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
         const dx=prey.x-m.x,dy=prey.y-m.y,d=Math.hypot(dx,dy)||1;
         const step=Math.min(d,9.5); // ~95 px/s, faster than wandering
         const nx=m.x+dx/d*step,ny=m.y+dy/d*step;
-        if(!(isDungeon(room.loc)&&inWall(nx,ny,24))){m.x=nx;m.y=ny;}
+        if(!(isDungeon(room.loc)&&inWall(nx,ny,24))&&!inMapObstacle(room.loc,nx,ny,24)){m.x=nx;m.y=ny;}
         m.tx=m.x;m.ty=m.y;continue;}
       m.change-=100;
       const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy)||1,sp=room.loc==='sky'?1.35:1.1; // calm wandering across the bigger world
       if(m.change<=0||d<=6){ // reached the spot (or wandered long enough): pick a new one in the home zone, sometimes just pause
         if(Math.random()<0.25){m.tx=m.x;m.ty=m.y;m.change=2000+Math.random()*2500;}
-        else{const t=zonePoint(m.zone||0);m.tx=t.x;m.ty=t.y;m.change=12000+Math.random()*8000;}}
+        else{let t=zonePoint(m.zone||0);for(let i=0;i<20&&inMapObstacle(room.loc,t.x,t.y,42);i++)t=zonePoint(m.zone||0);m.tx=t.x;m.ty=t.y;m.change=12000+Math.random()*8000;}}
       else{const nx=m.x+dx/d*sp*2.2,ny=m.y+dy/d*sp*2.2;
-        if(isDungeon(room.loc)&&inWall(nx,ny,24)){m.change=0;} // stone wall: pick another way
+        if((isDungeon(room.loc)&&inWall(nx,ny,24))||inMapObstacle(room.loc,nx,ny,24)){m.change=0;} // stone wall, pond or tree: pick another way
         else{m.x=nx;m.y=ny;}}}
     if(room.players.size)broadcastRoom(room);
   }
