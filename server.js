@@ -2,23 +2,24 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const {WebSocketServer}=require('ws');
 const PORT=process.env.PORT||8080, ROOT=__dirname;
-const LOCATIONS=['room','city','market','forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky'];
+const LOCATIONS=['room','yard','city','market','forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky'];
 const DANGEROUS=new Set(['forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky']);
 // Deeper forest and deeper dungeon floors: stronger creatures, better loot.
 const LOC_DEPTH={forest:1,forest2:2,forest3:3,cave:1,dungeon1:2,dungeon2:3,dungeon3:4,sky:2};
+// no beasts underground: the cave and dungeon are skeletons and monsters only
 const MOB_TYPES={forest:['rat','boar','wolf'],forest2:['boar','wolf','wolf','golem'],
-  forest3:['wolf','golem','harpy','wolf'],cave:['bat','rat','golem'],
-  dungeon1:['bat','rat','golem','wolf'],dungeon2:['bat','golem','wolf','harpy'],
-  dungeon3:['golem','harpy','wolf','golem'],sky:['harpy','wolf','golem']};
+  forest3:['wolf','golem','harpy','wolf'],cave:['imp','skeleton','bat'],
+  dungeon1:['skeleton','imp','skeleton','ghoul'],
+  dungeon2:['skeleton','skeletonMage','imp','ghoul','wraith'],
+  dungeon3:['skeletonMage','ghoul','wraith','boneKnight','skeleton'],
+  sky:['harpy','wolf','golem']};
 const RES_TYPES={forest:['herb','mushroom','flower'],forest2:['mushroom','herb','crystal','flower'],
   forest3:['crystal','flower','mushroom','crystal'],cave:['crystal','mushroom','herb'],
   dungeon1:['crystal','mushroom','herb'],dungeon2:['crystal','crystal','mushroom'],
   dungeon3:['crystal','crystal','flower','mushroom'],sky:['crystal','flower','herb']};
 // Dungeon labyrinth walls (same layout the client draws and collides with):
 // stone walls with door gaps left/right, stairs down at the far end.
-const DUNGEON_WALLS=[[386,0,28,620],[786,180,28,620],[1186,0,28,620],
-  [0,386,250,28],[550,386,236,28],[814,386,236,28],[1350,386,250,28],
-  [180,120,28,180],[580,560,28,180],[980,80,28,180],[1400,560,28,180]];
+const DUNGEON_WALLS=[[386,0,28,620],[786,180,28,620],[1186,0,28,620],[0,386,250,28],[550,386,236,28],[814,386,236,28],[1350,386,250,28],[180,120,28,180],[580,560,28,180],[980,80,28,180],[1400,560,28,180],[120,180,200,24],[520,620,200,24],[920,180,200,24],[1320,620,200,24],[620,120,24,180],[1020,500,24,180],[220,560,180,24],[1200,120,180,24]];
 const isDungeon=loc=>loc&&loc.startsWith('dungeon');
 function inWall(x,y,pad){pad=pad||0;return DUNGEON_WALLS.some(w=>x>w[0]-pad&&x<w[0]+w[2]+pad&&y>w[1]-pad&&y<w[1]+w[3]+pad);}
 let nextId=1,nextRoom=1;
@@ -139,8 +140,42 @@ function spawnRes(loc,existing){const types=RES_TYPES[loc];const type=types[Math
     const d=existing&&existing.length?Math.min(...existing.map(r=>Math.hypot(r.x-p.x,r.y-p.y))):1e9;
     if(d>bestDist){bestDist=d;best=p;}}
   return{id:'r'+(nextId++),type,rare,x:best.x,y:best.y};}
-function makeRoom(loc,avoid){const room={id:loc+'-'+(nextRoom++),loc,players:new Set(),mobs:[],resources:[],warnings:[]};
-  for(let i=0;i<8;i++){const mob=spawnMob(loc,i,avoid);if(mob)room.mobs.push(mob);} // one mob per home zone, all over the map, never on the entering rider
+
+// Dungeon chests are extremely rare: most floors have none, sometimes
+// one, rarely two, hidden in far corners of the labyrinth. They never
+// respawn in the same room, and a rider who opened one cannot open
+// another for a long while, so chests cannot be farmed run after run.
+const CHEST_SPOTS=[[150,110],[700,110],[1100,720],[1480,110],[150,720],[700,720],[1100,110],[1480,720],[480,300],[880,560],[1280,300]];
+const CHEST_CHANCE={dungeon1:[0.72,0.23],dungeon2:[0.65,0.28],dungeon3:[0.58,0.32]}; // [none, one], rest = two
+const CHEST_COOLDOWN_MS=30*60*1000;
+const chestOpenedAt=new Map(); // nick -> time of last opened chest
+function rollChests(loc){
+  if(!isDungeon(loc))return[];
+  const [pNone,pOne]=CHEST_CHANCE[loc]||[0.7,0.25],roll=Math.random();
+  const n=roll<pNone?0:roll<pNone+pOne?1:2;
+  const spots=[...CHEST_SPOTS].sort(()=>Math.random()-0.5).slice(0,n);
+  return spots.map(([x,y])=>({id:'ch'+(nextId++),x,y,opened:false}));
+}
+function openChest(player,id){
+  const room=player.room&&rooms.get(player.room);
+  const chest=room&&(room.chests||[]).find(c=>c.id===id);
+  if(!chest)return;
+  if(chest.opened){sendToPlayer(player,{t:'chestLoot',id,already:true});return;}
+  if(Math.hypot(chest.x-player.x,chest.y-player.y)>120){sendToPlayer(player,{t:'chestLoot',id,far:true});return;}
+  const last=chestOpenedAt.get(player.nick)||0;
+  if(Date.now()-last<CHEST_COOLDOWN_MS){sendToPlayer(player,{t:'chestLoot',id,cooldown:true});return;}
+  chest.opened=true;chestOpenedAt.set(player.nick,Date.now());
+  const depth=LOC_DEPTH[room.loc]||2;
+  if(Math.random()<0.12){sendToPlayer(player,{t:'chestLoot',id,empty:true});broadcastRoom(room);return;}
+  const loot=Math.random()<0.55?rollBattleLoot('boneKnight',player.luck,depth+1):null;
+  sendToPlayer(player,{t:'chestLoot',id,
+    coins:Math.round((70+Math.random()*90)*(1+(depth-2)*0.6)),
+    meat:Math.random()<0.6?2:0,crystals:1+(Math.random()<0.4?1:0),loot});
+  broadcastRoom(room);
+}
+function makeRoom(loc,avoid){const room={id:loc+'-'+(nextRoom++),loc,players:new Set(),mobs:[],resources:[],warnings:[],chests:rollChests(loc)};
+  const mobCount=isDungeon(loc)?11:8; // dungeon floors are crowded and hard
+  for(let i=0;i<mobCount;i++){const mob=spawnMob(loc,i%8,avoid);if(mob)room.mobs.push(mob);} // one mob per home zone, all over the map, never on the entering rider
   for(let i=0;i<RES_MAX;i++)room.resources.push(spawnRes(loc,room.resources));
   rooms.set(room.id,room);return room;}
 // Entering a dangerous location also never drops you on top of a mob:
@@ -175,7 +210,7 @@ function roomState(room){const fighting=new Set();
   // the fighting rider(s) and creatures: everyone in the room sees it
   battles:[...battles.values()].filter(b=>b.roomId===room.id)
     .map(b=>battleCircle(b,room)).filter(Boolean),
-  resources:room.resources,warnings:room.warnings||[],
+  resources:room.resources,warnings:room.warnings||[],chests:room.chests||[],
   players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level,app:p.app,armor:p.armor,sword:p.sword,inBattle:!!p.battleId}))};}
 function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)send(ws,roomState(room));}
 // ---------- co-op battles ----------
@@ -189,7 +224,9 @@ function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)sen
 // that creature: one poke earns no loot.
 const BATTLE_CIRCLE_PAD=110,BATTLE_CIRCLE_MIN_R=200,LOOT_MIN_SHARE=0.30;
 const MOB_REWARDS={rat:{meat:1,coins:4},boar:{meat:2,coins:7},wolf:{meat:2,coins:10},
-  bat:{meat:1,coins:8},golem:{meat:0,coins:24},harpy:{meat:2,coins:20}};
+  bat:{meat:1,coins:8},golem:{meat:0,coins:24},harpy:{meat:2,coins:20},
+  skeleton:{meat:0,coins:18},skeletonMage:{meat:0,coins:24},imp:{meat:0,coins:14},
+  ghoul:{meat:0,coins:22},wraith:{meat:0,coins:30},boneKnight:{meat:0,coins:44}};
 function sendToPlayer(player,obj){for(const [ws,p] of clients)if(p===player){send(ws,obj);return;}}
 function battleSnapshot(b){return{battleId:b.id,loc:b.loc,from:b.initiator.nick,fromId:b.initiator.id,
   enemies:[...b.enemies.values()].map(e=>({mobId:e.mobId,type:e.type,hp:Math.max(0,e.hp),max:e.max})),
@@ -219,7 +256,7 @@ function nearBattle(player,b){
   return Math.hypot(player.x-c.x,player.y-c.y)<=c.r+40;
 }
 function rollBattleLoot(type,luck,depth){
-  const strong=({rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16}[type]||0)+((depth||1)-1)*0.045; // deeper floors drop better loot
+  const strong=({rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16,imp:0.08,skeleton:0.10,ghoul:0.14,skeletonMage:0.16,wraith:0.20,boneKnight:0.26}[type]||0)+((depth||1)-1)*0.045; // deeper floors drop better loot
   luck=luck||0;
   if(Math.random()<0.24+strong+luck*0.03){
     const kind=RING_KINDS[Math.floor(Math.random()*RING_KINDS.length)];
@@ -308,7 +345,7 @@ function battleHit(player,m){
   const room=rooms.get(b.roomId);
   if(room){const i=room.mobs.findIndex(x=>x.id===e.mobId);
     if(i>=0){const zone=room.mobs[i].zone||0;room.mobs.splice(i,1);
-      scheduleMobRespawn(room,zone,7000+Math.random()*4000);}}
+      scheduleMobRespawn(room,zone,isDungeon(room.loc)?45000+Math.random()*30000:7000+Math.random()*4000);}}
   const {winnerId,shares,eligible}=pickLootWinner(e);
   const winner=winnerId?b.everParticipants.get(winnerId):null; // even if they fell/left
   const baseReward=MOB_REWARDS[e.type]||{meat:0,coins:0};
@@ -379,6 +416,7 @@ wss.on('connection',ws=>{
           setTimeout(()=>{if(rooms.has(room.id)&&room.resources.length<RES_MAX){
             room.resources.push(spawnRes(room.loc,room.resources));broadcastRoom(room);}},45000+Math.random()*45000);
           send(ws,{t:'collected',kind:r.type,rare:r.rare,n:r.rare?2:1});broadcastRoom(room);}}}
+    else if(m.t==='chest')openChest(player,m.id);
     else if(m.t==='battleStart')startBattleSession(player,m);
     else if(m.t==='battleJoin'){let b=battles.get(m.battleId);
       if(!b&&m.mobId)for(const x of battles.values())
@@ -392,7 +430,7 @@ wss.on('connection',ws=>{
     else if(m.t==='battleLeave')leaveBattle(player);
     else if(m.t==='kill'&&player.room&&rooms.has(player.room)){const room=rooms.get(player.room);
       const i=room.mobs.findIndex(x=>x.id===m.id);if(i>=0){const zone=room.mobs[i].zone||0;room.mobs.splice(i,1);
-        scheduleMobRespawn(room,zone,7000+Math.random()*4000); // warning sign first, then the mob
+        scheduleMobRespawn(room,zone,isDungeon(room.loc)?45000+Math.random()*30000:7000+Math.random()*4000); // warning sign first, then the mob
         broadcastRoom(room);}}
   });
   ws.on('close',()=>{leaveBattle(player);leaveRoom(player);clients.delete(ws);broadcastPresence();});

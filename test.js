@@ -44,7 +44,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('deeper forest levels with stronger creatures and better loot',
     html.includes("forest2:{name:'🌲🌲 Глубже в лес'")&&html.includes("forest3:{name:'🌲🌲🌲 Чаща леса'")&&
     html.includes('forest:{city:30,forest2:20')&&html.includes('forest2:{forest:20,forest3:20}')&&
-    html.includes('LOC_DEPTH')&&html.includes('deeper: stronger creatures'));
+    html.includes('LOC_DEPTH')&&html.includes('dungeon is genuinely hard'));
   ok('dungeon labyrinth floors, doors, stairs down',
     html.includes("dungeon1:{name:'🏰 Подземелье · 1 этаж'")&&
     html.includes("dungeon3:{name:'🏰 Подземелье · 3 этаж'")&&
@@ -65,7 +65,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('market-merchant-'+st.kind)")&&html.includes("loadSprite('market-stall-'+st.kind)"));
   ok('market stalls still open shops',html.includes("openShop('smith')")&&html.includes("openShop('armor')")&&
     html.includes("openShop('food')")&&html.includes("openShop('dragonGear')"));
-  ok('city is three layers with stall fronts',html.includes('function drawCityLayers')&&html.includes('function drawStallFront'));
+  ok('city is three layers with picture stalls',html.includes('function drawCityLayers')&&!html.includes('function drawStallFront')&&html.includes("'market-stall-food'")&&html.includes("'market-stall-armor'"));
   ok('rider window plain bg with equipment slots',html.includes('plain background picture, no objects')&&html.includes("'Шлем'")&&html.includes("'Наручи'")&&html.includes("'Оружие'"));
   ok('bag window cells, no bag text card',html.includes('id="bagOverlay"')&&html.includes('function renderBag')&&!html.includes('Сумка и броня'));
   ok('three ring slots on one hand',html.includes('rings:[null,null,null]')&&html.includes('кольца на руку')&&html.includes('три кольца'));
@@ -76,12 +76,39 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('bag shows only owned items, no zeroes',html.includes('return items.filter(it=>it[2]>0)'));
   ok('starting location is your home, mage speaks from crystal ball',html.includes("room:{name:'🏠 Твой дом'")&&
     html.includes('"🏠 Твой дом":"🏠 Your home"')&&!html.includes('Комната мага')&&
-    html.includes('function drawCrystalBall')&&html.includes('drawCrystalBall(c,470,525,t)')&&
+    html.includes("loadSprite('crystal-ball')")&&!html.includes('function drawCrystalBall')&&
     !html.includes('drawMage(c,470,525')&&html.includes('🔮 Волшебный шар')&&
-    html.includes('🔮 Маг из шара')&&html.includes('mage speaks from inside it')&&
+    html.includes('🔮 Маг из шара')&&html.includes('mage speaks from the crystal ball picture')&&
     html.includes('кликни по нему — маг говорит из шара и даёт квесты')&&
     html.includes('сдай его магу через волшебный шар')&&
-    html.includes('lively:true')&&html.includes('wags his tail'));
+    html.includes('lively:true')&&html.includes('tail wagging'));
+  ok('location pictures farther, small foreground people and stalls',
+    html.includes('id="sceneBackdrop"')&&html.includes('function sceneView')&&
+    html.includes('Location pictures farther away')&&html.includes('small people inside the big city picture')&&
+    html.includes("['healer',158,0.0,'market-stall-food']")&&html.includes('1.02*k')&&
+    html.includes('ground:508,k:0.62')&&html.includes('342*st.k')&&
+    !html.includes('drawLayerSprite(c,stall,st.x,532,342)')&&
+    !html.includes('drawNPC(c,0,452-bob,1.02')&&
+    html.includes('if(S.dragon.accompany)')&&html.includes('drawDragon(c,725,500,0.5'));
+  ok('backyard from home, dragon lives there, chickens and eggs',
+    html.includes("yard:{name:'🌿 Задний двор',img:'assets/yard.webp'")&&
+    html.includes('room:{city:30,yard:10}')&&html.includes('yard:{room:10}')&&
+    html.includes('function drawYardLayers')&&html.includes('function ensureYard')&&
+    html.includes('function collectEggs')&&html.includes('EGG_INTERVAL_MS=180000')&&
+    html.includes("'chicken-white'")&&html.includes("'egg-nest'")&&
+    html.includes('Курочка для заднего двора')&&html.includes("sell('🥚 яйцо','eggs',8)"));
+  ok('every picture is a file in assets, no code-drawn pictures',
+    !html.includes('function drawRiderCode')&&!html.includes('function drawDragonCode')&&
+    !html.includes('function drawMobCode')&&!html.includes('function drawNPCCode')&&
+    !html.includes('function drawCrystalBall')&&!html.includes('function drawStallFront')&&
+    html.includes('every picture is a file in assets'));
+  ok('dungeon skeletons and monsters, no beasts underground',
+    html.includes("skeleton:{name:'скелет'")&&html.includes("boneKnight:{name:'костяной рыцарь'")&&
+    html.includes('no beasts underground')&&html.includes('dungeon is genuinely hard')&&
+    html.includes('aggroR()'));
+  ok('rare dungeon chests, anti-farm cooldown',
+    html.includes('roomChests')&&html.includes("loadSprite(ch.opened?'chest-open':'chest-closed')")&&
+    html.includes('pendingChest')&&html.includes('Сундуки не любят жадных'));
   ok('creatures named properly in game texts',!/моб/i.test(html));
   ok('world chat in client with author location',html.includes('Мировой чат')&&html.includes('Написать всему миру')&&
     html.includes('seenChatIds')&&html.includes("LOCS[msg.loc].name")&&!html.includes('Чат локации'));
@@ -310,11 +337,14 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     const rm2=[...deep.msgs].reverse().find(m=>m.t==='room'&&m.loc===locId);
     ok('server location '+locId+' has interactive room',!!lm&&!!lm.room&&!!rm2&&rm2.mobs.length>=3);
     if(locId.startsWith('dungeon')){
-      const walls=[[386,0,28,620],[786,180,28,620],[1186,0,28,620],[0,386,250,28],[550,386,236,28],[814,386,236,28],[1350,386,250,28],[180,120,28,180],[580,560,28,180],[980,80,28,180],[1400,560,28,180]];
+      const walls=JSON.parse(html.match(/const DUNGEON_WALLS=(\[.*?\]);/)[1]);
       const inWall=(x,y,pad)=>walls.some(w=>x>w[0]-pad&&x<w[0]+w[2]+pad&&y>w[1]-pad&&y<w[1]+w[3]+pad);
       ok('dungeon creatures and resources outside walls '+locId,!!rm2&&
         rm2.mobs.every(m=>!inWall(m.x,m.y,20))&&rm2.resources.every(r=>!inWall(r.x,r.y,20)));
       ok('dungeon entry not inside wall '+locId,!!lm&&!inWall(lm.x,lm.y,10));
+      ok('dungeon only skeletons and monsters '+locId,!!rm2&&rm2.mobs.length>=8&&
+        rm2.mobs.every(m=>['skeleton','skeletonMage','imp','ghoul','wraith','boneKnight'].includes(m.type)));
+      ok('dungeon chests rare, at most two '+locId,!!rm2&&Array.isArray(rm2.chests)&&rm2.chests.length<=2);
     }
   }
   deep.ws.close();
