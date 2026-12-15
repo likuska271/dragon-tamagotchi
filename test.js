@@ -2,7 +2,7 @@
 const {spawn}=require('child_process');const WebSocket=require('ws');
 const PORT=18099;let pass=0,fail=0;
 function ok(name,cond){if(cond){pass++;console.log('PASS',name);}else{fail++;console.log('FAIL',name);}}
-const srv=spawn('node',['server.js'],{cwd:__dirname,env:{...process.env,PORT:String(PORT)},stdio:'pipe'});
+const srv=spawn('node',['server.js'],{cwd:__dirname,env:{...process.env,PORT:String(PORT),AMBIENT_MS:'600',AMBIENT_FORCE_KIND:'coin'},stdio:'pipe'});
 function client(nick){return new Promise(res=>{const ws=new WebSocket('ws://127.0.0.1:'+PORT);const msgs=[];
   ws.on('message',d=>msgs.push(JSON.parse(d)));ws.on('open',()=>res({ws,msgs,nick}));});}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -402,6 +402,35 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   const stoppedRoom=[...chaser.msgs].reverse().find(m=>m.t==='room');
   ok('chase stops when journey is cancelled or battle starts',!!stoppedRoom&&!stoppedRoom.mobs.some(m=>m.chasing));
   chaser.ws.close();
+  // the world lives in the chat: grey ambient lines per location,
+  // sometimes an interactive dropped coin; first rider there wins
+  ok('ambient chat lines are grey, with pigeon and market sneeze',
+    html.includes('.ambientLine{color:#8b8496')&&html.includes('Голубь нагадил прямо на шлем стража')&&
+    html.includes('Кто-то на рынке громко чихнул')&&html.includes('Поднять монетку')&&
+    html.includes('Взять яблоко')&&html.includes('function addAmbient'));
+  const ambA=await client('Свидетель'),ambB=await client('Сосед'),ambC=await client('Дальний');
+  for(const [c,nick,locId] of [[ambA,'Свидетель','market'],[ambB,'Сосед','market'],[ambC,'Дальний','city']]){
+    c.ws.send(JSON.stringify({t:'hello',nick,level:1,dragonColor:'green'}));
+    c.ws.send(JSON.stringify({t:'loc',loc:locId}));}
+  await wait(400);
+  const ambMsg=await waitFor(ambA,m=>m.t==='ambient'&&m.loc==='market'&&m.kind==='coin',9000);
+  ok('interactive dropped coin appears in market chat',!!ambMsg);
+  ok('ambient event only for riders in that location',
+    !!ambMsg&&!ambC.msgs.some(m=>m.t==='ambient'&&m.id===ambMsg.id));
+  if(ambMsg){
+    ambC.ws.send(JSON.stringify({t:'ambientGrab',id:ambMsg.id}));await wait(400);
+    ok('rider in another location cannot grab it',
+      !ambC.msgs.some(m=>m.t==='ambientReward'&&m.id===ambMsg.id));
+    ambB.ws.send(JSON.stringify({t:'ambientGrab',id:ambMsg.id}));
+    const reward=await waitFor(ambB,m=>m.t==='ambientReward'&&m.id===ambMsg.id,3000);
+    ok('first rider to pick up the coin gets +1 coin reward',!!reward&&reward.kind==='coin');
+    const taken=await waitFor(ambA,m=>m.t==='ambientTaken'&&m.id===ambMsg.id,3000);
+    ok('everyone there sees the coin is taken, and by whom',!!taken&&taken.nick==='Сосед');
+    ambA.ws.send(JSON.stringify({t:'ambientGrab',id:ambMsg.id}));await wait(500);
+    ok('second rider gets no reward for the same coin',
+      !ambA.msgs.some(m=>m.t==='ambientReward'&&m.id===ambMsg.id));
+  }
+  ambA.ws.close();ambB.ws.close();ambC.ws.close();
   clients.forEach(c=>c.ws.close());srv.kill();
   console.log(pass+'/'+(pass+fail)+' PASS');
   process.exit(fail?1:0);

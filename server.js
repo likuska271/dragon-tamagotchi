@@ -230,6 +230,54 @@ function roomState(room){const fighting=new Set();
   resources:room.resources,warnings:room.warnings||[],chests:room.chests||[],
   players:[...clients.values()].filter(p=>p.room===room.id).map(p=>({id:p.id,nick:p.nick,x:p.x,y:p.y,dragon:p.dragonColor,level:p.level,app:p.app,armor:p.armor,sword:p.sword,inBattle:!!p.battleId}))};}
 function broadcastRoom(room){for(const [ws,p] of clients)if(p.room===room.id)send(ws,roomState(room));}
+// ---------- the world lives in the chat ----------
+// Every so often a grey, atmospheric line appears in the chat for one
+// occupied location (rotating, so every place lives): somebody
+// sneezed at the market, a pigeon has decorated the guard. Only
+// riders standing in that location see it. Sometimes it is
+// interactive instead: a dropped coin, a fallen apple, a bundle of
+// herbs. Whoever picks it up first gets the tiny reward (+1 coin is
+// deliberately tiny, no farming through the chat); everyone else
+// there sees that it is already taken, and by whom. An unclaimed
+// find quietly disappears after 45 seconds.
+const AMBIENT_POOLS={room:'room',yard:'yard',city:'city',market:'market',forest:'forest',forest2:'forest',forest3:'forest',cave:'cave',dungeon1:'cave',dungeon2:'cave',dungeon3:'cave',sky:'sky'};
+const AMBIENT_COUNTS={room:6,yard:6,city:6,market:6,forest:6,cave:6,sky:6}; // keep in sync with client AMBIENT_TEXTS
+const AMBIENT_KINDS={room:['coin'],yard:['apple'],city:['coin','apple'],market:['coin','apple'],forest:['apple','herb'],forest2:['apple','herb'],forest3:['herb'],cave:['coin'],dungeon1:['coin'],dungeon2:['coin'],dungeon3:['coin'],sky:[]};
+const AMBIENT_MS=+process.env.AMBIENT_MS||0; // tests shorten the wait
+const ambientItems=new Map(); // id -> {loc,kind,expiresAt,taken}
+let nextAmbientAt=Date.now()+(AMBIENT_MS||25000),lastAmbientIdx={},lastInteractiveAt=0,ambientLocCursor=0;
+function sendToLoc(loc,obj){for(const [ws,p] of clients)if(p.loc===loc)send(ws,obj);}
+function ambientTick(){
+  const now=Date.now();
+  for(const [id,it] of ambientItems)
+    if(!it.taken&&now>it.expiresAt){ambientItems.delete(id);sendToLoc(it.loc,{t:'ambientGone',id});}
+  if(now<nextAmbientAt||!clients.size)return;
+  nextAmbientAt=now+(AMBIENT_MS||35000+Math.random()*35000);
+  const occupied=[...new Set([...clients.values()].map(p=>p.loc))];
+  const loc=occupied[ambientLocCursor++%occupied.length];
+  const pool=AMBIENT_POOLS[loc]||'city',count=AMBIENT_COUNTS[pool]||6;
+  let idx=Math.floor(Math.random()*count);
+  if(count>1&&idx===lastAmbientIdx[pool])idx=(idx+1)%count; // not the same line twice
+  lastAmbientIdx[pool]=idx;
+  const kinds=AMBIENT_KINDS[loc]||[],force=process.env.AMBIENT_FORCE_KIND;
+  const interactive=kinds.length&&(force?kinds.includes(force):Math.random()<0.2)&&
+    now-lastInteractiveAt>(AMBIENT_MS?0:100000)&&
+    ![...ambientItems.values()].some(it=>it.loc===loc&&!it.taken);
+  const kind=interactive?(force||kinds[Math.floor(Math.random()*kinds.length)]):null;
+  const id='a'+(nextId++);
+  if(kind){ambientItems.set(id,{loc,kind,expiresAt:now+45000,taken:false});lastInteractiveAt=now;}
+  sendToLoc(loc,{t:'ambient',id,loc,idx,kind});
+}
+setInterval(ambientTick,AMBIENT_MS?200:5000);
+function ambientGrab(player,id){
+  const it=ambientItems.get(id);
+  if(!it||it.taken||Date.now()>it.expiresAt){sendToPlayer(player,{t:'ambientGone',id});return;}
+  if(player.loc!==it.loc)return; // only riders standing there can pick it up
+  it.taken=true;ambientItems.delete(id); // first one wins
+  sendToPlayer(player,{t:'ambientReward',id,kind:it.kind});
+  sendToLoc(it.loc,{t:'ambientTaken',id,kind:it.kind,nick:player.nick});
+}
+
 // ---------- co-op battles ----------
 // Nobody is invited into a battle. A neighbouring rider on the
 // interactive map sees a big orange circle around the fighting rider
@@ -444,6 +492,7 @@ wss.on('connection',ws=>{
             room.resources.push(spawnRes(room.loc,room.resources));broadcastRoom(room);}},45000+Math.random()*45000);
           send(ws,{t:'collected',kind:r.type,rare:r.rare,n:r.rare?2:1});broadcastRoom(room);}}}
     else if(m.t==='chest')openChest(player,m.id);
+    else if(m.t==='ambientGrab')ambientGrab(player,m.id);
     else if(m.t==='travelChase')startChase(player,m.seconds);
     else if(m.t==='battleStart'){player.chaseUntil=0;player.chaseMobIds=null;startBattleSession(player,m);}
     else if(m.t==='battleJoin'){let b=battles.get(m.battleId);
