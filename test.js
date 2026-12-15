@@ -2,6 +2,7 @@
 const {spawn}=require('child_process');const WebSocket=require('ws');
 const PORT=18099;let pass=0,fail=0;
 function ok(name,cond){if(cond){pass++;console.log('PASS',name);}else{fail++;console.log('FAIL',name);}}
+const srvSrc=require('fs').readFileSync(__dirname+'/server.js','utf8');
 const srv=spawn('node',['server.js'],{cwd:__dirname,env:{...process.env,PORT:String(PORT),AMBIENT_MS:'600',AMBIENT_FORCE_KIND:'coin'},stdio:'pipe'});
 function client(nick){return new Promise(res=>{const ws=new WebSocket('ws://127.0.0.1:'+PORT);const msgs=[];
   ws.on('message',d=>msgs.push(JSON.parse(d)));ws.on('open',()=>res({ws,msgs,nick}));});}
@@ -99,7 +100,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch18')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch19')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -699,7 +700,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch18',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch19',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -838,7 +839,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     const byLoc={forest:obs.forest,forest2:obs.forest2,forest3:obs.forest3,cave:obs.cave,sky:obs.sky};
     const kindOf=(loc,i)=>loc==='forest'?(i===0?'pond':'tree'):loc.startsWith('forest')?'tree':loc==='cave'?((i===10||i===11)?'pool':i>=12?'crystal':'rock'):(i===5||i===12)?'crystal':'sakura';
     const blocked=(loc,x,y,pad=24)=>byLoc[loc].some((o,i)=>{const k=kindOf(loc,i);
-      const e=(k==='pond'||k==='pool')?o:[o[0],o[1]+o[3]*0.72,Math.min(72,o[2]*0.30),36]; // trunk/base only
+      const e=(k==='pond'||k==='pool')?o:[o[0],o[1]+o[3]*0.95,Math.min(58,o[2]*0.24),30]; // visible trunk/base only
       const dx=(x-e[0])/(e[2]+pad),dy=(y-e[1])/(e[3]+pad);return dx*dx+dy*dy<1;});
     const exits={forest:[[156,800],[3044,500],[3044,1120],[1600,156]],forest2:[[156,650],[3044,650]],
       forest3:[[156,980]],cave:[[156,800],[3044,800]],sky:[[1600,1444]]};
@@ -857,7 +858,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
           if(Math.hypot(cx*40+20-e[0],cy*40+20-e[1])<90){hit=true;break;}}
         if(!hit)allReach=false;}}
     ok('pond solid whole, trunks solid, crowns walk-behind, exits reachable',
-      blocked('forest',2100,1380)&&!blocked('forest',860,710)&&blocked('forest',860,883)&&
+      blocked('forest',2100,1380)&&!blocked('forest',860,710)&&blocked('forest',860,938)&&
       blocked('cave',980,980)&&blocked('sky',1200,1080+137)&&
       Object.keys(exits).every(loc=>!blocked(loc,...spawns[loc])&&exits[loc].every(e=>!blocked(loc,...e)))&&
       allReach&&html.includes('function obstacleCollide()')&&html.includes('slide along the shore')&&
@@ -878,7 +879,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('map-forest-deep-ground')&&html.includes('map-forest-thicket-ground')&&
     html.includes('forest2:')&&html.includes('forest3:')&&
     html.includes('no pond deeper in')&&html.includes('crowns from above, only slightly from the side')&&
-    html.includes('no code-drawn stick trunk')&&!html.includes("rr(c,pr.x-13")&&
+    html.includes('trunk is its own picture layer')&&!html.includes("rr(c,pr.x-13")&&
     html.includes('A crown fades ONLY when I myself am behind it')&&
     html.includes('hidden behind a tree cannot be clicked')&&
     html.includes('no ring giving it away')&&
@@ -968,8 +969,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('appear by the entrance you came from, beside the exit, not straight back',
     html.includes('const ENTRANCE_SPAWNS={')&&
     html.includes('forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]}')&&
-    html.includes('forest2:{forest:[296,650],forest3:[3004,650]}')&&
-    html.includes('cave:{forest:[296,800],dungeon1:[3004,660]}')&&
+    html.includes('forest2:{forest:[296,650],forest3:[2880,650]}')&&
+    html.includes('cave:{forest:[296,800],dungeon1:[2880,660]}')&&
     html.includes('dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]}')&&
     html.includes('sky:{forest:[1460,1404]}')&&
     html.includes('entranceSpawn(id,from)')&&html.includes('stay on your spot')&&
@@ -979,7 +980,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     const ent=await client('Вход');
     ent.ws.send(JSON.stringify({t:'hello',nick:'Вход',level:3,dragonColor:'green'}));
     const pairs=[['forest','city',296,800],['forest','forest2',2904,500],
-      ['forest2','forest3',3004,660],['cave','dungeon1',3004,660],
+      ['forest2','forest3',2880,650],['cave','dungeon1',2880,660],
       ['dungeon2','dungeon3',2904,940],['sky','forest',1460,1404],
       ['forest3','forest2',296,800]];
     let allEntrances=true;
@@ -1130,7 +1131,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('feetPad')&&html.includes('shadow right under the feet, even mid-lunge')&&
     html.includes('standing: legs together')&&html.includes('little legs go top-top')&&
     html.includes('pose.moving?(pose.t||0)*11:null')&&
-    html.includes('pose.moving&&dead<=0&&!fly?t*10+phase:null')&&
+    html.includes('pose.moving&&dead<=0&&!fly&&!whole?t*10+phase:null')&&
     html.includes('moving:meMoving')&&html.includes('moving:pMoving')&&
     html.includes('a.movingUntil=Date.now()+300')&&
     html.includes('function smokeFx(b,x,y,face,n,scale)')&&
@@ -1140,6 +1141,29 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('jump: smoke bursts from the feet')&&
     html.includes('landing smoke both ways')&&
     html.includes("f.kind==='smoke'"));
+  ok('batch19: worn real weight, closed thicket entrance, trunk layer, back fix, recovery, turtle, whole hens',
+    html.includes('weight:1.8,equipped:!!S.sword')&&html.includes('weight:2.4,equipped:true')&&
+    html.includes('weight:g.weight,equipped:true')&&html.includes('weight:0.05,equipped:true')&&
+    html.includes('Надето: в рюкзаке вес не занимает. Если снять, займёт')&&
+    html.includes('Worn: takes no bag weight')&&
+    html.includes("CLOSED_ENTRANCES={forest3:{x:3044,y:820")&&html.includes('Вход закрыт')&&
+    html.includes('Entrance closed')&&html.includes("toast('⛔ Вход закрыт')")&&
+    html.includes("loadSprite('map-tree-trunk')")&&html.includes('trunk is its own picture layer')&&
+    html.includes('always opaque')&&require('fs').existsSync(__dirname+'/assets/map-tree-trunk.webp')&&
+    html.includes('forest2:{forest:[296,650],forest3:[2880,650]}')&&
+    html.includes('exitArmed=false;exitBlocked=null;closedInside=false')&&
+    !html.includes('stay on your spotmapCam')&&
+    html.includes('const RECOVERY_SECONDS=120')&&html.includes('startRecovery()')&&
+    html.includes('Восстановление после падения')&&html.includes('recoveryLeft()>0')&&
+    html.includes("spikyTurtle:{name:'шипастая черепаха'")&&html.includes('spiky turtle')&&
+    require('fs').existsSync(__dirname+'/assets/mob-spikyTurtle.webp')&&
+    html.includes('hen whole: gentle bob and peck, legs never torn in halves')&&
+    !html.includes('hens step top-top')&&html.includes('?v=batch19'));
+  ok('batch19 server: turtle spawns/rewards/hp and trunk collision match client',
+    srvSrc.includes("forest2:['boar','wolf','spikyTurtle','golem']")&&
+    srvSrc.includes("forest3:['wolf','spikyTurtle','harpy','wolf']")&&
+    srvSrc.includes('spikyTurtle:{meat:2,coins:14}')&&srvSrc.includes('spikyTurtle:175')&&
+    srvSrc.includes("o[1]+o[3]*0.95,Math.min(58,o[2]*0.24),30"));
   await wait(500);
   dropA.ws.send(JSON.stringify({t:'chat',text:'/money'}));
   dropA.ws.send(JSON.stringify({t:'chat',text:'/rename СекретныйНик'}));

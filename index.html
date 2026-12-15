@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Тамагочи-дракон</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/room.webp?v=batch18') center/cover fixed,#f3e7f0;color:#463653;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Segoe UI',system-ui,serif;background:url('assets/room.webp?v=batch19') center/cover fixed,#f3e7f0;color:#463653;min-height:100vh}
 body::before{content:'';position:fixed;inset:0;background:linear-gradient(160deg,#f7e8f3cc,#e6f2fbd9 55%,#eaf7e9cc);pointer-events:none;z-index:0}
 #editorWrap,#intro,#game{position:relative;z-index:1}
 button{font:inherit;cursor:pointer;border:2px solid #d9c6a8;border-radius:14px;padding:10px 14px;background:linear-gradient(#fffdf6,#f6ead2),url('assets/ui-texture.webp') center/cover;color:#5b4770;box-shadow:0 3px 0 #c9ae83,0 6px 14px #7a5a9a30;font-weight:700;text-shadow:0 1px #fff}
@@ -306,6 +306,12 @@ let LANG=localStorage.getItem(LANG_KEY);
 if(LANG!=='ru'&&LANG!=='en')LANG=(navigator.language||'ru').toLowerCase().startsWith('ru')?'ru':'en';
 const I18N={"Тамагочи-дракон":"Dragon Tamagotchi","Сначала создай всадника. Дракона не выбирают — он выберет тебя сам.":"First create your rider. You do not choose a dragon — it will choose you itself.","Никнейм":"Nickname","Пол":"Gender","Причёска":"Hairstyle","Цвет волос":"Hair color","цвет волос":"hair color","Начать путь всадника ✨":"Begin the rider’s path ✨","Персонаж сохранится в этом браузере. Регистрация и база будут позже.":"Your character is saved in this browser. Accounts and a database will come later.","Честь всадника":"The Rider’s Honor","Быть всадником дракона — большая честь.":"To be a dragon rider is a great honor.","Если дракон выбрал тебя, уважай его выбор.":"If a dragon has chosen you, respect its choice.","Люби его, корми его и расти вместе с ним.":"Love it, feed it, and grow together with it.","подключение…":"connecting…","👥 Онлайн":"👥 Online","⚔ На тебя напали!":"⚔ You are under attack!","↩ Вернуться":"↩ Go back","🌍 Мировой чат":"🌍 World chat","Куда пойти":"Where to go","Интерактив локации":"Location map","Твой всадник":"Your rider","Сумка всадника":"Rider’s bag","Вес сумки":"Bag weight","Сумка: предметы лежат внутри, их можно перетаскивать":"Bag: items lie inside and can be dragged","кг":"kg","надето":"worn","Сумка пуста. Добыча и покупки будут лежать здесь — их можно перетаскивать.":"The bag is empty. Loot and purchases will lie here — you can drag them around.","Нажми на предмет в сумке, чтобы посмотреть, для чего он нужен. Предметы можно перетаскивать мышкой или пальцем.":"Tap an item in the bag to see what it is for. Items can be dragged with mouse or finger.","переложено в сумке":"moved in the bag","выпало":"dropped","ничего":"nothing","монеты":"coins","добыча выпала всаднику":"the loot dropped for rider","тебе ничего не выпало":"nothing dropped for you","Что выпало — смотри в чате.":"See the chat for what dropped.","Что выпадет, будет написано в чате.":"What drops will be written in the chat.","Что выпало с существа, пишется в чат — там остаётся история добычи.":"What drops from a creature is written in the chat — the loot history stays there.","Идёшь к находке — собирать начнёшь, когда подойдёшь.":"Walking to the find — gathering starts when you arrive.","Перезарядка…":"Cooldown…","Сундук: выпало":"Chest: dropped","Сумка":"Bag","Квест мага":"Mage’s quest","Твой дракон":"Your dragon","Лавка":"Shop","🫙 Банка здоровья":"🫙 Health jar","Одна банка полностью лечит одного. Кого лечить?":"One jar fully heals one of you. Who should it heal?","🧑 Себя":"🧑 Yourself","🐉 Дракона":"🐉 The dragon","Пока не надо":"Not now","👥 Всадники онлайн":"👥 Riders online","Все, кто сейчас в игре, на любой локации: их внешность, драконы и снаряжение.":"Everyone currently in the game, in any location: their appearance, dragons, and gear.","🧑 Всадник":"🧑 Rider","↩ Все всадники онлайн":"↩ All riders online","Как тебя зовут, всадник?":"What is your name, rider?","Кто сейчас в онлайне":"Who is online now","Начать заново":"Start over","Написать всему миру…":"Write to the whole world…","Закрыть подсказку":"Close hint","Закрыть список всадников":"Close the rider list","Закрыть страничку всадника":"Close the rider page","Закрыть сумку":"Close the bag","Открыть сумку":"Open the bag","Закрыть":"Close","Дракон всадника":"The rider’s dragon","♀ Девочка":"♀ Girl","♂ Мальчик":"♂ Boy","Длинные":"Long","Короткие":"Short","Хвостик":"Ponytail","красный":"red","синий":"blue","зелёный":"green","жёлтый":"yellow","фиолетовый":"purple","коричневый":"brown","белый":"white","чёрный":"black","золотой":"golden","серебряный":"silver","вулканического острова":"a volcanic island","острова приливов":"an island of tides","лесного острова":"a forest island","песчаного острова":"a sandy island","сумеречного острова":"a twilight island","земляного острова":"an earthen island","снежного острова":"a snowy island","пещерного острова":"a cave island","острова рассвета":"an island of dawn","лунного острова":"a moonlit island","Он греется у огня и фыркает искрами, когда доволен.":"It warms itself by the fire and snorts sparks when pleased.","Он слушает воду и обожает плескаться в миске.":"It listens to water and loves splashing in its bowl.","Он пахнет травами и прячется в цветах.":"It smells of herbs and hides among flowers.","Он солнечный, тёплый и вечно сонный на солнышке.":"It is sunny, warm, and forever sleepy in the sunshine.","Он просыпается к вечеру и смотрит на звёзды.":"It wakes toward evening and watches the stars.","Он тащит домой камушки и складывает их у гнёздышка.":"It drags little stones home and piles them by its nest.","Он тихий, чистый и любит холодный воздух из окна.":"It is quiet and clean, and loves cold air from the window.","Он тихий, осторожный и долго смотрит, прежде чем довериться.":"It is quiet and cautious, and watches for a long time before trusting you.","Он собирает всё блестящее и гордо показывает тебе находки.":"It collects everything shiny and proudly shows you its finds.","Он мурлычет ночью, когда луна смотрит в окно.":"It purrs at night when the moon looks through the window.","любит тепло и горячую еду":"loves warmth and hot food","любит воду":"loves water","любит цветочки":"loves flowers","любит греться на солнце":"loves basking in the sun","любит сумерки":"loves twilight","собирает камушки":"collects little stones","любит прохладу":"loves cool air","любит тишину":"loves quiet","собирает блестящее":"collects shiny things","мурлычет ночью":"purrs at night","кажется, он очень ловкий и часто уворачивается":"it seems very nimble and often dodges","кажется, дорога с ним короче":"the road seems shorter with it","кажется, он бьёт сильнее, чем выглядит":"it seems to hit harder than it looks","кажется, он бережёт тебя и прикрывает в бою":"it seems to protect you and cover you in battle","кажется, рядом с ним раны затягиваются быстрее":"wounds seem to heal faster beside it","кажется, он чует полезные находки":"it seems to sense useful finds","кажется, он реже устаёт и дольше держится":"it seems to tire less and last longer","🏠 Твой дом":"🏠 Your home","🏘 Город":"🏘 Town","🛒 Рынок":"🛒 Market","🌲 Лес":"🌲 Forest","🕳 Пещера без дракона":"🕳 Cave (no dragon)","☁️ Небесный утёс":"☁️ Sky Crag","🏘 В город":"🏘 To town","🕳 В пещеру":"🕳 To the cave","☁️ На утёс":"☁️ To the crag","🌲 В лес":"🌲 To the forest","🐉 В лес":"🐉 To the forest","крыса":"rat","кабанчик":"boar","волк":"wolf","летучая мышь":"bat","каменный голем":"stone golem","гарпия":"harpy","Шлем":"Helmet","Броня":"Armor","Штаны":"Pants","Перчатки":"Gloves","Ботинки":"Boots","Наручи":"Bracers","Щит":"Shield","Оружие":"Weapon","Деревянный щит":"Wooden shield","Крепкий щит":"Sturdy shield","Сияющий щит":"Shining shield","удары смягчаются":"blows are softened","удары заметно смягчаются":"blows are noticeably softened","удары сильно смягчаются":"blows are greatly softened","Кольцо искры":"Ring of Sparks","Кольцо листа":"Ring of the Leaf","Кольцо камня":"Ring of Stone","Кольцо ветра":"Ring of Wind","Кольцо удачи":"Ring of Luck","Кольцо сердца":"Ring of the Heart","удары чуть сильнее":"your strikes are a little stronger","раны затягиваются быстрее":"wounds heal faster","тебя труднее ранить":"you are harder to hurt","дорога легче и ты ловчее":"the road is easier and you are nimbler","находки попадаются чаще":"finds turn up more often","дракон рядом спокойнее и сытнее":"your dragon stays calmer and fuller beside you","обычное":"common","редкое":"rare","сияющее":"shining","кольца на руку":"rings for one hand","Мясо":"Meat","Травы":"Herbs","Грибы":"Mushrooms","Цветы":"Flowers","Кристаллы":"Crystals","Монеты":"Coins","Банка здоровья":"Health jar","Находка":"Find","ленты на крылья":"wing ribbons","нагрудник":"chestplate","седло":"saddle","монеты и мясо":"coins and meat","мясо и монеты":"meat and coins","кристалл и монеты":"a crystal and coins","много монет и мяса":"lots of coins and meat","монеты":"coins","Собери в лесу 3 травы или цветочка. Ходи по интерактивной карте и обходи зверей.":"Gather 3 herbs or flowers in the forest. Walk the interactive map and avoid the beasts.","Победи 2 лесных зверей. Можно самому, а можно с сытым драконом — он сам решит, как помочь.":"Defeat 2 forest beasts. On your own, or with a well-fed dragon — it will decide how to help.","Купи на рынке любую часть брони или щит: шлем, броню, штаны, перчатки, ботинки, наручи или щит.":"Buy any piece of armor or a shield at the market: helmet, armor, pants, gloves, boots, bracers, or a shield.","Спустись в пещеру без дракона и победи там монстра. Там качается сам всадник.":"Go down into the cave without your dragon and defeat a monster there. That is where the rider grows stronger.","Накорми дракона очень хорошо и пролети с ним на Небесный утёс. Туда пешком не попасть.":"Feed your dragon very well and fly with it to the Sky Crag. You cannot get there on foot.","Победи существо на Небесном утёсе вместе с драконом. Там растёт уже дракон.":"Defeat a creature on the Sky Crag together with your dragon. That is where the dragon grows stronger.","Ты и дракон — настоящая пара. Продолжайте приключения, корми дракона и береги его.":"You and your dragon are a true pair. Keep adventuring, feed your dragon, and take care of it.","сначала в город":"through the town first","через город, потом на рынок":"through the town, then to the market","через город, потом в лес":"through the town, then to the forest","через лес, потом в пещеру":"through the forest, then to the cave","через лес, потом на драконе на утёс":"through the forest, then by dragon to the crag","через город":"through the town"," (офлайн)":" (offline)"," (ты)":" (you)"," (у тебя ":" (you have "," (ур. ":" (lv. "," · бодрствует дома":" · awake at home"," · ещё ":" · "," · приготовься…":" · get ready…"," · приготовься… ":" · get ready… "," · с тобой":" · with you"," · спит дома":" · sleeping at home"," · существ: ":" · creatures: "," · ур. ":" · lv. "," ×2, редкая!":" ×2, rare!"," Дракон рядом и сам решит, как помочь.":" Your dragon is beside you and will decide how to help."," Дракон устал и проголодался — он отправился спать на задний двор. Покорми его.":" Your dragon is tired and hungry — it went home to sleep. Feed it."," Дракона рядом нет — справляйся сам.":" Your dragon is not beside you — manage on your own."," Он ":" It "," дракон · ур. ":" dragon · lv. "," дракон всадника ":" rider’s dragon "," дракон свернулся в гнёздышке и спит. Zzz… Его нельзя взять с собой, пока не накормишь мясом.":" dragon is curled up in its nest asleep. Zzz… You cannot take it with you until you feed it meat."," дракон</b> · ур. ":" dragon</b> · lv. "," дракон</b> с ":" dragon</b> from "," надет: ":" worn: "," надета.":" is on."," надето. ":" is on. "," повержен!":" defeated!"," с ":" from "," сек":" sec"," снят в сумку.":" taken off into the bag."," снято в сумку.":" taken off into the bag."," ур. ":" lv. ","! Ты на нужном пути, дракону с тобой повезло. Награда твоя: ":"! You are on the right path; your dragon is lucky to have you. Your reward: ",". Добыча: ":". Loot: ",". Локации идут ступенчато.":". Locations are stepped.",". Он в сумке, надень его оттуда.":". It is in your bag; put it on from there.",". Оно в сумке, надень его оттуда.":". It is in your bag; put it on from there.",". Продать можно на рынке.":". You can sell it at the market.",". Сдавай квест, похвалю и награжу.":". Hand in the quest and I will praise and reward you.",". Сделаешь — возвращайся домой к шару и сдавай квест, сам он не засчитается.":". When it is done, return home to the ball and hand in the quest; it will not complete itself.",". Твой дракон живёт на заднем дворе, голодный и сонный в своём гнёздышке. У меня для тебя первый квест, а дороги отсюда ведут ступенчато, от места к месту.":". Your dragon lives in the backyard, hungry and sleepy in its nest. I have your first quest, and the roads from here lead step by step, from place to place.",". У меня есть банки здоровья: одна банка полностью лечит либо тебя, либо твоего дракона — кого именно, выберешь сам, когда будешь её использовать. Банка ляжет в твою сумку.":". I have health jars: one jar fully heals either you or your dragon — you choose whom when you use it. The jar will go into your bag.",". У меня есть для тебя дело. Возьми квест, когда будешь готов.":". I have a task for you. Take a quest when you are ready.",". Это занимает время, не двигайся.":". This takes time; do not move.","Когда будешь готов, возьми через шар следующий квест.":"When you are ready, take the next quest through the ball.","лечит тебя или дракона":"heals you or your dragon","использовать":"use","надеть":"put on","снять":"take off","надето":"worn","<b>Сейчас:</b> ":"<b>Now:</b> ","<b>✅ Квест выполнен!</b><br>":"<b>✅ Quest complete!</b><br>","<br><br><b>Наблюдения мага из шара:</b><br>":"<br><br><b>Observations from the mage in the ball:</b><br>","Его таланты скрыты. Ты узнаешь их по ощущениям, живя и сражаясь рядом. Цвет не делает дракона сильнее или слабее — каждый дракон особенный по-своему.":"Its talents are hidden. You will learn them by feel, living and fighting beside it. Color does not make a dragon stronger or weaker — every dragon is special in its own way.","Сделаешь — сдай квест магу через волшебный шар дома.":"When it is done, hand the quest in to the mage through the crystal ball at home.","Вернись домой и сдай квест магу через волшебный шар, чтобы получить награду и следующий.":"Return home and hand the quest in to the mage through the crystal ball to get your reward and the next one.","Награда: ":"Reward: ","<br>Он ":"<br>It ","Прогресс: ":"Progress: ","<p class=\"profileLine\"><b>Надето:</b></p>":"<p class=\"profileLine\"><b>Wearing:</b></p>","<p class=\"profileLine\"><b>Уровень всадника:</b> ":"<p class=\"profileLine\"><b>Rider level:</b> ","Пока никого не видно. Если связь пропала, подожди немного — игра переподключится сама.":"No one is visible yet. If the connection dropped, wait a little — the game will reconnect itself.","Пока ничего не надето — окошечки снаряжения слева пустые.":"Nothing worn yet — the gear slots on the left are empty.","Продать ":"Sell ","WASD / стрелки — бегать по арене · пробел — прыжок · Shift — блок · J / K / L — удары":"WASD / arrows — run around the arena · Space — jump · Shift — block · J / K / L — attacks","· здесь пока никого видно":"· no one visible here yet","· здесь: ":"· here: ","· комната до пяти: вас ":"· room of up to five: you are ","Ай!":"Ouch!","Арена косоугольная: бегай вверх, вниз, влево и вправо (WASD или стрелки), оббегай соперников слева и справа, прыгай на пробел через удары, блок — Shift, ":"The arena is oblique: run up, down, left, and right (WASD or arrows), circle opponents on either side, jump over blows with Space, block with Shift, ","В бою: ":"In battle: ","В пещеру дракона не пускают, там качается сам всадник. А на Небесный утёс пешком не попасть, только на сытом драконе.":"Dragons are not allowed in the cave; that is where the rider grows stronger. And the Sky Crag cannot be reached on foot, only on a well-fed dragon.","Вижу, дело сделано, ":"I see the task is done, ","Внезапное нападение! ":"Sudden attack! ","Вода пахнет дождём и мятой. Немного легче.":"The water smells of rain and mint. A little easier now.","Вот ты и очнулся, ":"So you have awakened, ","Всадник":"Rider","Голодный ":"Hungry ","Голодный дракон спит дома. Кормить его надо очень хорошо, мясо дорогое, поэтому многое делай сам, а дракона береги для неба и трудных боёв.":"A hungry dragon sleeps at home. It must be fed very well and meat is expensive, so do much yourself and save your dragon for the sky and hard battles.","Город встречает фонтаном, запахом трав и неспешными разговорами. Слева лекарь у двери своей лавки, справа страж у дороги в лес, за фонтаном старейшина, а улочка за фонтаном уходит к рынку.":"The town greets you with its fountain, the scent of herbs, and unhurried conversation. The healer keeps her shop on the left, the guard stands by the forest road on the right, the elder waits behind the fountain, and the little street beyond it leads to the market.","Два пучка":"Two buns","Дорога":"Road","Дорога занимает время. Локации идут ступенчато, сразу везде не появишься.":"Travel takes time. Locations are stepped; you cannot appear everywhere at once.","Дракон":"Dragon","Дракон бодрый, подпрыгивает от радости! Готов идти с тобой. В бою он сам решит, как помочь.":"Your dragon is lively, bouncing with joy! Ready to go with you. In battle it will decide how to help.","Дракон довольно фыркает и потягивается. Ему заметно лучше.":"Your dragon snorts happily and stretches. It feels much better.","Дракон свернулся в гнёздышке, укрылся хвостом и уснул. Zzz… Дома он будет спать, пока не возьмёшь его с собой.":"Your dragon curled up in its nest, tucked itself under its tail, and fell asleep. Zzz… At home it will sleep until you take it with you.","Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Сила и таланты у каждого свои, и цифр мы не пишем: дракон не таблица.":"Dragons come from ten islands. Color is home and habits, not strength. Each has its own strength and talents, and we write no numbers: a dragon is not a table.","Драконы прилетают с десяти островов. Цвет — это дом и привычки, а не сила. Таланты у каждого свои, и цифр мы не пишем: дракон не таблица.":"Dragons come from ten islands. Color is home and habits, not strength. Each has its own talents, and we write no numbers: a dragon is not a table.","Есть":"Yes","Здравствуй, ":"Hello, ","Использовать банку здоровья":"Use a health jar","Квеста пока нет. Дома в волшебном шаре ждёт маг — у него всегда найдётся дело.":"No quest yet. At home, the mage waits in the crystal ball — he always has a task.","Кровать":"Bed","Лекарь":"Healer","Лес. Цветочки и грибочки растут только на интерактивной карте сбоку, на картинке их нет. На карте в конце тропинок выходы с указателями: в город, в пещеру и на утёс. Зайдёшь в красное кольцо зверя — через две секунды он нападёт, выйдешь раньше — нет.":"The forest. Flowers and mushrooms grow only on the interactive map at the side, not on the picture. At the ends of the paths on the map are exits with signposts: to town, to the cave, and to the crag. Step into a beast’s red ring and it attacks after two seconds; step out sooner and it will not.","Локации идут ступенчато: дом, город, рынок и лес, потом пещера и утёс. Дорога занимает время, сразу везде не появишься.":"Locations are stepped: home, town, market and forest, then cave and crag. Travel takes time; you cannot appear everywhere at once.","Маг":"Mage","Миска":"Bowl","Молодец, ":"Well done, ","Мяса нет. Добывай у лесных зверей или покупай на рынке — оно дорогое, дракон ест хорошо.":"No meat. Get it from forest beasts or buy it at the market — it is expensive, and your dragon eats well.","На тебя нападает ":"Attacking you: ","На утёс только на драконе. Накорми его очень хорошо дома и возьми с собой.":"Only by dragon to the crag. Feed it very well at home and take it with you.","Надеть кольцо":"Put on the ring","Надеть щит":"Put on the shield","Персонаж и дракон в этом браузере пропадут.":"Your character and dragon in this browser will be lost.","Не хватает монет. Продай травы, грибы или кристаллы.":"Not enough coins. Sell herbs, mushrooms, or crystals.","Ветер гуляет над облаками, сакуры роняют лепестки, а внизу далеко-далеко зеленеет лес.":"Wind wanders over the clouds, cherry trees shed their petals, and far below, the forest lies green.","Ням-ням! Дракон проснулся, потянулся крыльями и подпрыгивает — готов! Кнопка «Взять дракона с собой» у гнёздышка.":"Nom-nom! Your dragon woke, stretched its wings, and is bouncing, ready! The “Take dragon with you” button is by the nest.","Ням-ням! Дракон сыт, бодрый и подпрыгивает рядом!":"Nom-nom! Your dragon is full, lively, and bouncing beside you!","Он поел, но ещё голоден и сонный. Нужно ещё мяса.":"It ate, but is still hungry and sleepy. It needs more meat.","Он с тобой: бодрый, подпрыгивает. Дома кнопкой у гнёздышка можно оставить его спать.":"It is with you: lively, bouncing. At home, the button by the nest can leave it to sleep.","Он свернулся дома и спит. Zzz… Кнопка «Взять дракона с собой» у гнёздышка его разбудит.":"It is curled up at home asleep. Zzz… The “Take dragon with you” button by the nest will wake it.","Он сыт, бодрый и подпрыгивает дома — готов! Кнопка «Взять дракона с собой» у гнёздышка.":"It is full, lively, and bouncing at home, ready! The “Take dragon with you” button is by the nest.","Он сыт, доволен и мурлычет. Больше не надо.":"It is full, content, and purring. No more needed.","Открыть страничку всадника ":"Open rider page: ","Пещера без дракона. Кристаллы и грибы — только на интерактивной карте, выход в лес в конце тропинки слева. Здесь качается сам всадник.":"The cave without a dragon. Crystals and mushrooms are only on the interactive map; the exit to the forest is at the end of the path on the left. This is where the rider grows stronger.","Попал!":"Hit!","Рынок шумит с утра: сталь, кожа, пряности и дорогое мясо. Торговцы зазывают к своим лавкам.":"The market hums from morning: steel, leather, spices, and expensive meat. The merchants call out from their stalls.","Рядом были ещё существа — присоединились к бою: ":"Other creatures were nearby — they joined the battle: ","Сбор":"Gathering","Сбор прерван.":"Gathering interrupted.","Сбор прерван: ты двинулся.":"Gathering interrupted: you moved.","Сбор прерван: ты уходишь.":"Gathering interrupted: you are leaving.","Слушай внимательно, ":"Listen carefully, ","Смотри на интерактивную карту: там цветочки и грибочки, существа с красными кольцами и выходы в конце тропинок с указателями. Подойдёшь к выходу — уйдёшь в соседнюю локацию, можно и через меню «Куда пойти».":"Look at the interactive map: there are flowers and mushrooms, creatures with red rings, and exits with signposts at the ends of paths. Walk to an exit to leave for the neighboring location, or use the “Where to go” menu.","Снять кольцо":"Take off the ring","Снять щит":"Take off the shield","Старейшина":"Elder","Страж":"Guard","Сюда напрямую нельзя: ":"You cannot go straight there: ","Таланты пока скрыты. Корми, гладь и сражайся рядом — маг через шар будет записывать наблюдения словами.":"Its talents are still hidden. Feed it, pet it, and fight beside it — the mage will record observations in words through the ball.","Твой квест: ":"Your quest: ","Тебя выбрал <b>":"You were chosen by a <b>","Ты вернулся обратно.":"You turned back.","Дома тихо и тепло. В волшебном шаре дремлет туман, а на заднем дворе сопит дракон.":"Home is quiet and warm. Mist sleeps in the crystal ball, and your dragon snores softly in the backyard.","Ты отдохнул. Дракон свернулся в гнёздышке и сопит. Zzz…":"You rested. Your dragon curled up in its nest and is snoring softly. Zzz…","Ты победил: ":"You defeated: ","Ты собираешь: ":"You are gathering: ","Ты собрал: ":"You gathered: ","Тёплое зелье, пахнет травами и мёдом. Силы вернулись.":"A warm potion smelling of herbs and honey. Your strength returns.","Фонтан":"Fountain","Цветочки и грибочки растут только на интерактивной карте. Собирать их небезопасно: зайдёшь в красное кольцо зверя и простоишь там две секунды — он нападёт. Выйдешь из кольца раньше — обойдётся.":"Flowers and mushrooms grow only on the interactive map. Gathering them is unsafe: step into a beast’s red ring and stand there for two seconds and it attacks. Step out sooner and you will be fine.","вышел из игры":"left the game","где-то в пути":"somewhere on the road","офлайн":"offline","ты здесь":"you are here","ур. ":"lv. ","☁️ Край утёса":"☁️ Edge of the crag","☁️ На Небесном утёсе растёт дракон. Сюда пешком не попасть, только на сытом драконе.":"☁️ Your dragon grows stronger on the Sky Crag. You cannot get here on foot, only on a well-fed dragon.","☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.":"☁️ You cannot reach the Sky Crag on foot. You need a well-fed dragon with you.","⚔ Бой":"⚔ Battle","⚔ Бой начался!":"⚔ Battle started!","⚔ Бой: бегай WASD во все стороны, оббегай соперников слева и справа, прыгай на пробел через удары. Блок — Shift, удары — J, K, L. Дракон действует сам.":"⚔ Battle: run with WASD in every direction, circle opponents on either side, jump over blows with Space. Block — Shift, attacks — J, K, L. Your dragon acts on its own.","⚔ В БОЮ":"⚔ IN BATTLE","⚔ Сбор прерван нападением!":"⚔ Gathering interrupted by an attack!","✨ Находка в сумку: ":"✨ Find into your bag: ","✨ Особый удар стал острее.":"✨ Your special attack grew sharper.","✨ Особый удар!":"✨ Special attack!","✨ Редкая находка! Собирать её долго, а вокруг опасно… ":"✨ A rare find! Gathering it takes long, and it is dangerous around… ","✨ особый удар готов":"✨ special attack ready","⤒ Прыгнул над ударом!":"⤒ Jumped over the blow!","⭐ Уровень всадника вырос! Теперь ":"⭐ Rider level up! Now ","🌍 Чат один на весь мир: рядом с ником видно, где автор сейчас, история при переходах не стирается.":"🌍 One chat for the whole world: beside each nickname you can see where its author is, and history is not erased when you travel.","🌑 Глубже в пещеру":"🌑 Deeper into the cave","🌬️ Кольцо ветра увело тебя!":"🌬️ The Ring of Wind whisked you away!","🌸 Цветы, грибы и кристаллы растут только на интерактивной карте. Сбор занимает время, крутится кружочек, редкая находка собирается дольше.":"🌸 Flowers, mushrooms, and crystals grow only on the interactive map. Gathering takes time, a little ring spins, and a rare find takes longer.","🌸 цветок":"🌸 flower","🌿 Новое существо не появляется внезапно: сначала знак ⚠️ на карте и шуршание кустов там, где оно выйдет. На тебе оно никогда не появится.":"🌿 A new creature never appears suddenly: first a ⚠️ sign on the map and rustling bushes where it will emerge. It will never appear on top of you.","🌿 трава":"🌿 herb","🌿 траву":"🌿 herb","🌿 травы":"🌿 herbs","🍄 гриб":"🍄 mushroom","🍖 Голодный дракон спит дома и с собой не пойдёт. Покорми его мясом из миски.":"🍖 A hungry dragon sleeps at home and will not come with you. Feed it meat from the bowl.","🍖 Мясо для дракона ×1":"🍖 Meat for your dragon ×1","🍖 Мясо дорогое, дракон ест очень хорошо.":"🍖 Meat is expensive; your dragon eats very well.","🍖 Мясо и еда":"🍖 Meat and food","🍖 Он голоден, свернулся дома и спит. Zzz… Покорми мясом из миски — мясо дорогое, добывай у зверей или покупай на рынке.":"🍖 It is hungry, curled up at home asleep. Zzz… Feed it meat from the bowl — meat is expensive; get it from beasts or buy it at the market.","🍖 мясо ×":"🍖 meat ×","🏆 Победа":"🏆 Victory","🏆 Победа!":"🏆 Victory!","🏘 В городе спокойно: у лекаря пахнет травами и банками здоровья, страж следит за дорогой к лесу, а старейшина знает старые истории о драконах.":"🏘 The town is peaceful: the healer’s stall smells of herbs and health jars, the guard watches the forest road, and the elder knows old dragon stories.","🏠 Оставить дракона дома":"🏠 Leave dragon at home","🐉 Взять дракона с собой":"🐉 Take dragon with you","🐉 Голодный дракон уснул дома.":"🐉 Your hungry dragon fell asleep at home.","🐉 Для дракона":"🐉 For your dragon","🐉 Дракон бережёт тебя 💗":"🐉 Your dragon protects you 💗","🐉 Дракон вырос! Уровень ":"🐉 Your dragon grew! Level ","🐉 Дракон кусает!":"🐉 Dragon bite!","🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.":"🐉 Your dragon waits at the entrance: the rider enters the cave alone.","🐉 Дракон отвлёкся на бабочку":"🐉 Your dragon got distracted by a butterfly","🐉 Дракон проголодался и улетел спать домой.":"🐉 Your dragon got hungry and flew home to sleep.","🐉 Дракон увёл тебя из-под удара!":"🐉 Your dragon pulled you out of harm’s way!","🐉 Дракон что-то чует…":"🐉 Your dragon senses something…","🐉 Кнопка у гнёздышка: взять дракона с собой или оставить дома спать. С собой он бодрый и подпрыгивает, дома свернётся и уснёт.":"🐉 The button by the nest: take your dragon with you or leave it home to sleep. With you it is lively and bouncing; at home it curls up and sleeps.","🐉 Летишь на драконе: ":"🐉 Flying on your dragon: ","🐉 Огонь дракона!":"🐉 Dragon fire!","🐉 Снаряжение дракона":"🐉 Dragon gear","🐉 У дракона здоровье уже полное, банка не потрачена.":"🐉 Your dragon’s health is already full; the jar was not used.","👥 Всадники со всего мира сейчас в пути — их странички хранят внешность, драконов и снаряжение.":"👥 Riders from all over the world are on their way — their pages keep their appearance, dragons, and gear.","👥 Этот всадник уже вышел из игры.":"👥 This rider has already left the game.","💍 Выпало кольцо: ":"💍 A ring dropped: ","💎 кристалл":"💎 crystal","💫 Ты очнулся дома":"💫 You woke up at home","💫 Ты пал…":"💫 You have fallen…","💬 Поговорить":"💬 Talk","📜 Квест готов":"📜 Quest ready","📜 Квест сдан! Награда: ":"📜 Quest handed in! Reward: ","📜 Сдать квест":"📜 Hand in quest","🔴 Красное кольцо вокруг зверя — радиус нападения. Простоишь внутри две секунды — нападёт, выйдешь раньше — нет. Дальний зверь не нападает.":"🔴 The red ring around a beast is its attack radius. Stand inside for two seconds and it attacks; step out sooner and it will not. A far beast never attacks.","🔴 нет связи, переподключение…":"🔴 no connection, reconnecting…","🕳 В пещеру дракона не пускают: здесь качается сам всадник. Выход в лес — в конце тропинки слева.":"🕳 Dragons are not allowed in the cave: here the rider grows stronger alone. The exit to the forest is at the end of the path on the left.","🕳 Пещера":"🕳 Cave","🗡 Меч всадника":"🗡 Rider’s sword","🗡️ Меч всадника":"🗡️ Rider’s sword","🗡 Меч твой. В бою кнопка меча бьёт сильнее кулака.":"🗡 The sword is yours. In battle the sword button hits harder than a fist.","🗡 Оружейник":"🗡 Weaponsmith","🗺 Взять квест":"🗺 Take a quest","🚪 Дверь в город":"🚪 Door to town","🚶 Идёшь: ":"🚶 Walking: ","🚶 Локации идут ступенчато: дом → город → рынок и лес → пещера и утёс. Дорога занимает время.":"🚶 Locations are stepped: home → town → market and forest → cave and crag. Travel takes time.","🛒 На рынке меч, броня по частям и щит, дорогое мясо и снаряжение дракона. Травы, грибы и кристаллы продавай в лавке еды.":"🛒 At the market: a sword, armor piece by piece and a shield, expensive meat, and dragon gear. Sell herbs, mushrooms, and crystals at the food stall.","🛡 Дракону спокойнее в бою.":"🛡 Your dragon feels calmer in battle.","🛡 Лавка брони":"🛡 Armor shop","🛡 Лёгкий нагрудник дракона":"🛡 Light dragon chestplate","🛡️ Выпал щит: ":"🛡️ A shield dropped: ","🛡️ Крепкий щит в сумке, надень его оттуда.":"🛡️ A sturdy shield is in your bag; put it on from there.","🟢 онлайн":"🟢 online","🧑 Твоё здоровье уже полное, банка не потрачена.":"🧑 Your health is already full; the jar was not used.","🪧 В конце тропинок на карте выходы с указателями. Подойдёшь к выходу — уйдёшь в соседнюю локацию, можно и через меню «Куда пойти», дорога та же.":"🪧 At the ends of paths on the map are exits with signposts. Walk to an exit to leave for the neighboring location, or use the “Where to go” menu; the road is the same.","🪶 Летать на утёс легче.":"🪶 Flying to the crag is easier.","🪶 Удобное седло":"🪶 Comfy saddle","🪺 Спит · покорми":"🪺 Sleeping · feed it","🫙 Банка здоровья в сумке. Используй её оттуда и выбери, кого лечить.":"🫙 A health jar is in your bag. Use it from there and choose whom to heal.","🫙 Банка здоровья — лечит тебя или дракона, кого выберешь":"🫙 Health jar — heals you or your dragon, your choice","🫙 Банка здоровья: дракон полностью вылечен.":"🫙 Health jar: your dragon is fully healed.","🫙 Банка здоровья: ты полностью вылечен.":"🫙 Health jar: you are fully healed.","🫙 Банок здоровья в сумке нет. Купи у лекаря в городе.":"🫙 No health jars in your bag. Buy one from the healer in town.","🫙 В бою банку не открыть.":"🫙 You cannot open a jar in battle.","👥 Онлайн: ":"👥 Online: ","🍖🍖 Мясо ×3":"🍖🍖 Meat ×3","🛏 Кровать":"🛏 Bed","🍖 Миска":"🍖 Bowl","👵 Старейшина":"👵 Elder","👴 Старейшина":"👴 Elder","💗 Лекарь":"💗 Healer","🛡 Страж":"🛡 Guard","⛲ Фонтан":"⛲ Fountain","Красный":"Red","Синий":"Blue","Зелёный":"Green","Жёлтый":"Yellow","Фиолетовый":"Purple","Коричневый":"Brown","Белый":"White","Чёрный":"Black","Золотой":"Golden","Серебряный":"Silver","Нагрудник":"Chestplate","Седло":"Saddle","Он ":"It ","⚔ Ты влетел в бой!":"⚔ You flew into battle!","Ты помогаешь всаднику ":"You are helping rider "," влетел в бой и помогает тебе!":" flew into the battle and is helping you!"," покинул бой.":" left the battle.","Бой рядом уже закончился.":"The nearby battle is already over.","Ты не успел нанести урона, опыта за этот бой нет.":"You dealt no damage, so there is no experience for this battle.","Лут разделён между участниками боя.":"Loot was shared among the battle participants.","Добыча: ":"Loot: ","⚔ БОЙ":"⚔ BATTLE","⚔ Большой оранжевый круг вокруг всадника и существ — там идёт бой. Приглашений нет: сам решай — войти в круг и помочь или пройти мимо. Что выпало с существа, пишется в чат — там остаётся история добычи.":"⚔ A big orange circle around a rider and creatures means a battle is going on there. There are no invitations: decide for yourself — step into the circle and help, or just pass by. Loot is shared randomly among those who dealt at least 30% of the damage to a creature: one poke earns no loot."," Соседний всадник увидит оранжевый круг боя на карте и сам решит, влезть или пройти мимо.":" A neighbouring rider will see the orange battle circle on the map and decide for themselves whether to join or pass by.","⚔ Подойди в оранжевый круг боя — и влетишь в бой.":"⚔ Step into the orange battle circle and you will fly into the battle.","Не удалось влезть в бой: он уже закончился. Влезай, подойдя в оранжевый круг боя на карте.":"Could not join the battle: it is already over. Join by stepping into the orange battle circle on the map.","🌲🌲 Глубже в лес":"🌲🌲 Deeper into the forest","🌲🌲🌲 Чаща леса":"🌲🌲🌲 Forest thicket","🏰 Подземелье · 1 этаж":"🏰 Dungeon · floor 1","🏰 Подземелье · 2 этаж":"🏰 Dungeon · floor 2","🏰 Подземелье · 3 этаж":"🏰 Dungeon · floor 3","🌲 Глубже в лес":"🌲 Deeper into the forest","🌲🌲 В чащу леса":"🌲🌲 Into the thicket","🌲 Обратно в лес":"🌲 Back to the forest","🌲 Обратно из чащи":"🌲 Back from the thicket","🏰 В подземелье":"🏰 Into the dungeon","⬆ Наверх в пещеру":"⬆ Up to the cave","⬇ Вниз · 2 этаж":"⬇ Down · floor 2","⬆ Наверх · 1 этаж":"⬆ Up · floor 1","⬇ Вниз · 3 этаж":"⬇ Down · floor 3","⬆ Наверх · 2 этаж":"⬆ Up · floor 2","⬇ Лестница вниз":"⬇ Stairs down","⬆ Лестница наверх":"⬆ Stairs up","🌑 Осмотреться":"🌑 Look around","через лес, потом глубже в лес":"through the forest, then deeper into it","через лес и глубже в лес, потом в чащу":"through the forest and deeper, then into the thicket","через пещеру, потом вниз в подземелье":"through the cave, then down into the dungeon","через первый этаж подземелья, потом ниже":"through dungeon floor 1, then lower","через второй этаж подземелья, потом ещё ниже":"through dungeon floor 2, then even lower","🌲 В конце тропинки справа можно уйти глубже в лес, а оттуда — в самую чащу. Чем глубже, тем сильнее звери и лучше добыча.":"🌲 At the end of the path on the right you can go deeper into the forest, and from there into the very thicket. The deeper you go, the stronger the beasts and the better the loot.","🕳 В пещеру дракона не пускают: здесь качается сам всадник. Справа вход в подземелье-лабиринт, выход в лес — слева.":"🕳 Dragons are not allowed into the cave: here the rider grows stronger alone. On the right is the entrance to the dungeon labyrinth, the way back to the forest is on the left.","🏰 Подземелье — лабиринт: каменные стены, двери налево и направо, в конце лестница вниз на следующий этаж. Чем ниже, тем сильнее монстры и лучше добыча. Дракон ждёт у входа.":"🏰 The dungeon is a labyrinth: stone walls, doors left and right, stairs down to the next floor at the far end. The lower you go, the stronger the monsters and the better the loot. Your dragon waits at the entrance.","Лес дышит прохладой и смолой. Тропинки уходят к городу, в чащу, к пещере и под облака, а между деревьями что-то шуршит.":"The forest breathes cool air and resin. Paths lead toward the town, into the thicket, to the cave, and up beneath the clouds, and something rustles between the trees.","Деревья здесь стоят теснее, свет едва пробивается сквозь кроны. В глубине леса тихо — слишком тихо.":"The trees stand closer here, and light barely finds its way through the crowns. Deep in the forest it is quiet — too quiet.","Самая чаща. Воздух густой от запаха мха, а старые деревья словно слушают каждый шаг.":"The deepest thicket. The air is thick with the scent of moss, and the old trees seem to listen to every step.","В пещере пахнет камнем и холодной водой. Где-то в темноте капает, а дальше зияет вход в подземелье.":"The cave smells of stone and cold water. Somewhere in the dark, water drips, and farther in yawns the entrance to the dungeon.","Первый этаж подземелья. Факелы трещат на каменных стенах, коридоры расходятся в темноту, а где-то внизу ждёт лестница.":"The first floor of the dungeon. Torches crackle on stone walls, corridors vanish into darkness, and somewhere below, stairs are waiting.","Второй этаж. Воздух холоднее, тени длиннее, а из темноты доносится шорох костей.":"The second floor. The air is colder, the shadows longer, and from the darkness comes the rustle of bones.","Самая глубь подземелья. Здесь темно, холодно и очень тихо — тишина перед чем-то большим.":"The deepest floor of the dungeon. It is dark, cold, and very quiet here — the quiet before something big.","Войти домой":"Enter your home","🔮 Волшебный шар":"🔮 Crystal ball","🔮 Маг из шара":"🔮 Mage in the ball","Покорми дракона мясом из миски дома. Голодный дракон спит дома и с собой не пойдёт.":"Feed the dragon meat by its nest in the backyard. A hungry dragon sleeps in the yard and will not come with you.","📜 Квест выполнен. Вернись домой и сдай его магу через волшебный шар: сам он не засчитается, маг похвалит и даст следующий.":"📜 Quest complete. Return home and hand it in to the mage through the crystal ball: it will not count by itself; the mage will praise you and give the next one.","🔮 В волшебном шаре дома живёт голос мага: через него приходят квесты и награды.":"🔮 The mage’s voice lives in the crystal ball at home: quests and rewards come through it.","🚶 В списке только соседние локации: из дома — город, из города — рынок или лес, дальше ступенчато. Дорога занимает время.":"🚶 The list shows only neighbouring locations: from home — town, from town — the market or the forest, then step by step. Travel takes time.","📜 Квест выполнен! Вернись домой и сдай его магу через волшебный шар — он похвалит и даст следующий.":"📜 Quest complete! Return home and hand it in to the mage through the crystal ball — he will praise you and give the next one.","Дело сделано. Возвращайся домой: маг уже смотрит из шара и ждёт твоего рассказа.":"Task done. Return home: the mage is already watching from the ball, waiting for your story.","Ты очнулся в своей кровати, раны перевязаны. Дракон доставил тебя домой и теперь отдыхает. Покорми его и отдохни на кровати.":"You woke up in your own bed, your wounds bandaged. Your dragon brought you home and is resting now. Feed it and rest on the bed.","Вижу в шаре: дело сделано, ":"I can see in the ball: the task is done, ","\\n\\nСделаешь — возвращайся домой и сдавай его мне через шар.":"\\n\\nWhen it is done, return home and hand it in to me through the ball.",". Я говорю с тобой из волшебного шара в твоём доме. У меня есть для тебя дело: возьми квест, когда будешь готов.":". I am speaking to you from the crystal ball in your home. I have a task for you: take a quest when you are ready.","Вот ты и очнулся дома, ":"So you have woken up at home, ",". Я говорю с тобой из волшебного шара. Твой дракон ждёт на заднем дворе, голодный и сонный в своём гнёздышке. У меня для тебя первый квест, а дороги отсюда ведут ступенчато, от места к месту.":". I am speaking to you from the crystal ball. Your dragon waits in the backyard, hungry and sleepy in its nest. I have your first quest, and the roads from here lead step by step, from place to place.","🌿 Задний двор":"🌿 Backyard","сначала домой":"home first","скелет":"skeleton","скелет-маг":"skeleton mage","монстрик":"little monster","упырь":"ghoul","призрак":"wraith","костяной рыцарь":"bone knight","🧰 Сундук!":"🧰 A chest!","Сундук оказался пустым…":"The chest was empty…","Ты открыл сундук!":"You opened the chest!","Сундук уже открыт.":"The chest is already open.","Подойди ближе к сундуку.":"Come closer to the chest.","Сундуки не любят жадных: подожди, прежде чем открывать следующий.":"Chests dislike greed: wait before opening the next one.","В подземелье живут скелеты и монстрики. Там тяжело: много ходов, сундуки встречаются крайне редко, а фармить их нельзя.":"Skeletons and little monsters live in the dungeon. It is hard down there: many passages, chests are extremely rare, and they cannot be farmed.","🐔 Курочки":"🐔 Hens","🥚 Собрать яйца":"🥚 Collect eggs","🏠 В дом":"🏠 Into the house","🌿 Оставить дракона во дворе":"🌿 Leave the dragon in the yard","Яйца":"Eggs","Курочки":"Hens","🍖 Голодный дракон спит дома и с собой не пойдёт. Покорми его мясом из миски дома.":"🍖 A hungry dragon sleeps in the backyard and will not come with you. Feed it meat by its nest in the yard.","🐉 Пока дракон маленький, он живёт дома, у миски. Большое гнездо во дворе ждёт: после 10 уровня дракон вырастет большим и поселится там.":"🐉 The dragon lives in the backyard, not always in the house. The button by its nest in the yard takes it with you or leaves it sleeping in the yard.","🐔 Курочки несут яйца в курятнике. Яйца можно продать на рынке, а в лавке еды живут ещё курочки на продажу.":"🐔 Hens lay eggs in the coop. Eggs can be sold at the market, and more hens wait for buyers at the food stall.","🚶 В списке только соседние локации: из дома — город и задний двор, из города — рынок или лес, дальше ступенчато. Дорога занимает время.":"🚶 Only neighbouring locations are listed: from home — the city and the backyard, from the city — the market or the forest, then step by step. Travel takes time.","Голодный дракон спит на заднем дворе. Кормить его надо очень хорошо, мясо дорогое, поэтому многое делай сам, а дракона береги для неба и трудных боёв.":"A hungry dragon sleeps in the backyard. It must be fed very well and meat is expensive, so do much yourself and save the dragon for the sky and hard fights."," · бодрствует во дворе":" · awake in the yard"," · спит во дворе":" · asleep in the yard","🍖 Он голоден, свернулся дома и спит. Zzz… Покорми мясом из миски дома — мясо дорогое, добывай у зверей или покупай на рынке.":"🍖 It is hungry, curled up in the backyard and asleep. Zzz… Feed it meat from the bowl in the yard — meat is expensive, hunt beasts or buy it at the market.","Он с тобой: бодрый, подпрыгивает. Дома его можно оставить спать.":"It is with you: lively, hopping. In the yard, the button by its nest can leave it sleeping there.","Он сыт, бодрый и подпрыгивает дома — готов! Дома можно взять его с собой.":"It is fed, lively and hopping in the yard, ready! The “Take the dragon with you” button is by its nest.","Он свернулся дома и спит. Zzz… Дома можно разбудить его и взять с собой.":"It is curled up in the backyard and asleep. Zzz… The “Take the dragon with you” button by its nest will wake it.","Во дворе курочек: ":"Hens in the yard: "," · яиц ждёт в курятнике: ":" · eggs waiting in the coop: ","через дом, потом на задний двор":"through the house, then to the backyard","🐉 Голодный дракон уснул во дворе.":"🐉 The hungry dragon fell asleep in the yard.","Тёплый свет, тихий дом и волшебный шар на подставке. В его стекле дремлет туман, а за домом — задний двор дракона.":"Warm light, a quiet home, and a crystal ball on its stand. Mist sleeps inside the glass, and beyond the house lies your dragon’s backyard.","За домом тихо шелестит трава, а за крышей виднеется город. Здесь большое гнездо дракона, а в курятнике на сене возятся курочки.":"Grass rustles quietly behind the house, and the city shows beyond the roof. Here is the dragon’s big nest, and hens bustle on the hay in the coop.","Ням-ням! Дракон проснулся, потянулся крыльями и подпрыгивает — готов! Дома можно взять его с собой.":"Nom-nom! The dragon woke up, stretched its wings and is hopping, ready! The “Take the dragon with you” button is nearby.","Дракон свернулся в гнёздышке во дворе, укрылся хвостом и уснул. Zzz… Во дворе он будет спать, пока не возьмёшь его с собой.":"The dragon curled up in its nest in the yard, tucked itself under its tail and fell asleep. Zzz… It will sleep in the yard until you take it with you.","Ты отдохнул. Дракон свернулся в гнёздышке на заднем дворе и сопит. Zzz…":"You rested. The dragon curled up in its nest in the backyard and is snoring softly. Zzz…","🐔 Курочка для заднего двора":"🐔 A hen for the backyard","🐔 Курочка теперь живёт на заднем дворе и будет нести яйца.":"🐔 The hen now lives in the backyard and will lay eggs.","🥚 яйцо":"🥚 egg","Курочек во дворе: ":"Hens in the yard: ",". Яиц ждёт в курятнике: ":" Eggs waiting in the coop: ",". Они несут яйца со временем: собирай кнопкой «Собрать яйца», продавай на рынке. Чем больше курочек, тем немножко быстрее яйца. Курочек можно приобрести на рынке, в лавке еды. Разводить курочек будем дальше.":". They lay eggs over time: collect them with the “Collect eggs” button and sell them at the market. Hens can be bought at the market, at the food stall. Breeding hens comes later.","Яиц пока нет. Курочки несут со временем, загляни во двор чуть позже.":"No eggs yet. Hens lay over time; check the yard a little later.","🥚 Собрано яиц: ":"🥚 Eggs collected: ",". Они в сумке, продать можно на рынке.":". They are in your bag; sell them at the market.","Дракон устал и проголодался — он отправился спать на задний двор. Покорми его.":"The dragon is tired and hungry — it went to sleep in the backyard. Feed it.","🐉 Дракон проголодался и улетел спать на задний двор.":"🐉 The dragon got hungry and flew off to sleep in the backyard.",". Я говорю с тобой из волшебного шара. Твой дракон живёт на заднем дворе, голодный и сонный в своём гнёздышке. У меня для тебя первый квест, а дороги отсюда ведут ступенчато, от места к месту.":". I am speaking to you from the crystal ball. Your dragon lives in the backyard, hungry and sleepy in its nest. I have your first quest, and the roads from here lead step by step, from place to place.","🐉 Дракон ранен и улетел домой!":"🐉 The dragon is wounded and flew home!","🐉 Дракон ранен!":"🐉 The dragon is wounded!","🐉 Дракон ранен и отдыхает во дворе. Покорми его, дай банку здоровья или отдохни дома.":"🐉 The dragon is wounded and resting in the backyard. Feed it, give it a health jar, or rest at home.","⚔ Монстры догнали тебя и прервали дорогу!":"⚔ The monsters caught up with you and interrupted the road!","Монстр уже коснулся тебя красным кругом: в первые секунды дороги он ещё может догнать тебя и прервать переход боем.":"A monster has already touched you with its red ring: in the first seconds of the road it can still catch up and interrupt the journey with a battle.","ур.":"lv.","⚔ Бой: бегай WASD во все стороны, оббегай соперников слева и справа, прыгай на пробел через удары. Блок — Shift, удары — J, K, L. Дракон действует сам, а монстры бьют и его тоже — следи за его полоской здоровья.":"⚔ Battle: run with WASD in every direction, circle opponents left and right, jump with Space over blows. Block — Shift, strikes — J, K, L. The dragon acts on its own, and monsters hit it too — watch its health bar.","🐉 Дракон увернулся!":"🐉 The dragon dodged!","В волшебном шаре кто-то чихнул. Маг делает вид, что это был туман.":"Someone sneezed inside the crystal ball. The mage pretends it was the mist.","За окном пролетел голубь и заглянул в дом с важным видом.":"A pigeon flew past the window and peeked inside, looking very important.","Кровать скрипнула сама по себе. Наверное, скучает.":"The bed creaked all by itself. It must be missing you.","Где-то в стене тихо шуршит. Дом живёт своей жизнью.":"Something rustles quietly inside the wall. The house has a life of its own.","Чайник на кухне вздохнул паром, хотя его никто не ставил.":"The kettle sighed out a puff of steam, though nobody put it on.","Пылинки танцуют в луче света, как маленькие дракончики.":"Dust motes dance in a ray of light like tiny dragons.","Курочка посмотрела на большое гнездо. Гнездо посмотрело в ответ. Ничья.":"A hen looked at the dragon. The dragon looked at the hen. A draw.","Во дворе кто-то чихнул. Курочки сделали вид, что это не они.":"Someone sneezed in the yard. The hens pretended it was not them.","Ветер качнул калитку, и она скрипнула что-то приветственное.":"The wind nudged the gate, and it creaked something welcoming.","Одна курочка гордо прошла мимо, будто она здесь главная.":"One hen strutted past proudly, as if she runs this place.","Бабочка села на край большого гнезда и замерла, будто ждёт кого-то большого.":"A butterfly landed on the dragon’s nose. The dragon froze and holds its breath.","Соседский кот заглянул через забор и быстро передумал.":"The neighbour’s cat peeked over the fence and quickly changed its mind.","Голубь нагадил прямо на шлем стража. Страж делает вид, что так и задумано.":"A pigeon pooped right on the guard’s helmet. The guard pretends it was meant to be.","Лекарь чихнул в пучок трав, и травы чихнули в ответ.":"The healer sneezed into a bundle of herbs, and the herbs sneezed back.","Старейшина задремал у фонтана и проснулся с очень мудрым лицом.":"The elder dozed off by the fountain and woke up looking very wise.","У фонтана плещутся голуби и обсуждают городские новости.":"Pigeons splash in the fountain, discussing the town news.","Кто-то уронил корзину яблок, и весь город помогал собирать.":"Someone dropped a basket of apples, and the whole town helped gather them.","Страж зевнул так широко, что голубь чуть не залетел.":"The guard yawned so wide a pigeon nearly flew in.","Кто-то на рынке громко чихнул. Торговцы хором сказали: «Будь здоров!»":"Someone sneezed loudly at the market. The merchants chorused: “Bless you!”","Торговец мясом подмигнул курочке. Курочка не продаётся.":"The meat merchant winked at a hen. The hen is not for sale.","Где-то звякнули монеты, и все торговцы навострили уши.":"Coins jingled somewhere, and every merchant pricked up their ears.","Покупатель торговался так долго, что цена сама сдалась.":"A customer haggled for so long that the price gave up on its own.","Кот стащил с прилавка сосиску и ушёл с достоинством.":"A cat stole a sausage from a stall and left with dignity.","Пахнет пряностями, кожей и чужими секретами.":"It smells of spices, leather, and other people’s secrets.","В кустах кто-то чихнул. Кусты сделали вид, что это ветер.":"Someone sneezed in the bushes. The bushes pretended it was the wind.","Белка уронила шишку и посмотрела вниз с укором.":"A squirrel dropped a pinecone and glared down reproachfully.","Где-то ухнула сова, хотя сейчас совсем не ночь.":"An owl hooted somewhere, though it is not night at all.","Ветер прошёлся по кронам, и лес зашептался.":"Wind moved through the treetops, and the forest started whispering.","Грибочек у тропинки выглядит очень довольным собой.":"A little mushroom by the path looks very pleased with itself.","Дятел постучал по дереву и замолчал, будто что-то вспомнил.":"A woodpecker tapped a tree, then stopped, as if it remembered something.","Где-то в темноте капнула вода. Очень торжественно.":"Water dripped somewhere in the dark. Very solemnly.","Скелет вдали чихнул. Чем — загадка подземелья.":"A skeleton sneezed in the distance. With what — a dungeon mystery.","Кости под ногами хрустнули. Кто-то здесь уже обедал.":"Bones crunched underfoot. Someone has already had lunch here.","Эхо повторило шаги и добавило от себя лишних.":"The echo repeated the footsteps and added a few of its own.","Факел мигнул, и тени сделали вид, что ничего не было.":"A torch flickered, and the shadows pretended nothing happened.","В глубине что-то звякнуло. Может, монета. Может, зубы.":"Something jingled in the depths. Maybe a coin. Maybe teeth.","Облако проплыло мимо и помахало краем.":"A cloud drifted by and waved its edge.","Ветер здесь пахнет высотой и приключениями.":"The wind here smells of heights and adventures.","Гарпия вдали расчёсывает перья и никого не трогает. Пока.":"A harpy in the distance is preening her feathers, bothering no one. For now.","Солнце подмигнуло из-за облака.":"The sun winked from behind a cloud.","Где-то внизу очень далеко чихнул город.":"Somewhere far below, the town sneezed.","Кристаллы на утёсе тихо звенят от ветра.":"The crystals on the cliff chime softly in the wind.","🪙 Кто-то обронил монетку. Она блестит и явно ничья.":"🪙 Someone dropped a coin. It glints, and it is clearly nobody’s.","Поднять монетку":"Pick up the coin","🪙 Монетку уже подняли":"🪙 The coin has already been picked up","🪙 Монетка твоя: +1":"🪙 The coin is yours: +1","🍎 Упало яблоко и откатилось в сторону. Лежит и ждёт.":"🍎 An apple fell and rolled aside. It lies there, waiting.","Взять яблоко":"Take the apple","🍎 Яблоко уже взяли":"🍎 The apple has already been taken","🍎 Яблоко в сумке":"🍎 Apple in your bag","🌿 Ветер принёс пучок лечебных трав прямо под ноги.":"🌿 The wind brought a bundle of healing herbs right to your feet.","Взять травы":"Take the herbs","🌿 Травы уже взяли":"🌿 The herbs have already been taken","🌿 Травы в сумке":"🌿 Herbs in your bag","уже не видно":"no longer in sight","Яблоки":"Apples","съесть":"eat","Съесть яблоко":"Eat an apple","🍎 Яблоко съедено, силы чуть вернулись.":"🍎 Apple eaten, your strength returns a little.","🍎 Здоровье полное, яблоко подождёт в сумке.":"🍎 Your health is full; the apple will wait in your bag.","🍎 В бою яблоко не съесть.":"🍎 No eating apples in battle.","🍎 яблоко":"🍎 apple","🐉 Гнездо дракона":"🐉 Dragon's nest","Гнездо дракона":"Dragon's nest","Дома можно взять его с собой.":"Visit its nest in the yard to take it with you.","У гнезда во дворе можно оставить его дома.":"By the nest in the yard you can leave it at home.","Большое гнездо ждёт во дворе. Пока дракон маленький, он живёт дома, у миски. Когда вырастет большим, после 10 уровня, он поселится здесь, во дворе.":"The big nest waits in the yard. While the dragon is small, it lives in the house, by its bowl. When it grows big, after level 10, it will settle here in the yard.","Дракон свернулся дома, укрылся хвостом и уснул. Zzz… Дома он будет спать, пока не возьмёшь его с собой.":"The dragon curled up at home, tucked itself under its tail and fell asleep. Zzz… It will sleep at home until you take it with you.","🐉 Дракон ранен и отдыхает дома. Покорми его, дай банку здоровья или отдохни дома.":"🐉 The dragon is wounded and resting at home. Feed it, give it a health jar, or rest at home.","Ты отдохнул. Дракон свернулся дома и сопит. Zzz…":"You rested. The dragon curled up at home and is snoring softly. Zzz…","🍖 Миска пустая":"🍖 Empty bowl","🍖 Миска · ест":"🍖 Bowl · eating","сек":"sec","Миска пустая. Накидай в неё мяса — дракончик подойдёт и будет кушать, над миской пойдёт таймер.":"The bowl is empty. Put meat in it and the little dragon will come and eat, with a timer over the bowl.","Мясо уже в миске, дракончик кушает. Подожди, пока доест.":"The meat is already in the bowl and the little dragon is eating. Wait until it finishes.","В миске уже много мяса. Дай дракончику доесть.":"There is already plenty of meat in the bowl. Let the little dragon finish eating.","Ты накидал мяса в миску. Дракончик подошёл и кушает — над миской идёт таймер.":"You put meat in the bowl. The little dragon came over and is eating — the timer is running over the bowl.","Ты добавил ещё мяса в миску. Дракончик кушает дальше.":"You added more meat to the bowl. The little dragon keeps eating.","ням-ням":"nom-nom","Миска пустая. Накидай в неё мяса — дракончик подойдёт и будет кушать, над миской пойдёт таймер. Мяса у тебя нет: добывай у лесных зверей или покупай на рынке — оно дорогое, дракон ест хорошо.":"The bowl is empty. Put meat in it and the little dragon will come and eat, with a timer over the bowl. You have no meat: get it from forest beasts or buy it at the market — it is expensive, and the dragon eats well.","⚔ Подходишь к существу — бой начнётся, когда подойдёшь вплотную.":"⚔ You walk toward the creature — the battle starts when you get right up to it.","🗡 У тебя нет меча. Купи меч на рынке, а пока бей кулаком 👊":"🗡 You have no sword. Buy one at the market; for now, punch with your fist 👊","У тебя нет меча":"You have no sword","удары — J, K, L":"attacks — J, K, L","удары — J и L, меча у тебя нет, бей кулаком":"attacks — J and L; you have no sword, punch with your fist","⚔ Подойди вплотную к существу — издалека в бой не вступить.":"⚔ Get right up to the creature — you cannot join a battle from afar."};
 Object.assign(I18N,{
+"Вход закрыт":"Entrance closed","шипастая черепаха":"spiky turtle",
+"Надето: в рюкзаке вес не занимает. Если снять, займёт":"Worn: takes no bag weight. If taken off, it will take",
+"💫 Восстановление":"💫 Recovering","Ты упал в бою и теперь восстанавливаешься дома. Отдохни, раны затянутся.":"You fell in battle and are now recovering at home. Rest while your wounds heal.",
+"Восстановление после падения":"Recovery after falling","осталось":"left","Ты восстановился после падения. Можно снова в дорогу.":"You have recovered from the fall. You can set out again.",
+"Сначала восстановись после падения: осталось":"Recover from the fall first: left",
+"Теперь восстановление дома: две минуты, таймер на экране.":"Now you recover at home for two minutes; the timer is on screen.",
 "Лечить себя":"Heal yourself","Лечить дракона":"Heal the dragon","Банка здоровья":"Health jar","🛏 Сон":"🛏 Sleep",
 "Ты спишь, а дракон сопит рядом. Zzz…":"You sleep while your dragon snores beside you. Zzz…","Проснуться":"Wake up",
 "Вес сумки":"Bag weight","Сумка: предметы лежат внутри, их можно перетаскивать":"Bag: items lie inside and can be dragged","кг":"kg","Сумка переполнена по весу. Продай или выбрось что-нибудь тяжёлое.":"Your bag is over its weight limit. Sell something heavy first.",
@@ -660,7 +666,7 @@ const isForestLoc=id=>id==='forest'||id==='forest2'||id==='forest3';
 const isNoDragonLoc=id=>id==='cave'||isDungeonLoc(id); // dragon waits at the entrance
 const isPrivateLoc=id=>id==='room'||id==='yard'; // home and backyard are only yours: no other riders there, ever
 // dungeon and cave: skeletons and monsters only, no beasts underground
-const MOBS={rat:{name:'крыса',hp:42,dmg:8,meat:1,coins:2,xp:8},boar:{name:'кабанчик',hp:70,dmg:14,meat:2,coins:4,xp:14},wolf:{name:'волк',hp:86,dmg:27,meat:2,coins:6,xp:20},bat:{name:'летучая мышь',hp:48,dmg:11,meat:1,coins:4,xp:14},golem:{name:'каменный голем',hp:140,dmg:22,meat:0,coins:13,xp:32},harpy:{name:'гарпия',hp:95,dmg:20,meat:2,coins:11,xp:30},skeleton:{name:'скелет',hp:105,dmg:26,meat:0,coins:10,xp:30},skeletonMage:{name:'скелет-маг',hp:88,dmg:27,meat:0,coins:13,xp:36},imp:{name:'монстрик',hp:78,dmg:18,meat:0,coins:8,xp:26},ghoul:{name:'упырь',hp:145,dmg:25,meat:0,coins:12,xp:38},wraith:{name:'призрак',hp:115,dmg:31,meat:0,coins:16,xp:44},boneKnight:{name:'костяной рыцарь',hp:210,dmg:40,meat:0,coins:24,xp:58}};
+const MOBS={rat:{name:'крыса',hp:42,dmg:8,meat:1,coins:2,xp:8},boar:{name:'кабанчик',hp:70,dmg:14,meat:2,coins:4,xp:14},wolf:{name:'волк',hp:86,dmg:27,meat:2,coins:6,xp:20},bat:{name:'летучая мышь',hp:48,dmg:11,meat:1,coins:4,xp:14},golem:{name:'каменный голем',hp:140,dmg:22,meat:0,coins:13,xp:32},harpy:{name:'гарпия',hp:95,dmg:20,meat:2,coins:11,xp:30},skeleton:{name:'скелет',hp:105,dmg:26,meat:0,coins:10,xp:30},skeletonMage:{name:'скелет-маг',hp:88,dmg:27,meat:0,coins:13,xp:36},imp:{name:'монстрик',hp:78,dmg:18,meat:0,coins:8,xp:26},ghoul:{name:'упырь',hp:145,dmg:25,meat:0,coins:12,xp:38},wraith:{name:'призрак',hp:115,dmg:31,meat:0,coins:16,xp:44},boneKnight:{name:'костяной рыцарь',hp:210,dmg:40,meat:0,coins:24,xp:58},spikyTurtle:{name:'шипастая черепаха',hp:175,dmg:18,meat:2,coins:14,xp:38}}; // slow, spiky and very tough shell
 const ARMOR=[['helmet','Шлем',35],['armor','Броня',70],['pants','Штаны',45],['gloves','Перчатки',25],['boots','Ботинки',30],['bracers','Наручи',28]];
 
 // Armour by level: every slot has three different pieces. Higher
@@ -752,7 +758,7 @@ const RINGS={
  wind:{ico:'💍',gem:'🌬️',name:'Кольцо ветра',bonus:'дорога легче и ты ловчее'},
  luck:{ico:'💍',gem:'🍀',name:'Кольцо удачи',bonus:'находки попадаются чаще'},
  heart:{ico:'💍',gem:'💗',name:'Кольцо сердца',bonus:'дракон рядом спокойнее и сытнее'}};
-function ringImg(kind){return 'assets/item-ring-'+kind+'.webp?v=batch18';}
+function ringImg(kind){return 'assets/item-ring-'+kind+'.webp?v=batch19';}
 const RING_QUALITY=['','обычное','редкое','сияющее']; // words only, no numbers in UI
 const SHIELDS=[null,
  {name:'Деревянный щит',bonus:'броня растёт, удары смягчаются, поднятый щит иногда отбивает удар совсем'},
@@ -860,7 +866,7 @@ function applyLootDescriptor(loot){
 function rollLootDescriptor(mobType,depth){
   // loot into the bag: rings first of all, sometimes a shield or a find;
   // deeper forest and deeper dungeon floors drop better loot
-  const strong=({rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16,imp:0.08,skeleton:0.10,ghoul:0.14,skeletonMage:0.16,wraith:0.20,boneKnight:0.26}[mobType]||0)+((depth||1)-1)*0.045;
+  const strong=({rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16,spikyTurtle:0.17,imp:0.08,skeleton:0.10,ghoul:0.14,skeletonMage:0.16,wraith:0.20,boneKnight:0.26}[mobType]||0)+((depth||1)-1)*0.045;
   const luck=ringBonus('luck');
   let loot=null;
   if(Math.random()<0.15+strong+luck*0.03){ // loot not always
@@ -1045,9 +1051,9 @@ const MAP_EXITS={
 // purpose still takes you back. Same table on the server.
 const ENTRANCE_SPAWNS={
  forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]},
- forest2:{forest:[296,650],forest3:[3004,650]},
+ forest2:{forest:[296,650],forest3:[2880,650]}, // well clear of the thicket exit circle: Back from the thicket must not throw you straight back in
  forest3:{forest2:[296,980]},
- cave:{forest:[296,800],dungeon1:[3004,660]},
+ cave:{forest:[296,800],dungeon1:[2880,660]},
  dungeon1:{cave:[296,940],dungeon2:[2904,940]},
  dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]},
  dungeon3:{dungeon2:[296,940]},
@@ -1109,8 +1115,13 @@ function obstacleKind(locId,i){
 function solidEllipse(locId,o,i){
   const kind=obstacleKind(locId,i);
   if(kind==='pond'||kind==='pool')return[o[0],o[1],o[2],o[3]];
-  return[o[0],o[1]+o[3]*0.72,Math.min(72,o[2]*0.30),36];} // trunk / base only
+  return[o[0],o[1]+o[3]*0.95,Math.min(58,o[2]*0.24),30];} // visible trunk / base only: solid, crown can be walked behind
 function obstacleCollide(){
+  const closed=CLOSED_ENTRANCES[loc];
+  if(closed){const dx=pos.x-closed.x,dy=pos.y-closed.y,d=Math.hypot(dx,dy),min=closed.r+24;
+    if(d<min){if(!closedInside)toast('⛔ Вход закрыт');
+      const k=d>0.01?min/d:0;pos.x=closed.x+(d>0.01?dx*k:0);pos.y=closed.y+(d>0.01?dy*k:-min);closedInside=true;}
+    else closedInside=false;}
   const solids=mapObstacles(loc).map((o,i)=>solidEllipse(loc,o,i));
   if(isDungeonLoc(loc))DUNGEON_PROPS.forEach(pr=>solids.push([pr[0],pr[1],54,30]));
   for(const o of solids){
@@ -1138,7 +1149,7 @@ function mapProps(locId){
     props.push({x:o[0],baseY:o[1]+o[3]*0.95,w,h,sprite,kind});});
   return props;}
 function propCovers(pr,x,y){ // is a figure hidden behind this crown/rock from my point of view?
-  const dx=(x-pr.x)/(pr.w*0.46),dy=(y-(pr.baseY-pr.h*0.42))/(pr.h*0.52);
+  const lift=(pr.kind==='tree'||pr.kind==='sakura')?52:0;const dx=(x-pr.x)/(pr.w*0.46),dy=(y-(pr.baseY-lift-pr.h*0.42))/(pr.h*0.52);
   return y<pr.baseY+8&&dx*dx+dy*dy<1;}
 function hiddenBehindProp(x,y){return mapProps(loc).some(pr=>propCovers(pr,x,y));}
 function drawMapProp(c,pr,t){
@@ -1156,10 +1167,23 @@ function drawMapProp(c,pr,t){
   else if(isDungeonLoc(loc))c.filter='brightness(.72) saturate(.85)';
   else if(loc==='cave')c.filter='brightness(.92)';
   const sway=(pr.kind==='tree'||pr.kind==='sakura')?Math.sin(t*1.1+pr.x*0.01)*0.008:0; // crowns breathe in the wind
-  c.translate(pr.x,pr.baseY);c.rotate(sway);
-  c.drawImage(im,-pr.w/2,-pr.h,pr.w,pr.h); // crown picture itself, no code-drawn stick trunk
+  if(pr.kind==='tree'||pr.kind==='sakura'){
+    // trunk is its own picture layer under the crown: always opaque,
+    // never fades with the crown, and its base is the solid part
+    const trunk=loadSprite('map-tree-trunk');
+    if(spriteReady(trunk)){const tw=Math.min(190,pr.w*0.40),th=tw*(trunk.naturalHeight/trunk.naturalWidth);
+      c.save();c.globalAlpha=1;c.filter=loc==='forest3'?'brightness(.78)':loc==='forest2'?'brightness(.92)':'none';
+      c.drawImage(trunk,pr.x-tw/2,pr.baseY-th+14,tw,th);c.restore();}
+    c.translate(pr.x,pr.baseY-52);c.rotate(sway);
+    c.drawImage(im,-pr.w/2,-pr.h,pr.w,pr.h); // crown above the visible trunk
+  }else{
+    c.translate(pr.x,pr.baseY);c.rotate(sway);
+    c.drawImage(im,-pr.w/2,-pr.h,pr.w,pr.h);
+  }
   c.restore();}
 const EXIT_R=64;
+const CLOSED_ENTRANCES={forest3:{x:3044,y:820,r:64,label:'Вход закрыт'}}; // red circle at the end of the thicket path: no way through
+let closedInside=false;
 let exitArmed=false,exitBlocked=null; // armed once you have stepped clear of exits after arriving
 function checkMapExits(){
   if(!S||battle||travel||LOCS[loc].safe)return;
@@ -1278,7 +1302,7 @@ function load(){try{return JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
 // ---------- generated picture sprites (pastel anime textures) ----------
 const SPRITES={};
-function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=batch18';SPRITES[name]=im;}return SPRITES[name];}
+function loadSprite(name){if(!SPRITES[name]){const im=new Image();im.src='assets/'+name+'.webp?v=batch19';SPRITES[name]=im;}return SPRITES[name];}
 ['mage','battle-bg','room','ui-texture','map-forest-ground','map-forest-deep-ground','map-forest-thicket-ground','map-cave-ground','map-sky-ground'].forEach(loadSprite);
 ['map-tree-1','map-tree-2','map-tree-3','map-tree-4','map-tree-5','map-tree-6','map-rock-1','map-rock-2','map-rock-3','map-crystal-1','map-crystal-2','map-sakura-1','map-sakura-2','map-sakura-3','map-crystal-sky'].forEach(loadSprite); // second layer: trees, rocks, crystals, sakuras are picture files
 DRAGONS.forEach(d=>loadSprite('dragon-'+d.id));
@@ -1468,9 +1492,9 @@ function drawMob(c,x,y,s,type,t,face,pose){
   pose=pose||{};const f=face||1;
   const wind=clamp((pose.windup||0)*3.2,0,1),lunge=clamp((pose.lunge||0)*3.4,0,1),
     hurt=clamp((pose.hurt||0)*3,0,1);
-  const fly=(type==='bat'||type==='harpy'),phase=pose.phase!=null?pose.phase:x*0.05;
+  const fly=(type==='bat'||type==='harpy'),whole=(type==='spikyTurtle'),phase=pose.phase!=null?pose.phase:x*0.05; // turtle walks as one whole shell, never split in halves
   const hop=fly?Math.sin(t*2.6+phase)*2.2*s // bird hovers smoothly, no jitter hop
-    :(pose.moving?Math.abs(Math.sin(t*10+phase))*2.2:Math.abs(Math.sin(t*3.4+phase))*2.5)*s;
+    :(whole?(pose.moving?Math.abs(Math.sin(t*5+phase))*1.2:Math.sin(t*2+phase)*0.8):(pose.moving?Math.abs(Math.sin(t*10+phase))*2.2:Math.abs(Math.sin(t*3.4+phase))*2.5))*s;
   const shakeX=hurt?Math.sin(t*(fly?26:48)+phase)*(fly?3:6)*s*hurt:0; // hurt shake softer for the bird
   const kb=clamp(pose.kb||0,0,1),dead=clamp(pose.dead||0,0,1); // knockback + falling over
   // boar and wolf pictures carry empty space under the feet: shift the
@@ -1478,10 +1502,10 @@ function drawMob(c,x,y,s,type,t,face,pose){
   const feetPad=({boar:0.169,wolf:0.126}[type]||0)*165*s;
   if(dead>0)c.globalAlpha=1-dead*0.85;
   c.save();c.translate(x+f*lunge*26*s+shakeX-f*kb*22*s,y-hop+wind*7*s+dead*10*s+feetPad);
-  c.rotate(f*(lunge*0.16-wind*0.05)-f*dead*1.25); // topples over when defeated
+  c.rotate(f*(lunge*(whole?0.05:0.16)-wind*0.05)-f*dead*1.25); // topples over when defeated
   c.scale(1+lunge*0.16+wind*0.07,1-lunge*0.10-wind*0.13); // crouch, then stretch into the bite
   drawSprite(c,loadSprite('mob-'+type),0,0,165*s,f<0,
-    pose.moving&&dead<=0&&!fly?t*10+phase:null,({boar:0.169,wolf:0.126}[type]||0)); // legs top-top (not for a flying bird), shadow at the feet
+    pose.moving&&dead<=0&&!fly&&!whole?t*10+phase:null,({boar:0.169,wolf:0.126}[type]||0)); // legs top-top (not for a flying bird), shadow at the feet
   c.restore();c.globalAlpha=1;
 }
 // ---------- editor ----------
@@ -1736,7 +1760,7 @@ function itemDetailHTML(it,allowDrop){ // dropping is only from your own bag, ne
    (it.level?'<p><b>Уровень:</b> нужен уровень '+it.level+'</p>':'')+
    (it.plus?'<p><b>Заточка:</b> +'+it.plus+'</p>':'')+
    (it.dur!=null?'<p><b>Прочность:</b> '+Math.round(it.dur)+'%</p>':'')+
-   '<p><b>Вес:</b> '+it.weight+' кг</p>'+
+    '<p><b>Вес:</b> '+String(it.weight).replace('.',',')+' кг</p>'+(it.equipped?'<p class="small">Надето: в рюкзаке вес не занимает. Если снять, займёт '+String(it.weight).replace('.',',')+' кг.</p>':'')+
    (it.actionLabel?'<button class="primary" id="bagItemAction" type="button">'+it.actionLabel+'</button>':'')+
    (allowDrop?'<button id="bagDropAction" type="button">Выкинуть на карту</button>':'')+
    '</div></div>';
@@ -1754,14 +1778,14 @@ function bagEntries(){
    ['rareHerb','🌿','Редкие травы','растут только в чаще леса, лекарь их очень ждёт','item-rare-herb'],
    ['parcel','🎁','Свёрток из лавки с едой','В лавке с едой передали его для мага: отнеси домой и сдай через шар','item-parcel']];
   stack.forEach(a=>{if(S[a[0]]>0)out.push({key:a[0],ico:a[1],name:a[2],count:S[a[0]],desc:a[3],
-    img:'assets/'+a[4]+'.webp?v=batch18',
+    img:'assets/'+a[4]+'.webp?v=batch19',
     weight:Math.round(S[a[0]]*ITEM_WEIGHTS[a[0]]*10)/10,
     actionLabel:a[0]==='meat'?'Покормить дракона':null,
     action:a[0]==='meat'?()=>feedDragonFromBag():null});});
   if(S.healthJar>0)out.push({key:'healthJar',ico:'❤️',img:'assets/health-jar.webp',name:'Банка здоровья',count:S.healthJar,
     desc:'лечит тебя или дракона полностью',weight:Math.round(S.healthJar*ITEM_WEIGHTS.healthJar*10)/10,
     actionLabel:'Использовать',action:()=>$('healOverlay').classList.remove('hidden')});
-  if(S.apple>0)out.push({key:'apple',ico:'🍎',img:'assets/item-apple.webp?v=batch18',name:S.apple===1?'Яблоко':'Яблоки',count:S.apple,desc:'съесть для сил',
+  if(S.apple>0)out.push({key:'apple',ico:'🍎',img:'assets/item-apple.webp?v=batch19',name:S.apple===1?'Яблоко':'Яблоки',count:S.apple,desc:'съесть для сил',
     weight:Math.round(S.apple*ITEM_WEIGHTS.apple*10)/10,actionLabel:'Съесть',action:()=>{
       if(battle){toast('🍎 В бою яблоко не съесть.');return;}
       if(S.hp>=maxHp()){toast('🍎 Здоровье полное, яблоко подождёт в сумке.');return;}
@@ -1770,21 +1794,21 @@ function bagEntries(){
   // take it off there and it comes back into the bag
   GEAR_CATALOG.forEach(g=>{if(!S.gearOwned[g.id])return;
     if(S.equipped[g.slot]===g.id)return; // worn: not in the bag
-    out.push({key:'gear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch18',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,level:g.level,
+    out.push({key:'gear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch19',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,level:g.level,
       dur:gearDur(g.id),slot:g.slot,
       weight:g.weight,actionLabel:'Надеть',
       action:()=>equipGear(g.id)});});
-  if(S.swordOwned&&!S.sword)out.push({key:'sword',ico:'🗡',img:'assets/item-sword.webp?v=batch18',name:'Меч всадника'+(swordPlus()?' +'+swordPlus():''),count:1,desc:'удары мечом сильнее кулака',
+  if(S.swordOwned&&!S.sword)out.push({key:'sword',ico:'🗡',img:'assets/item-sword.webp?v=batch19',name:'Меч всадника'+(swordPlus()?' +'+swordPlus():''),count:1,desc:'удары мечом сильнее кулака',
     plus:swordPlus(),dur:swordDur(),
     weight:1.8,actionLabel:'Надеть',
     action:()=>{S.sword=true;toast('🗡 Меч всадника — Предмет надет.');save();refresh();}});
   const dgInfo={'нагрудник':['🛡','дракону спокойнее в бою, удары по нему слабее',3.2,'item-dragon-breastplate'],
     'седло':['🪶','летать на утёс легче, дорога с драконом короче',4.5,'item-saddle']};
   Object.keys(S.dragonGearOwned).forEach(k=>{if(!S.dragonGearOwned[k]||S.dragonGear[k])return;const info=dgInfo[k]||['🐉',k,1];
-    out.push({key:'dg:'+k,ico:info[0],img:info[3]?'assets/'+info[3]+'.webp?v=batch18':null,name:k[0].toUpperCase()+k.slice(1),count:1,desc:info[1],bonus:info[1],
+    out.push({key:'dg:'+k,ico:info[0],img:info[3]?'assets/'+info[3]+'.webp?v=batch19':null,name:k[0].toUpperCase()+k.slice(1),count:1,desc:info[1],bonus:info[1],
       weight:info[2],actionLabel:'Надеть',
       action:()=>{S.dragonGear[k]=true;toast(info[0]+' '+k+' — Предмет надет.');save();refresh();}});});
-  S.bagShields.forEach((sh,idx)=>out.push({key:'shield:'+idx,ico:'🛡️',img:'assets/item-shield'+sh.tier+'.webp?v=batch18',name:shieldLabel(sh),count:1,
+  S.bagShields.forEach((sh,idx)=>out.push({key:'shield:'+idx,ico:'🛡️',img:'assets/item-shield'+sh.tier+'.webp?v=batch19',name:shieldLabel(sh),count:1,
     desc:SHIELDS[sh.tier].bonus,bonus:SHIELDS[sh.tier].bonus,dur:sh.dur==null?100:sh.dur,weight:2.4,actionLabel:'Надеть',action:()=>equipShield(idx)}));
   S.bagRings.forEach((r,idx)=>out.push({key:'ring:'+idx,ico:'💍'+RINGS[r.kind].gem,img:ringImg(r.kind),name:ringLabel(r),count:1,
     desc:RINGS[r.kind].bonus,bonus:RINGS[r.kind].bonus,weight:0.05,actionLabel:'Надеть',action:()=>equipRing(idx)}));
@@ -1955,13 +1979,13 @@ function dropItemLabel(item){
 }
 function dropItemImg(item){
   if(!item)return null;
-  if(item.kind==='stack')return item.stack==='healthJar'?'assets/health-jar.webp?v=batch18':
-    'assets/item-'+({meat:'meat',eggs:'egg',herb:'herb',mushroom:'mushroom',flower:'flower',crystal:'crystal',apple:'apple',ratTail:'rat-tail',claw:'claw',boarTusk:'boar-tusk',wolfFang:'wolf-fang',rareHerb:'rare-herb',parcel:'parcel'}[item.stack])+'.webp?v=batch18';
-  if(item.kind==='gear')return'assets/item-'+item.gear+'.webp?v=batch18';
-  if(item.kind==='sword')return'assets/item-sword.webp?v=batch18';
-  if(item.kind==='shield')return'assets/item-shield'+item.shield.tier+'.webp?v=batch18';
+  if(item.kind==='stack')return item.stack==='healthJar'?'assets/health-jar.webp?v=batch19':
+    'assets/item-'+({meat:'meat',eggs:'egg',herb:'herb',mushroom:'mushroom',flower:'flower',crystal:'crystal',apple:'apple',ratTail:'rat-tail',claw:'claw',boarTusk:'boar-tusk',wolfFang:'wolf-fang',rareHerb:'rare-herb',parcel:'parcel'}[item.stack])+'.webp?v=batch19';
+  if(item.kind==='gear')return'assets/item-'+item.gear+'.webp?v=batch19';
+  if(item.kind==='sword')return'assets/item-sword.webp?v=batch19';
+  if(item.kind==='shield')return'assets/item-shield'+item.shield.tier+'.webp?v=batch19';
   if(item.kind==='ring')return ringImg(item.ring.kind);
-  if(item.kind==='dragonGear')return'assets/item-'+(item.dragonGear==='седло'?'saddle':'dragon-breastplate')+'.webp?v=batch18';
+  if(item.kind==='dragonGear')return'assets/item-'+(item.dragonGear==='седло'?'saddle':'dragon-breastplate')+'.webp?v=batch19';
   return null;
 }
 function dropItemWeight(item){
@@ -2038,6 +2062,7 @@ function buildLocList(){
     b.onclick=()=>requestTravel(id);el.appendChild(b);});
 }
 function requestTravel(id){
+  if(recoveryLeft()>0){const l=Math.ceil(recoveryLeft());toast('💫 Сначала восстановись после падения: осталось '+Math.floor(l/60)+':'+String(l%60).padStart(2,'0'));showRecovery();return;}
   if(battle||travel||id===loc)return;
   const secs=ROUTES[loc]&&ROUTES[loc][id];
   if(!secs){toast('Сюда напрямую нельзя: '+ROUTE_HINT[id]+'. Локации идут ступенчато.');return;}
@@ -2120,10 +2145,11 @@ function arriveLoc(id,from,keepPos){
   if(id==='sky'&&!(S.dragon.awake&&S.dragon.accompany)){toast('☁️ На Небесный утёс пешком не попасть. Нужен сытый дракон с тобой.');return;}
   if(isNoDragonLoc(id)&&S.dragon.accompany){S.dragon.accompany=false;toast('🐉 Дракон остаётся ждать у входа: в пещеру всадник идёт сам.');}
   if(id!=='room'&&id!=='yard'&&S.dragon.accompany&&dragonHungerGraceExpired()){S.dragon.accompany=false;S.dragon.awake=false;toast('🐉 Дракон совсем проголодался и улетел домой спать. Покорми его мясом.');}
-  loc=id;S.loc=id;pruneAmbientLines();pos=(keepPos&&isFinite(keepPos.x)&&isFinite(keepPos.y))?{x:clamp(keepPos.x,24,WORLD_W-24),y:clamp(keepPos.y,32,WORLD_H-24)}:entranceSpawn(id,from); // reload/reconnect: stay on your spotmapCam.snap=true;target=null;pendingAttack=null;pendingGather=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;
+  loc=id;S.loc=id;pruneAmbientLines();pos=(keepPos&&isFinite(keepPos.x)&&isFinite(keepPos.y))?{x:clamp(keepPos.x,24,WORLD_W-24),y:clamp(keepPos.y,32,WORLD_H-24)}:entranceSpawn(id,from); // reload/reconnect: stay on your spot
+  mapCam.snap=true;target=null;pendingAttack=null;pendingGather=null;gatherSuppress=null;locEnterAt=Date.now();aggro=null;exitArmed=false;exitBlocked=null;closedInside=false; // exits disarmed on arrival: Back from the thicket cannot bounce straight back in
   const baseFilter=LOCS[id].filter||(LOCS[id].dark?'brightness(.55) saturate(.8)':'');
-  $('sceneImg').src=LOCS[id].img+'?v=batch18';$('sceneImg').style.filter=baseFilter;$('sceneImg').style.objectPosition=LOCS[id].pos||'50% 50%';
-  $('sceneBackdrop').src=LOCS[id].img+'?v=batch18';
+  $('sceneImg').src=LOCS[id].img+'?v=batch19';$('sceneImg').style.filter=baseFilter;$('sceneImg').style.objectPosition=LOCS[id].pos||'50% 50%';
+  $('sceneBackdrop').src=LOCS[id].img+'?v=batch19';
   $('sceneBackdrop').style.filter=(baseFilter?baseFilter+' ':'')+'blur(18px) saturate(1.05) brightness(.94)';
   $('locTitle').textContent=LOCS[id].name;
   $('mapCard').classList.toggle('hidden',!!LOCS[id].safe);
@@ -2211,7 +2237,7 @@ function openColdBox(){
   $('shopTitle').textContent='❄️ Холодный магический шкафчик';
   const box=$('shopItems');box.innerHTML='';
   const info=document.createElement('div');
-  info.innerHTML='<img src="assets/cold-box.webp?v=batch18" alt="Холодный магический шкафчик" style="width:190px;max-width:70%;display:block;margin:4px auto">'+
+  info.innerHTML='<img src="assets/cold-box.webp?v=batch19" alt="Холодный магический шкафчик" style="width:190px;max-width:70%;display:block;margin:4px auto">'+
     '<p><b>🍖 В шкафчике мяса: '+S.coldBoxMeat+' / '+COLD_BOX_MAX+'</b> · в сумке мяса: '+S.meat+'</p>'+
     '<p class="small">Кусок мяса весит '+ITEM_WEIGHTS.meat+' кг, сумка держит '+BAG_LIMIT_KG+' кг. Влезает кусков: '+COLD_BOX_MAX+'.</p>';
   box.appendChild(info);
@@ -2294,8 +2320,34 @@ function dragonHome(){
   refresh();
 }
 let sleepState=null;const SLEEP_SECONDS=60; // sleep takes a minute, never instant
+const RECOVERY_SECONDS=120; // fell in battle: a full two-minute recovery at home
+function recoveryLeft(){return S&&S.recoverUntil?Math.max(0,(S.recoverUntil-Date.now())/1000):0;}
+function startRecovery(){
+  S.recoverUntil=Date.now()+RECOVERY_SECONDS*1000;S.recoverFromHp=S.hp;save();showRecovery();}
+function showRecovery(){
+  if(recoveryLeft()<=0)return;
+  $('sleepOverlay').classList.remove('hidden');
+  const h=$('sleepCard').querySelector('h2');if(h)h.textContent='💫 Восстановление';
+  $('sleepText').textContent='Ты упал в бою и теперь восстанавливаешься дома. Отдохни, раны затянутся.';
+  $('sleepWake').classList.add('hidden');updateRecovery(0);}
+function updateRecovery(dt){
+  if(!S||!S.recoverUntil)return;
+  const left=recoveryLeft();
+  if(left<=0){S.recoverUntil=0;delete S.recoverFromHp;
+    S.hp=Math.max(S.hp,Math.round(maxHp()*0.75));
+    $('sleepOverlay').classList.add('hidden');$('sleepWake').classList.remove('hidden');
+    const h=$('sleepCard').querySelector('h2');if(h)h.textContent='🛏 Сон';
+    $('sleepText').textContent='Ты спишь, а дракон сопит рядом. Zzz…';
+    say('💫 Восстановление','Ты восстановился после падения. Можно снова в дорогу.');save();refresh();return;}
+  const done=clamp(1-left/RECOVERY_SECONDS,0,1);
+  const from=S.recoverFromHp==null?Math.round(maxHp()*0.35):S.recoverFromHp;
+  S.hp=Math.max(S.hp,Math.round(from+(maxHp()*0.75-from)*done));
+  if(!$('sleepOverlay').classList.contains('hidden')){
+    $('sleepBar').style.width=(done*100)+'%';
+    const m=Math.floor(left/60),sec=Math.ceil(left%60);
+    $('sleepLeft').textContent='Восстановление после падения · осталось '+m+':'+String(sec===60?0:sec).padStart(2,'0');}}
 function rest(){
-  if(sleepState||battle||travel)return;
+  if(sleepState||battle||travel||recoveryLeft()>0)return;
   sleepState={left:SLEEP_SECONDS,total:SLEEP_SECONDS};
   S.dragon.awake=false;S.dragon.accompany=false; // he curls up at home and sleeps too
   $('sleepOverlay').classList.remove('hidden');
@@ -2401,25 +2453,25 @@ function openShop(kind){
   if(kind==='smith'){
     addBuy('sword','🗡','Меч всадника',80,1.8,'удары мечом сильнее кулака',
       ()=>{S.swordOwned=true;S.sword=true;S.swordDur=100;toast('🗡 Меч твой. В бою кнопка меча бьёт сильнее кулака.');questProgress('sword',1);},
-      S.swordOwned,'assets/item-sword.webp?v=batch18',1,null,{plus:swordPlus(),dur:S.swordOwned?swordDur():null});
+      S.swordOwned,'assets/item-sword.webp?v=batch19',1,null,{plus:swordPlus(),dur:S.swordOwned?swordDur():null});
     // no whetstone any more: the smith repairs the sword and sharpens
     // it up to +3, and sharpening costs good money
     const rc=swordRepairCost();
     addBuy('swordRepair','🔨','Починить меч',rc||1,0,'оружейник починит меч до полной прочности',
       ()=>{S.swordDur=100;toast('🔨 Меч починен: прочность полная.');},
-      !S.swordOwned||rc===0,'assets/item-sword.webp?v=batch18',null,'Починить',{dur:S.swordOwned?swordDur():null});
+      !S.swordOwned||rc===0,'assets/item-sword.webp?v=batch19',null,'Починить',{dur:S.swordOwned?swordDur():null});
     const plus=swordPlus();
     addBuy('swordSharpen','✨','Наточить меч'+(plus<3?' до +'+(plus+1):' +3'),
       plus<3?SHARPEN_COSTS[plus]:1,0,'меч станет острее, удары сильнее',
       ()=>{S.swordPlus=plus+1;toast('✨ Меч наточен до +'+S.swordPlus+'.');},
-      !S.swordOwned||plus>=3,'assets/item-sword.webp?v=batch18',null,'Наточить',{plus});
+      !S.swordOwned||plus>=3,'assets/item-sword.webp?v=batch19',null,'Наточить',{plus});
   }
   if(kind==='armor'){
     GEAR_CATALOG.forEach(g=>addBuy('gear:'+g.id,g.ico,g.name,g.price,g.weight,g.bonus,
       ()=>{S.gearOwned[g.id]=true;
         if(S.level>=g.level&&!S.equipped[g.slot]){S.equipped[g.slot]=g.id;ensureGear();toast(g.ico+' '+g.name+' — Предмет надет.');}
         else toast(g.ico+' '+g.name+' в сумке. Надеть можно из сумки'+(S.level<g.level?', нужен уровень '+g.level:'')+'.');
-        questProgress('armor',1);},S.gearOwned[g.id],'assets/item-'+g.id+'.webp?v=batch18',g.level,null,
+        questProgress('armor',1);},S.gearOwned[g.id],'assets/item-'+g.id+'.webp?v=batch19',g.level,null,
         {dur:S.gearOwned[g.id]?gearDur(g.id):null}));
     ensureShield();
     addBuy('shield2','🛡️','Крепкий щит',60,2.4,'броня заметно растёт, поднятый щит чаще отбивает удар совсем',()=>{
@@ -2427,37 +2479,37 @@ function openShop(kind){
       if(!S.shield){S.shield=sh;toast('🛡️ Крепкий щит надет: броня выросла, в бою щит виден на руке.');}
       else{S.bagShields.push(sh);toast('🛡️ Крепкий щит в сумке, надень его оттуда.');}
       questProgress('armor',1);
-    },(S.shield&&S.shield.tier>=2)||S.bagShields.some(sh=>sh.tier>=2),'assets/item-shield2.webp?v=batch18',2);
+    },(S.shield&&S.shield.tier>=2)||S.bagShields.some(sh=>sh.tier>=2),'assets/item-shield2.webp?v=batch19',2);
     const arc=armorRepairCost();
     addBuy('armorRepair','🔨','Починить броню',arc||1,0,'починить всю надетую броню и щит',
       ()=>{Object.values(S.equipped).forEach(id=>S.gearDur[id]=100);
         if(S.shield)S.shield.dur=100;toast('🔨 Броня починена: прочность полная.');},
-      arc===0,'assets/item-armor2.webp?v=batch18',null,'Починить');
+      arc===0,'assets/item-armor2.webp?v=batch19',null,'Починить');
   }
   if(kind==='healer'){
     addBuy('healthJar','❤️','Банка здоровья',30,ITEM_WEIGHTS.healthJar,'лечит тебя или дракона полностью',
-      qty=>{S.healthJar+=qty;toast('Банка здоровья в сумке. Используй её оттуда и выбери, кого лечить.');},false,'assets/health-jar.webp?v=batch18',null,null,
+      qty=>{S.healthJar+=qty;toast('Банка здоровья в сумке. Используй её оттуда и выбери, кого лечить.');},false,'assets/health-jar.webp?v=batch19',null,null,
       {qtyMax:Math.max(0,Math.min(20,Math.floor(S.coins/30),Math.floor((BAG_LIMIT_KG-bagWeight())/ITEM_WEIGHTS.healthJar)))});
   }
   if(kind==='food'){
     addBuy('meat1','🍖','Мясо для дракона',28,ITEM_WEIGHTS.meat,'сытость дракона, кормить из миски дома',
-      qty=>{S.meat+=qty;toast('🍖 Мясо дорогое, дракон ест очень хорошо.');},false,'assets/item-meat.webp?v=batch18',null,null,
+      qty=>{S.meat+=qty;toast('🍖 Мясо дорогое, дракон ест очень хорошо.');},false,'assets/item-meat.webp?v=batch19',null,null,
       {qtyMax:Math.max(0,Math.min(50,Math.floor(S.coins/28),Math.floor((BAG_LIMIT_KG-bagWeight())/ITEM_WEIGHTS.meat)))});
     ensureYard();
     addBuy('chicken','🐔','Курочка для заднего двора',60,0,'живёт во дворе и несёт яйца, но редко; во дворе помещается шесть курочек',
       qty=>{if((S.chickens||0)>=CHICKENS_MAX){toast('🐔 Больше шести курочек во дворе не помещается.');return;}S.chickens=Math.min(CHICKENS_MAX,(S.chickens||0)+qty);toast('🐔 Курочка теперь живёт на заднем дворе и будет нести яйца.');},
-      (S.chickens||0)>=CHICKENS_MAX,'assets/chicken-brown.webp?v=batch18',null,null,
+      (S.chickens||0)>=CHICKENS_MAX,'assets/chicken-brown.webp?v=batch19',null,null,
       {qtyMax:Math.max(0,Math.min(CHICKENS_MAX-(S.chickens||0),Math.floor(S.coins/60)))});
   }
   if(kind==='dragonGear'){
     addBuy('dg:нагрудник','🛡','Лёгкий нагрудник дракона',90,3.2,'нагрудник именно для дракона: ему спокойнее в бою, удары по нему слабее',
       ()=>{S.dragonGearOwned['нагрудник']=true;S.dragonGear['нагрудник']=true;toast('🛡 Дракону спокойнее в бою.');},
-      S.dragonGearOwned['нагрудник'],'assets/item-dragon-breastplate.webp?v=batch18',2);
+      S.dragonGearOwned['нагрудник'],'assets/item-dragon-breastplate.webp?v=batch19',2);
     // the saddle appears only when the dragon is big enough to ride:
     // dragon level 10, not sold a moment earlier
     if(S.dragon.level>=10)addBuy('dg:седло','🪶','Удобное седло',110,4.5,'седло для дракона десятого уровня: можно садиться на дракона',
       ()=>{S.dragonGearOwned['седло']=true;S.dragonGear['седло']=true;toast('🪶 Теперь можно садиться на дракона.');},
-      S.dragonGearOwned['седло'],'assets/item-saddle.webp?v=batch18',10);
+      S.dragonGearOwned['седло'],'assets/item-saddle.webp?v=batch19',10);
   }
   // your bag under the seller: what this seller buys from you.
   // Crystals are sold at the dragon shop, not at the food stall.
@@ -2470,7 +2522,7 @@ function openShop(kind){
   }[kind]||[];
   const sellImg={meat:'item-meat',eggs:'item-egg',apple:'item-apple',herb:'item-herb',mushroom:'item-mushroom',flower:'item-flower',crystal:'item-crystal'};
   const sell=sellDefs.filter(d=>S[d[0]]>0).map(d=>({key:'sell:'+d[0],ico:d[1],name:d[0]==='apple'&&S.apple===1?'Яблоко':d[2],count:S[d[0]],
-    img:'assets/'+sellImg[d[0]]+'.webp?v=batch18',
+    img:'assets/'+sellImg[d[0]]+'.webp?v=batch19',
     price:d[3],weight:Math.round(S[d[0]]*ITEM_WEIGHTS[d[0]]*10)/10,
     desc:d[0]==='crystal'?'продать в лавке для дракона':'продать на рынке',sellKey:d[0]}));
   // rings from the bag are sold at the dragon shop, dearer by quality;
@@ -2481,7 +2533,7 @@ function openShop(kind){
   // unequipped armour can be sold back at the armour stall
   if(kind==='armor')GEAR_CATALOG.forEach(g=>{
     if(S.gearOwned[g.id]&&S.equipped[g.slot]!==g.id)
-      sell.push({key:'sellGear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch18',name:g.name,count:1,price:Math.round(g.price/2),
+      sell.push({key:'sellGear:'+g.id,ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch19',name:g.name,count:1,price:Math.round(g.price/2),
         weight:g.weight,desc:g.bonus,level:g.level,dur:gearDur(g.id),sellGear:g.id});});
 
   function doBuy(it,q){
@@ -2929,7 +2981,7 @@ function renderProfile(p,offline){
   const def=dragonDefOf(p);
   $('profileTitle').textContent='🧑 '+p.nick+' · ур. '+(p.level||1)+(p.id===myId?' (ты)':'');
   const img=$('profileDragonImg');
-  img.src='assets/dragon-'+def.id+'.webp?v=batch18';img.alt=def.name+' дракон всадника '+p.nick;
+  img.src='assets/dragon-'+def.id+'.webp?v=batch19';img.alt=def.name+' дракон всадника '+p.nick;
   $('profileText').innerHTML=
     '<p class="profileLine"><b>Уровень всадника:</b> '+(p.level||1)+'<br>'+
     '<b>Сейчас:</b> '+(offline?'вышел из игры':esc(LOCS[p.loc]?LOCS[p.loc].name:'где-то в пути'))+'</p>'+
@@ -3220,7 +3272,7 @@ function drawYardLayers(c,t,def){
     const y=392+Math.floor(i/4)*64+Math.cos(t*0.19+seed*1.7)*16;
     const peck=Math.max(0,Math.sin(t*2.6+seed*3))*5;
     const flip=Math.cos(t*0.24+seed)<0;
-    drawSprite(c,loadSprite(cols[i%3]),x,y+peck*0.4,54,flip,t*9+seed*4); // hens step top-top
+    drawSprite(c,loadSprite(cols[i%3]),x+Math.sin(t*7+seed)*1.5,y+peck*0.35-Math.abs(Math.sin(t*7+seed))*1.6,54,flip); // hen whole: gentle bob and peck, legs never torn in halves
   }
   if(S.yardEggs>0){ // eggs wait in the hay nests inside the coop
     c.font='bold 15px system-ui';c.textAlign='center';
@@ -3407,22 +3459,22 @@ function showCharItem(slot){
   if(!S)return;ensureGear();ensureRings();ensureShield();
   const box=$('charItemDetail');if(!box)return;
   let it=null;
-  if(slot==='sword'&&S.swordOwned)it={ico:'🗡',img:'assets/item-sword.webp?v=batch18',
+  if(slot==='sword'&&S.swordOwned)it={ico:'🗡',img:'assets/item-sword.webp?v=batch19',
     name:'Меч всадника'+(swordPlus()?' +'+swordPlus():''),count:1,desc:'удары мечом сильнее кулака',
-    plus:swordPlus(),dur:swordDur(),weight:S.sword?0:1.8,equipped:!!S.sword,
+    plus:swordPlus(),dur:swordDur(),weight:1.8,equipped:!!S.sword, // real weight even worn; worn takes no bag weight
     actionLabel:S.sword?'Снять':'Надеть',
     action:()=>{S.sword=!S.sword;toast(S.sword?'🗡 Меч всадника — Предмет надет.':'🗡 Меч всадника — Предмет снят в сумку.');save();refresh();showCharItem('sword');}};
-  else if(slot==='shield'&&S.shield)it={ico:'🛡️',img:'assets/item-shield'+S.shield.tier+'.webp?v=batch18',
+  else if(slot==='shield'&&S.shield)it={ico:'🛡️',img:'assets/item-shield'+S.shield.tier+'.webp?v=batch19',
     name:shieldLabel(S.shield),count:1,desc:SHIELDS[S.shield.tier].bonus,bonus:SHIELDS[S.shield.tier].bonus,
-    dur:S.shield.dur==null?100:S.shield.dur,weight:0,equipped:true,actionLabel:'Снять',
+    dur:S.shield.dur==null?100:S.shield.dur,weight:2.4,equipped:true,actionLabel:'Снять',
     action:()=>{unequipShield();showCharItem('shield');}};
   else if(S.equipped[slot]){const g=GEAR_BY_ID[S.equipped[slot]];
-    it={ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch18',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,
-      level:g.level,dur:gearDur(g.id),weight:0,equipped:true,actionLabel:'Снять',
+    it={ico:g.ico,img:'assets/item-'+g.id+'.webp?v=batch19',name:g.name,count:1,desc:g.bonus,bonus:g.bonus,
+      level:g.level,dur:gearDur(g.id),weight:g.weight,equipped:true,actionLabel:'Снять',
       action:()=>{unequipGear(slot);showCharItem(slot);}};}
   else{const owned=GEAR_CATALOG.filter(g=>g.slot===slot&&S.gearOwned[g.id])
       .sort((a,b)=>b.tier-a.tier)[0];
-    if(owned)it={ico:owned.ico,img:'assets/item-'+owned.id+'.webp?v=batch18',name:owned.name,count:1,
+    if(owned)it={ico:owned.ico,img:'assets/item-'+owned.id+'.webp?v=batch19',name:owned.name,count:1,
       desc:owned.bonus,bonus:owned.bonus,level:owned.level,dur:gearDur(owned.id),weight:owned.weight,
       actionLabel:'Надеть',action:()=>{equipGear(owned.id);showCharItem(slot);}};}
   box.innerHTML=it?itemDetailHTML(it):
@@ -3439,7 +3491,7 @@ function showCharItem(slot){
       if(i>=0&&i<3&&S.rings[i]){const ring=S.rings[i];
         $('charItemDetail').innerHTML=itemDetailHTML({ico:'💍'+RINGS[ring.kind].gem,
           img:ringImg(r.kind),name:ringLabel(ring),count:1,
-          desc:RINGS[ring.kind].bonus,bonus:RINGS[ring.kind].bonus,weight:0,equipped:true,
+          desc:RINGS[ring.kind].bonus,bonus:RINGS[ring.kind].bonus,weight:0.05,equipped:true,
           actionLabel:'Снять'});
         const act=$('bagItemAction');if(act)act.onclick=()=>{unequipRing(i);$('charItemDetail').innerHTML='';};}}
   });})();
@@ -3497,6 +3549,14 @@ function mapStatic(locId){
   mapStaticCache[key]=cv;return cv;
 }
 function drawMapExits(c,t,front){
+  const closed=CLOSED_ENTRANCES[loc];
+  if(closed&&!front){c.save();const pu=closed.r+Math.sin(t*3)*3;
+    c.fillStyle='rgba(192,57,75,0.30)';c.beginPath();c.arc(closed.x,closed.y,pu,0,7);c.fill();
+    c.strokeStyle='rgba(220,40,60,0.98)';c.lineWidth=7;c.beginPath();c.arc(closed.x,closed.y,pu,0,7);c.stroke();
+    c.lineWidth=9;c.lineCap='round';c.beginPath();
+    c.moveTo(closed.x-30,closed.y-30);c.lineTo(closed.x+30,closed.y+30);
+    c.moveTo(closed.x+30,closed.y-30);c.lineTo(closed.x-30,closed.y+30);c.stroke();
+    namePill(c,'⛔ '+closed.label,closed.x,closed.y+pu+30,true);c.restore();}
   const exits=MAP_EXITS[loc]||[];
   exits.forEach(e=>{
     if(!front){
@@ -3641,7 +3701,7 @@ function drawMap(){
   // in the room sees what somebody dropped and can pick it up
   roomDrops.forEach((d,idx)=>{
     const bob=Math.sin(t*2.6+idx*1.9)*2.5;
-    c.fillStyle='rgba(255,243,201,0.75)';
+    c.fillStyle=(loc==='forest3'||loc==='cave'||isDungeonLoc(loc))?'rgba(120,90,40,0.45)':'rgba(255,243,201,0.55)';
     c.beginPath();c.ellipse(d.x,d.y+16,36,13,0,0,7);c.fill();
     c.strokeStyle='#e8b95a';c.lineWidth=2;c.stroke();
     const img=dropItemImg(d.item);
@@ -3669,8 +3729,8 @@ roomRes.forEach((r,idx)=>{
       rg.addColorStop(0,'#ffe9a8dd');rg.addColorStop(1,'#f2d38a00');
       c.fillStyle=rg;c.beginPath();c.arc(r.x,r.y,pu+16,0,7);c.fill();}
     blobPath(c,r.x,r.y+14,34,15,idx*83+7,0.55);
-    c.fillStyle=r.rare?'#f7df9acc':'#ffffff90';c.fill();
-    c.strokeStyle=r.rare?'#e8b95a':'#a8d8a8';c.lineWidth=2;c.stroke();
+    c.fillStyle=r.rare?'#f7df9acc':(loc==='forest3'||loc==='cave'||isDungeonLoc(loc))?'#2e4a34aa':'#ffffff66';c.fill(); // dark nest on dark ground, no white halo
+    c.strokeStyle=r.rare?'#e8b95a':(loc==='forest3'||loc==='cave'||isDungeonLoc(loc))?'#7fb069':'#a8d8a8';c.lineWidth=2;c.stroke();
     c.save();c.translate(r.x,r.y+14+bob);c.rotate(Math.sin(t*2.2+idx*1.7)*0.10); // resources sway in the wind
     if(r.type==='rareHerb'){c.restore();drawSprite(c,loadSprite('item-rare-herb'),r.x,r.y+16+bob,74,false);}
     else{c.font=(r.rare?'46px':'40px')+' system-ui';c.textAlign='center';
@@ -4108,10 +4168,10 @@ function endBattle(){
     if(S.swordOwned)S.swordDur=clamp(swordDur()-ri(12,20),0,100);
     const rescue=20;S.coins-=rescue; // charged even with no coins: the balance goes into minus, into debt
     S.hp=Math.max(18,Math.round(maxHp()*0.35));S.dragon.accompany=false;S.dragon.awake=S.dragon.hunger>=35;
-    arriveLoc('room');
+    arriveLoc('room');startRecovery();
     say('💫 Ты очнулся дома','Тебя вытащили с поля боя, дракон доставил тебя домой, раны перевязали. За спасение и лечение взяли 🪙 '+rescue+' монет'+
       (S.coins<0?'. Монет не хватило: счёт ушёл в минус, ты задолжал 🪙 '+Math.abs(S.coins)+'. Как только появятся денежки, долг заберут из них':'')+
-      '. Броня потрепалась, меч затупился: прочность снаряжения упала. Починить можно у оружейника и в лавке брони.');
+      '. Броня потрепалась, меч затупился: прочность снаряжения упала. Починить можно у оружейника и в лавке брони. Теперь восстановление дома: две минуты, таймер на экране.');
     toast('💫 Спасение и лечение: −🪙 '+rescue+(S.coins<0?' · долг 🪙 '+Math.abs(S.coins):'')+' · прочность снаряжения упала');
     checkDebtChat(); // chat says you are in debt; future money repays it automatically
   }
@@ -4351,7 +4411,7 @@ function battleAction(kind){
   if(kind==='punch'&&b.punchCd<=0&&b.attackCd<=0){ // smaller blows, longer fights; cooldown: no nonstop fists
     b.punch=1;b.punchCd=0.95;b.attackCd=0.85;
     punchFx(b,b.px+b.pface*66,b.py-b.pz-86,b.pface);slashFx(b,b.px+b.pface*58,b.py-b.pz-82,b.pface,'#ffffff',false);
-    if(e&&dist<112){const hard={skeleton:0.22,skeletonMage:0.3,boneKnight:0.12,golem:0.15,ghoul:0.55,wraith:0.4}[e.type]||1;
+    if(e&&dist<112){const hard={skeleton:0.22,skeletonMage:0.3,boneKnight:0.12,golem:0.15,spikyTurtle:0.18,ghoul:0.55,wraith:0.4}[e.type]||1; // spiky shell shrugs off bare fists
       sfxHit('punch');enemyHit(b,e,(rnd(5,8)+S.level*1.0)*hard,'👊'); // bare fists barely hurt bones and stone
       if(hard<0.5)floater(b,e.x,e.y-e.z-140,'Кулаками его почти не пробить!','#ffb3c2');}}
   if(kind==='sword'){ // no sword in hand — no sword strike at all
@@ -4524,7 +4584,7 @@ function frame(now){
   requestAnimationFrame(frame); // schedule first: one bad frame must never freeze the scene
   const dt=Math.min(0.05,(now-lastFrame)/1000);lastFrame=now;sceneT+=dt;
   if(S&&!$('game').classList.contains('hidden')){
-    try{updateBowl();updateSleep(dt);updateTravel(dt);updateGather(dt);if(!travel)updateInteractive(dt);updateBattle(dt);}
+    try{updateBowl();updateRecovery(dt);updateSleep(dt);updateTravel(dt);updateGather(dt);if(!travel)updateInteractive(dt);updateBattle(dt);}
     catch(e){console.error(e);}
     try{drawScene();}catch(e){console.error(e);}
     try{drawMap();drawBattle();drawCharWindow();}catch(e){console.error(e);}
@@ -4564,6 +4624,7 @@ function startGame(fresh){ensureRings();ensureBowl();updateBowl();ensureQuestIte
   connect();arriveLoc(loc,null,fresh?null:S.pos);refresh(); // online first: a scene error must never block the socket
   if(!fresh&&S.battleSave&&S.battleSave.loc===loc&&S.battleSave.enemies&&S.battleSave.enemies.length)
     startBattle(S.battleSave.type,S.battleSave.mobId,false,{restore:S.battleSave}); // refreshed in battle: still in battle until you win or fall
+  if(recoveryLeft()>0)showRecovery();
   if(fresh)say('🔮 Маг из шара','Вот ты и очнулся дома, '+S.nick+'. Я говорю с тобой из волшебного шара. Твой дракон ждёт на заднем дворе, голодный и сонный в своём гнёздышке. У меня для тебя первый квест, а дороги отсюда ведут ступенчато, от места к месту.');
   updateHint(true);
 }

@@ -11,9 +11,9 @@ const DANGEROUS=new Set(['forest','forest2','forest3','cave','dungeon1','dungeon
 // straight back by accident.
 const ENTRANCE_SPAWNS={
  forest:{city:[296,800],forest2:[2904,500],cave:[2904,1260],sky:[1460,196]},
- forest2:{forest:[296,650],forest3:[3004,650]},
+ forest2:{forest:[296,650],forest3:[2880,650]},
  forest3:{forest2:[296,980]},
- cave:{forest:[296,800],dungeon1:[3004,660]},
+ cave:{forest:[296,800],dungeon1:[2880,660]},
  dungeon1:{cave:[296,940],dungeon2:[2904,940]},
  dungeon2:{dungeon1:[296,940],dungeon3:[2904,940]},
  dungeon3:{dungeon2:[296,940]},
@@ -28,8 +28,8 @@ const PRIVATE_LOCS=new Set(['room','yard']);
 // Deeper forest and deeper dungeon floors: stronger creatures, better loot.
 const LOC_DEPTH={forest:1,forest2:2,forest3:3,cave:1,dungeon1:2,dungeon2:3,dungeon3:4,sky:2};
 // no beasts underground: the cave and dungeon are skeletons and monsters only
-const MOB_TYPES={forest:['rat','boar','wolf'],forest2:['boar','wolf','wolf','golem'],
-  forest3:['wolf','golem','harpy','wolf'],cave:['imp','skeleton','bat'],
+const MOB_TYPES={forest:['rat','boar','wolf'],forest2:['boar','wolf','spikyTurtle','golem'],
+  forest3:['wolf','spikyTurtle','harpy','wolf'],cave:['imp','skeleton','bat'],
   dungeon1:['skeleton','imp','skeleton','ghoul'],
   dungeon2:['skeleton','skeletonMage','imp','ghoul','wraith'],
   dungeon3:['skeletonMage','ghoul','wraith','boneKnight','skeleton'],
@@ -73,7 +73,7 @@ function obstacleKindSrv(locId,i){
 function inMapSolid(locId,x,y,pad){pad=pad||0;
   return mapObstaclesSrv(locId).some((o,i)=>{
     const kind=obstacleKindSrv(locId,i);
-    const e=(kind==='pond'||kind==='pool')?o:[o[0],o[1]+o[3]*0.72,Math.min(72,o[2]*0.30),36];
+    const e=(kind==='pond'||kind==='pool')?o:[o[0],o[1]+o[3]*0.95,Math.min(58,o[2]*0.24),30]; // visible trunk base, same as client
     const dx=(x-e[0])/(e[2]+pad),dy=(y-e[1])/(e[3]+pad);return dx*dx+dy*dy<1;});}
 
 let nextId=1,nextRoom=1;
@@ -164,7 +164,7 @@ function broadcastPresence(){const obj={t:'presence',players:presence()};
 // everyone sees which rider won, over which creature, and what
 // dropped. The line stays in world chat history like any message.
 // Structured fields, so each client renders it in its own language.
-const MOB_TYPE_IDS=['rat','boar','wolf','bat','golem','harpy','skeleton','skeletonMage','imp','ghoul','wraith','boneKnight'];
+const MOB_TYPE_IDS=['rat','boar','wolf','bat','golem','harpy','skeleton','skeletonMage','imp','ghoul','wraith','boneKnight','spikyTurtle'];
 function cleanLootDescriptor(loot){
   if(!loot||typeof loot!=='object')return null;
   if(loot.kind==='ring'&&loot.ring&&RING_KINDS.includes(loot.ring.kind))
@@ -495,7 +495,7 @@ const BATTLE_CIRCLE_PAD=110,BATTLE_CIRCLE_MIN_R=200,LOOT_MIN_SHARE=0.30;
 const MOB_REWARDS={rat:{meat:1,coins:2},boar:{meat:2,coins:4},wolf:{meat:2,coins:6},
   bat:{meat:1,coins:4},golem:{meat:0,coins:13},harpy:{meat:2,coins:11},
   skeleton:{meat:0,coins:10},skeletonMage:{meat:0,coins:13},imp:{meat:0,coins:8},
-  ghoul:{meat:0,coins:12},wraith:{meat:0,coins:16},boneKnight:{meat:0,coins:24}}; // coins are scarcer
+  ghoul:{meat:0,coins:12},wraith:{meat:0,coins:16},boneKnight:{meat:0,coins:24},spikyTurtle:{meat:2,coins:14}}; // coins are scarcer
 function sendToPlayer(player,obj){for(const [ws,p] of clients)if(p===player){send(ws,obj);return;}}
 function battleSnapshot(b){return{battleId:b.id,loc:b.loc,from:b.initiator.nick,fromId:b.initiator.id,
   enemies:[...b.enemies.values()].map(e=>({mobId:e.mobId,type:e.type,hp:Math.max(0,e.hp),max:e.max})),
@@ -525,7 +525,7 @@ function nearBattle(player,b){
   return Math.hypot(player.x-c.x,player.y-c.y)<=c.r+40;
 }
 function rollBattleLoot(type,luck,depth){
-  const strong=({rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16,imp:0.08,skeleton:0.10,ghoul:0.14,skeletonMage:0.16,wraith:0.20,boneKnight:0.26}[type]||0)+((depth||1)-1)*0.045; // deeper floors drop better loot
+  const strong=({rat:0,bat:0.03,boar:0.05,wolf:0.09,harpy:0.12,golem:0.16,spikyTurtle:0.17,imp:0.08,skeleton:0.10,ghoul:0.14,skeletonMage:0.16,wraith:0.20,boneKnight:0.26}[type]||0)+((depth||1)-1)*0.045; // deeper floors drop better loot
   luck=luck||0;
   if(Math.random()<0.24+strong+luck*0.03){
     const kind=RING_KINDS[Math.floor(Math.random()*RING_KINDS.length)];
@@ -659,7 +659,7 @@ function battleHit(player,m){
 // in); stepping out resets the countdown. The countdown is in the
 // room state, so neighbours see the ring filling around that rider.
 const MOB_HP={rat:42,boar:70,wolf:86,bat:48,golem:140,harpy:95,skeleton:105,
-  skeletonMage:88,imp:78,ghoul:145,wraith:115,boneKnight:210};
+  skeletonMage:88,imp:78,ghoul:145,wraith:115,boneKnight:210,spikyTurtle:175};
 function aggroTick(room){
   const fighting=new Set();
   for(const b of battles.values())if(b.roomId===room.id)
