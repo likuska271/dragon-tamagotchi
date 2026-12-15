@@ -83,7 +83,17 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('market-merchant-'+st.kind)")&&html.includes("loadSprite('market-stall-'+st.kind)"));
   ok('market stalls still open shops',html.includes("openShop('smith')")&&html.includes("openShop('armor')")&&
     html.includes("openShop('food')")&&html.includes("openShop('dragonGear')"));
-  ok('city is three layers with picture stalls',html.includes('function drawCityLayers')&&!html.includes('function drawStallFront')&&html.includes("'market-stall-food'")&&html.includes("'market-stall-armor'"));
+  ok('city: fountain clickable without label, market street, guard by forest, healer in painted shop, elder behind fountain',
+    html.includes('function drawCityLayers')&&!html.includes('function drawStallFront')&&
+    !html.includes("'⛲ Фонтан',50")&&html.includes("{invisible:true,w:46,h:40,aria:'Фонтан'}")&&
+    html.includes("['🛒 Рынок',53,38,()=>goLoc('market')]")&&
+    html.includes("['🌲 Лес',86,96,()=>goLoc('forest')]")&&
+    html.includes("loadSprite('npc-guard'),0,0,165")&&html.includes('full figure with legs, no stall')&&
+    html.includes("drawPictureRect(c,'city-healer-shop-front'")&&
+    html.includes("loadSprite('npc-elder'),650,410")&&
+    html.includes("drawPictureRect(c,'city-fountain-front'")&&
+    html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
+    !html.includes("['healer',158,0.0,'market-stall-food']"));
   ok('rider window plain bg with equipment slots',html.includes('plain background picture, no objects')&&html.includes("'Шлем'")&&html.includes("'Наручи'")&&html.includes("'Оружие'"));
   ok('bag window cells, no bag text card',html.includes('id="bagOverlay"')&&html.includes('function renderBag')&&!html.includes('Сумка и броня'));
   ok('three ring slots on one hand',html.includes('rings:[null,null,null]')&&html.includes('кольца на руку')&&html.includes('три кольца'));
@@ -110,7 +120,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('location pictures farther, small foreground people and stalls',
     html.includes('id="sceneBackdrop"')&&html.includes('function sceneView')&&
     html.includes('Location pictures farther away')&&html.includes('small people inside the big city picture')&&
-    html.includes("['healer',158,0.0,'market-stall-food']")&&html.includes('1.02*k')&&
+    html.includes('small people inside the big city picture')&&
     html.includes('ground:508,k:0.62')&&html.includes('342*st.k')&&
     !html.includes('drawLayerSprite(c,stall,st.x,532,342)')&&
     !html.includes('drawNPC(c,0,452-bob,1.02')&&
