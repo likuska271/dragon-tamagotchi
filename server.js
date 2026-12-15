@@ -2,7 +2,7 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const {WebSocketServer}=require('ws');
 const PORT=process.env.PORT||8080, ROOT=__dirname;
-const LOCATIONS=['room','yard','city','market','forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky'];
+const LOCATIONS=['room','yard','city','tavern','market','forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky'];
 const DANGEROUS=new Set(['forest','forest2','forest3','cave','dungeon1','dungeon2','dungeon3','sky']);
 // Entrance spawns, same table as the client: a rider appears on the
 // interactive map beside the entrance they came from (from the city
@@ -45,8 +45,8 @@ const DUNGEON_WALLS=[[772,0,56,1240],[1572,360,56,1240],[2372,0,56,1240],[0,772,
 const isDungeon=loc=>loc&&loc.startsWith('dungeon');
 function inWall(x,y,pad){pad=pad||0;return DUNGEON_WALLS.some(w=>x>w[0]-pad&&x<w[0]+w[2]+pad&&y>w[1]-pad&&y<w[1]+w[3]+pad);}
 // Solid things on the location pictures, same ellipses as the client:
-// pond and tree crowns in the forest, rocks, pools and crystals in
-// the cave, pink trees and crystals on the sky crag. Creatures and
+// pond and tree crowns in the forest, rocks and pools in
+// the cave, pink trees on the sky crag. Creatures and
 // resources never spawn inside them and creatures walk around them.
 const MAP_OBSTACLES={
  forest:[[2100,1380,400,300],[700,120,270,140],[1250,90,210,120],[1850,120,230,140],[2500,190,340,200],[930,390,300,190],[860,710,230,240],[1890,790,230,170],[2180,390,260,170],[2520,800,210,175],[150,1030,240,190],[320,1410,320,220],[1280,1350,300,260],[2750,1520,240,150],[100,170,220,180]],
@@ -59,10 +59,44 @@ function mapObstaclesSrv(locId){
   if(locId==='cave')return MAP_OBSTACLES.cave; // dungeon floors keep their stone labyrinth walls
   if(locId==='sky')return MAP_OBSTACLES.sky;
   return [];}
+// The grey rock around the pale cave passage is wall, not floor:
+// you walk only on the pale stone passage and in the two pool
+// chambers. Same corridor on the server, so creatures and finds
+// stay on the passage too.
+const CAVE_PATH=[[[80,500],[350,720],[600,980],[900,1040],[1120,900],[1300,860],[1550,930],[1850,1020],[2150,1060],[2500,1020],[2800,840],[3044,640]],145];
+const CAVE_BRANCHES=[[[[1120,900],[1250,560],[1424,430]],125],[[[1950,1040],[1750,1180],[1648,1240]],125]];
+const CAVE_CHAMBERS=[[1424,360,300,205],[1648,1304,300,205]];
+function caveSegDist(x,y,a,b){
+  const dx=b[0]-a[0],dy=b[1]-a[1],len2=dx*dx+dy*dy||1;
+  const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/len2));
+  const px=a[0]+dx*t,py=a[1]+dy*t;
+  return{d:Math.hypot(x-px,y-py),px,py};}
+function caveWalkable(x,y,pad){
+  pad=pad||0;
+  for(const [pts,r] of [CAVE_PATH,...CAVE_BRANCHES])
+    for(let i=0;i<pts.length-1;i++)
+      if(caveSegDist(x,y,pts[i],pts[i+1]).d<=r-pad)return true;
+  return CAVE_CHAMBERS.some(ch=>{
+    const dx=(x-ch[0])/(ch[2]-pad),dy=(y-ch[1])/(ch[3]-pad);
+    return dx*dx+dy*dy<=1;});}
+function caveNearestWalkable(x,y,pad){
+  pad=pad||0;let best=null,bestOver=1e18;
+  for(const [pts,r] of [CAVE_PATH,...CAVE_BRANCHES])
+    for(let i=0;i<pts.length-1;i++){
+      const s=caveSegDist(x,y,pts[i],pts[i+1]),over=s.d-(r-pad);
+      if(over<bestOver){bestOver=over;
+        const k=s.d>0.01?(r-pad)/s.d:0;
+        best={x:s.px+(x-s.px)*k,y:s.py+(y-s.py)*k};}}
+  for(const ch of CAVE_CHAMBERS){
+    const dx=(x-ch[0])/(ch[2]-pad),dy=(y-ch[1])/(ch[3]-pad),q=Math.sqrt(dx*dx+dy*dy)||1;
+    const bx=ch[0]+(x-ch[0])/q,by=ch[1]+(y-ch[1])/q,over=Math.hypot(x-bx,y-by);
+    if(over<bestOver){bestOver=over;best={x:bx,y:by};}}
+  return best;}
 const CAVE_WALLS=[[250,80,560,150],[1050,50,650,130],[2050,60,720,150],[2980,110,430,220],[70,1240,340,340],[480,1510,680,170],[1300,1540,720,150],[2380,1510,780,190],[3060,1300,340,320],[50,930,140,250],[3160,930,170,270]]; // dark cave walls, same as client
-const DUNGEON_PROPS=[[300,320,240],[620,1280,170],[1050,320,180],[1450,1400,260],[1850,320,220],[2250,1280,170],[2650,340,180],[3050,1280,240]]; // x,y,width; rocks/crystals by the walls
+const DUNGEON_PROPS=[[300,320,240],[620,1280,170],[1050,320,180],[1450,1400,260],[1850,320,220],[2250,1280,170],[2650,340,180],[3050,1280,240]]; // x,y,width; rocks by the walls
 function inEllipse(x,y,e,pad){const dx=(x-e[0])/(e[2]+pad),dy=(y-e[1])/(e[3]+pad);return dx*dx+dy*dy<1;}
 function inMapObstacle(locId,x,y,pad){pad=pad||0;
+  if(locId==='cave'&&!caveWalkable(x,y,pad))return true; // grey cave walls: nothing spawns in them
   if(locId==='cave'&&CAVE_WALLS.some(w=>inEllipse(x,y,w,pad)))return true;
   if(isDungeon(locId)&&DUNGEON_PROPS.some(pr=>inEllipse(x,y,[pr[0],pr[1],pr[2]*0.42,42],pad)))return true;
   return mapObstaclesSrv(locId).some(o=>inEllipse(x,y,o,pad));}
@@ -72,15 +106,16 @@ function inMapObstacle(locId,x,y,pad){pad=pad||0;
 function obstacleKindSrv(locId,i){
   if(locId==='forest')return i===0?'pond':'tree';
   if(locId==='forest2'||locId==='forest3')return 'tree';
-  if(locId==='cave')return i>=12?'pool':(i>=8?'crystal':'rock');
-  if(locId==='sky')return (i===5||i===12)?'crystal':'sakura';
+  if(locId==='cave')return i>=12?'pool':'rock'; // no decorative crystals
+  if(locId==='sky')return 'sakura';
   return 'rock';}
 function inMapSolid(locId,x,y,pad){pad=pad||0;
+  if(locId==='cave'&&!caveWalkable(x,y,pad))return true; // grey cave walls are not walkable
   if(locId==='cave'&&CAVE_WALLS.some(w=>inEllipse(x,y,w,pad)))return true; // dark cave walls solid
-  if(isDungeon(locId)&&DUNGEON_PROPS.some(pr=>inEllipse(x,y,[pr[0],pr[1],pr[2]*0.42,42],pad)))return true; // dungeon rocks/crystals solid whole
+  if(isDungeon(locId)&&DUNGEON_PROPS.some(pr=>inEllipse(x,y,[pr[0],pr[1],pr[2]*0.42,42],pad)))return true; // dungeon rocks solid whole
   return mapObstaclesSrv(locId).some((o,i)=>{
     const kind=obstacleKindSrv(locId,i);
-    // cave rocks/crystals solid whole: walk around them, never fade
+    // cave rocks solid whole: walk around them, never fade
     const e=(kind==='pond'||kind==='pool'||locId==='cave')?o:[o[0],o[1]+o[3]*0.95,Math.min(58,o[2]*0.24),30]; // visible trunk base, same as client
     return inEllipse(x,y,e,pad);});}
 
@@ -208,8 +243,23 @@ function minDistTo(p,points){return points&&points.length?Math.min(...points.map
 // from every rider. Usually far away; rarely (15%) just past the minimum, so
 // it can appear nearby-but-not-point-blank, visible on the map with its ring.
 // Returns null when no spot in the zone is far enough right now.
+function caveRandomPoint(){
+  const all=[CAVE_PATH,...CAVE_BRANCHES];
+  const [pts,r]=all[Math.floor(Math.random()*all.length)];
+  const i=Math.floor(Math.random()*(pts.length-1)),t=Math.random();
+  const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*t+(Math.random()-0.5)*r;
+  const y=pts[i][1]+(pts[i+1][1]-pts[i][1])*t+(Math.random()-0.5)*r;
+  return{x:Math.max(40,Math.min(3160,x)),y:Math.max(40,Math.min(1560,y))};}
 function chooseSpawnPoint(zone,avoid,loc){
   const allowed=[];
+  if(loc==='cave'){ // creatures live on the pale passage, never in the grey walls
+    for(let i=0;i<160;i++){const p=caveRandomPoint();
+      if(inMapObstacle(loc,p.x,p.y,42))continue;
+      const d=minDistTo(p,avoid);
+      if(d>=MOB_SPAWN_MIN_DIST)allowed.push({p,d});}
+    if(allowed.length){allowed.sort((a,b)=>b.d-a.d);
+      return allowed[0].p;} // most isolated spot: cave creatures never sit on each other
+    return null;}
   for(let i=0;i<120;i++){const p=zonePoint(zone);if(isDungeon(loc)&&inWall(p.x,p.y,42))continue;if(inMapObstacle(loc,p.x,p.y,42))continue;const d=minDistTo(p,avoid);
     if(d>=MOB_SPAWN_MIN_DIST)allowed.push({p,d});}
   if(!allowed.length){ // home zone is all pond / tree crowns right now:
@@ -234,22 +284,22 @@ function roomPlayerPoints(room){return [...clients.values()].filter(p=>p.room===
 // few seconds at the exact spot, then the mob appears there with an effect.
 // If a rider walks close to the warning spot meanwhile, it is postponed and
 // a new far spot is chosen instead of spawning on the rider.
-function scheduleMobRespawn(room,zone,delay){
+function scheduleMobRespawn(room,zone,delay,guard){ // guard: skeleton post at the dungeon passage
   setTimeout(()=>{
     if(!rooms.has(room.id))return;
     const types=MOB_TYPES[room.loc];
-    const type=types[Math.floor(Math.random()*types.length)];
-    const point=chooseSpawnPoint(zone,roomPlayerPoints(room),room.loc);
-    if(!point){scheduleMobRespawn(room,zone,3000);return;} // riders everywhere in the zone: wait
+    const type=guard?guard.type:types[Math.floor(Math.random()*types.length)];
+    const point=guard?{x:guard.x,y:guard.y}:chooseSpawnPoint(zone,[...roomPlayerPoints(room),...room.mobs],room.loc);
+    if(!point){scheduleMobRespawn(room,zone,3000,guard);return;} // riders everywhere in the zone: wait
     const warn={id:'w'+(nextId++),zone,type,x:point.x,y:point.y,at:Date.now(),inMs:MOB_SPAWN_WARN_MS};
     room.warnings.push(warn);broadcastRoom(room);
     setTimeout(()=>{
       if(!rooms.has(room.id))return;
       room.warnings=room.warnings.filter(w=>w.id!==warn.id);
       if(minDistTo(point,roomPlayerPoints(room))<MOB_SPAWN_MIN_DIST){
-        broadcastRoom(room);scheduleMobRespawn(room,zone,2000);return;}
+        broadcastRoom(room);scheduleMobRespawn(room,zone,2000,guard);return;}
       const mob=spawnMob(room.loc,zone,null,point,type);
-      if(mob)room.mobs.push(mob);
+      if(mob){if(guard){mob.guard=guard;mob.tx=guard.x;mob.ty=guard.y;}room.mobs.push(mob);}
       broadcastRoom(room);
     },MOB_SPAWN_WARN_MS);
   },delay);
@@ -261,11 +311,12 @@ function spawnRes(loc,existing){const types=RES_TYPES[loc];const type=types[Math
   // spread resources out too: of several random spots keep the one farthest
   // from the resources already on the map
   let best=null,bestDist=-1;
-  for(let i=0;i<60;i++){const p={x:60+Math.random()*3080,y:60+Math.random()*1480};
+  for(let i=0;i<160;i++){const p=loc==='cave'?caveRandomPoint():{x:60+Math.random()*3080,y:60+Math.random()*1480};
     if(isDungeon(loc)&&inWall(p.x,p.y,46))continue;
     if(inMapObstacle(loc,p.x,p.y,46))continue; // never inside the pond or a tree crown
     const d=existing&&existing.length?Math.min(...existing.map(r=>Math.hypot(r.x-p.x,r.y-p.y))):1e9;
     if(d>bestDist){bestDist=d;best=p;}}
+  if(!best)best=loc==='cave'?{x:900,y:1040}:{x:1600,y:800};
   return{id:'r'+(nextId++),type,rare,x:best.x,y:best.y};}
 
 // Dungeon chests are extremely rare: most floors have none, sometimes
@@ -305,9 +356,16 @@ function openChest(player,id){
     meat:chestMeat,crystals:chestCrystals,loot});
   broadcastRoom(room);
 }
+// Skeleton guards hold the passage to the next dungeon floor: you
+// cannot slip through the dungeon without facing them.
+const DUNGEON_GUARDS={dungeon1:[{x:2920,y:900,type:'skeleton'},{x:2920,y:1040,type:'skeleton'}],
+  dungeon2:[{x:2920,y:900,type:'skeleton'},{x:2920,y:1040,type:'skeletonMage'}],
+  dungeon3:[{x:2920,y:900,type:'skeletonMage'},{x:2920,y:1040,type:'boneKnight'}]};
 function makeRoom(loc,avoid){const room={id:loc+'-'+(nextRoom++),loc,players:new Set(),mobs:[],resources:[],warnings:[],chests:rollChests(loc),drops:[]};
-  const mobCount=isDungeon(loc)?22:16; // bigger map: one creature per home zone, dungeon floors crowded and hard
-  for(let i=0;i<mobCount;i++){const mob=spawnMob(loc,i%32,avoid);if(mob)room.mobs.push(mob);} // spread over the whole map, never on the entering rider
+  const mobCount=isDungeon(loc)?20:loc==='cave'?10:16; // cave passage is narrow: fewer creatures, spread along it
+  for(let i=0;i<mobCount;i++){const mob=spawnMob(loc,i%32,[...(avoid||[]),...room.mobs]);if(mob)room.mobs.push(mob);} // spread out, never on the entering rider or each other
+  for(const g of DUNGEON_GUARDS[loc]||[]){const mob=spawnMob(loc,31,null,{x:g.x,y:g.y},g.type);
+    if(mob){mob.guard=g;mob.tx=g.x;mob.ty=g.y;room.mobs.push(mob);}}
   for(let i=0;i<RES_MAX;i++)room.resources.push(spawnRes(loc,room.resources));
   rooms.set(room.id,room);return room;}
 // Entering a dangerous location also never drops you on top of a mob:
@@ -631,8 +689,8 @@ function battleHit(player,m){
   e.dead=true;
   const room=rooms.get(b.roomId);
   if(room){const i=room.mobs.findIndex(x=>x.id===e.mobId);
-    if(i>=0){const zone=room.mobs[i].zone||0;room.mobs.splice(i,1);
-      scheduleMobRespawn(room,zone,isDungeon(room.loc)?45000+Math.random()*30000:7000+Math.random()*4000);}}
+    if(i>=0){const zone=room.mobs[i].zone||0,guard=room.mobs[i].guard;room.mobs.splice(i,1);
+      scheduleMobRespawn(room,zone,isDungeon(room.loc)?45000+Math.random()*30000:7000+Math.random()*4000,guard);}}
   const {winnerId,shares,eligible}=pickLootWinner(e);
   const winner=winnerId?b.everParticipants.get(winnerId):null; // even if they fell/left
   const baseReward=MOB_REWARDS[e.type]||{meat:0,coins:0};
@@ -716,24 +774,191 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
       const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy)||1,sp=room.loc==='sky'?1.35:1.1; // calm wandering across the bigger world
       if(m.change<=0||d<=6){ // reached the spot (or wandered long enough): pick a new one in the home zone, sometimes just pause
         if(Math.random()<0.25){m.tx=m.x;m.ty=m.y;m.change=2000+Math.random()*2500;}
-        else{let t=zonePoint(m.zone||0);for(let i=0;i<20&&inMapObstacle(room.loc,t.x,t.y,42);i++)t=zonePoint(m.zone||0);m.tx=t.x;m.ty=t.y;m.change=12000+Math.random()*8000;}}
+        else if(m.guard){m.tx=m.guard.x+(Math.random()-0.5)*90;m.ty=m.guard.y+(Math.random()-0.5)*90;m.change=6000+Math.random()*5000;} // skeleton guard holds the passage
+        else{let t=room.loc==='cave'?caveRandomPoint():zonePoint(m.zone||0);for(let i=0;i<20&&inMapObstacle(room.loc,t.x,t.y,42);i++)t=room.loc==='cave'?caveRandomPoint():zonePoint(m.zone||0);m.tx=t.x;m.ty=t.y;m.change=12000+Math.random()*8000;}}
       else{const nx=m.x+dx/d*sp*2.2,ny=m.y+dy/d*sp*2.2;
         if((isDungeon(room.loc)&&inWall(nx,ny,24))||inMapSolid(room.loc,nx,ny,24)){m.change=0;} // stone wall, pond or trunk: pick another way
         else{m.x=nx;m.y=ny;}}}
     if(room.players.size)broadcastRoom(room);
   }
 },100);
+// ---------- tavern mini-games for coins ----------
+// The tavern is a safe city room. A rider throws a challenge with a
+// stake, the open lobby is shown to everyone in the tavern with the
+// amount, and another rider joins it. Coins live in each rider's
+// browser save (there are no accounts yet), so the server is the
+// referee: it deals the dragon cards, spins the arm-wrestling
+// circle, keeps the sticks and tells each client exactly one
+// escrow/settlement delta to apply to its own balance. The stake
+// is only taken when the game actually starts, so cancelling or
+// leaving a waiting lobby never loses coins.
+const tavernLobbies=new Map(); // lobbyId -> waiting challenge
+const tavernGames=new Map(); // gameId -> active game
+const TAVERN_GAMES=['cards','arm'];
+const TAVERN_MAX_STAKE=1000;
+function tavernLobbyList(){
+  return [...tavernLobbies.values()].map(l=>({id:l.id,game:l.game,stake:l.stake,
+    hostId:l.host.id,hostNick:l.host.nick,hostLevel:l.host.level}));}
+function broadcastTavernList(){
+  const obj={t:'tavernList',lobbies:tavernLobbyList()};
+  for(const [ws,p] of clients)if(p.loc==='tavern')send(ws,obj);}
+function tavernError(player,reason){sendToPlayer(player,{t:'tavernError',reason});}
+function tavernSnapshot(g,player){
+  const me=g.players[0]===player?0:1,opp=1-me;
+  const snap={t:'tavernGame',gameId:g.id,game:g.game,stake:g.stake,phase:g.phase,
+    round:g.round,me:{id:player.id,nick:player.nick,score:g.scores[me],sticks:g.sticks[me]},
+    opp:{id:g.players[opp].id,nick:g.players[opp].nick,score:g.scores[opp],sticks:g.sticks[opp]},
+    acted:!!g.acted[me],oppActed:!!g.acted[opp],message:g.message||null};
+  if(g.game==='cards'){
+    snap.hand=g.hands[me].map(c=>c.used?null:{color:c.color,power:c.power});
+    snap.oppCards=g.hands[opp].filter(c=>!c.used).length;
+    if(g.phase==='reveal'&&g.reveal)snap.reveal={mine:g.reveal[me],opp:g.reveal[opp]};
+  }else if(g.arm){
+    snap.arm={greenStart:g.arm.greenStart,greenWidth:g.arm.greenWidth,
+      duration:g.arm.duration,startsInMs:Math.max(0,g.arm.startAt-Date.now()),
+      myResult:g.arm.results[me],oppResult:g.arm.results[opp]};}
+  return snap;}
+function sendTavernGame(g){g.players.forEach(p=>sendToPlayer(p,tavernSnapshot(g,p)));}
+function finishTavernGame(g,winnerIdx,reason){
+  if(g.finished)return;g.finished=true;g.phase='finished';
+  clearTimeout(g.timer);
+  g.players.forEach((p,i)=>{
+    p.tavernGameId=null;
+    const delta=winnerIdx==null?g.stake:(i===winnerIdx?g.stake*2:0);
+    sendToPlayer(p,{t:'tavernSettled',settlementId:'ts'+(nextId++),gameId:g.id,
+      game:g.game,stake:g.stake,delta,
+      result:winnerIdx==null?'draw':(i===winnerIdx?(reason==='forfeit'?'forfeitWin':'win'):'lose'),
+      reason:reason||'score',oppNick:g.players[1-i].nick,
+      myScore:g.scores[i],oppScore:g.scores[1-i],
+      mySticks:g.sticks[i],oppSticks:g.sticks[1-i]});});
+  tavernGames.delete(g.id);broadcastTavernList();}
+function leaveTavern(player,reason){
+  if(player.tavernLobbyId){
+    const l=tavernLobbies.get(player.tavernLobbyId);
+    if(l&&l.host===player)tavernLobbies.delete(l.id);
+    player.tavernLobbyId=null;broadcastTavernList();}
+  if(player.tavernGameId){
+    const g=tavernGames.get(player.tavernGameId);
+    if(g&&!g.finished){
+      const idx=g.players[0]===player?0:1;
+      finishTavernGame(g,1-idx,'forfeit');}
+    player.tavernGameId=null;}}
+function startTavernRound(g){
+  g.acted=[false,false];g.message=null;
+  if(g.game==='cards'){
+    g.phase='pick';g.reveal=null;g.picks=[null,null];
+    clearTimeout(g.timer);
+    g.timer=setTimeout(()=>{ // nobody waits forever: lowest card plays itself
+      g.players.forEach((p,i)=>{if(!g.acted[i]){
+        let best=-1;g.hands[i].forEach((c,ci)=>{if(!c.used&&(best<0||c.power<g.hands[i][best].power))best=ci;});
+        if(best>=0)tavernCardPick(g,i,best,true);}});},30000);
+  }else{
+    g.phase='spin';
+    const duration=Math.max(950,1650-(g.round-1)*110);
+    const greenWidth=Math.max(34,54-(g.round-1)*3);
+    g.arm={greenStart:Math.floor(Math.random()*360),greenWidth,duration,
+      startAt:Date.now()+900,results:[null,null]};
+    clearTimeout(g.timer);
+    g.timer=setTimeout(()=>{ // no click in time: red stick
+      g.players.forEach((p,i)=>{if(!g.acted[i])tavernArmResult(g,i,false,true);});},
+      900+duration*3+2500);
+  }
+  sendTavernGame(g);}
+function tavernRoundDone(g){
+  clearTimeout(g.timer);
+  const done=g.game==='cards'?g.round>=3:
+    (g.round>=5&&g.scores[0]!==g.scores[1])||g.round>=9;
+  if(done){
+    finishTavernGame(g,g.scores[0]===g.scores[1]?null:(g.scores[0]>g.scores[1]?0:1),'score');
+    return;}
+  g.round++;startTavernRound(g);}
+function tavernCardPick(g,idx,cardIdx,auto){
+  if(g.finished||g.phase!=='pick'||g.acted[idx])return;
+  const card=g.hands[idx][cardIdx];
+  if(!card||card.used)return;
+  card.used=true;g.acted[idx]=true;g.picks[idx]={color:card.color,power:card.power};
+  if(!(g.acted[0]&&g.acted[1])){sendTavernGame(g);return;}
+  clearTimeout(g.timer);g.phase='reveal';g.reveal=g.picks;
+  const a=g.picks[0].power,b=g.picks[1].power;
+  if(a>b){g.scores[0]++;g.sticks[0].push(true);g.sticks[1].push(false);}
+  else if(b>a){g.scores[1]++;g.sticks[1].push(true);g.sticks[0].push(false);}
+  else{g.sticks[0].push(false);g.sticks[1].push(false);} // equal dragons: no stick for either
+  sendTavernGame(g);
+  g.timer=setTimeout(()=>tavernRoundDone(g),2600);}
+function tavernArmResult(g,idx,hit,auto){
+  if(g.finished||g.phase!=='spin'||g.acted[idx])return;
+  g.acted[idx]=true;g.arm.results[idx]=!!hit;
+  g.sticks[idx].push(!!hit);if(hit)g.scores[idx]++;
+  if(!(g.acted[0]&&g.acted[1])){sendTavernGame(g);return;}
+  g.phase='reveal';sendTavernGame(g);
+  clearTimeout(g.timer);
+  g.timer=setTimeout(()=>tavernRoundDone(g),1800);}
+function startTavernGame(lobby,guest){
+  const host=lobby.host;
+  tavernLobbies.delete(lobby.id);host.tavernLobbyId=null;guest.tavernLobbyId=null;
+  const g={id:'tg'+(nextId++),game:lobby.game,stake:lobby.stake,
+    players:[host,guest],scores:[0,0],sticks:[[],[]],round:1,phase:'start',
+    acted:[false,false],finished:false,timer:null,message:null};
+  if(g.game==='cards'){
+    const colors=DRAGON_IDS.slice();
+    const deal=()=>{const hand=[];for(let i=0;i<3;i++)
+      hand.push({color:colors[Math.floor(Math.random()*colors.length)],
+        power:2+Math.floor(Math.random()*9),used:false});return hand;};
+    g.hands=[deal(),deal()];}
+  tavernGames.set(g.id,g);host.tavernGameId=g.id;guest.tavernGameId=g.id;
+  // the stake leaves both purses now, exactly once each
+  g.players.forEach(p=>sendToPlayer(p,{t:'tavernEscrow',escrowId:'te'+(nextId++),
+    gameId:g.id,game:g.game,stake:g.stake,delta:-g.stake,
+    oppNick:g.players[g.players[0]===p?1:0].nick}));
+  broadcastTavernList();startTavernRound(g);}
+function tavernCreate(player,m){
+  if(player.loc!=='tavern'){tavernError(player,'notTavern');return;}
+  if(player.tavernLobbyId||player.tavernGameId){tavernError(player,'busy');return;}
+  const game=TAVERN_GAMES.includes(m.game)?m.game:null;
+  const stake=clampInt(m.stake,0,TAVERN_MAX_STAKE);
+  if(!game||stake<1){tavernError(player,'badStake');return;}
+  if(clampInt(m.coins,0,100000000)<stake){tavernError(player,'noCoins');return;}
+  const lobby={id:'tl'+(nextId++),game,stake,host:player,createdAt:Date.now()};
+  tavernLobbies.set(lobby.id,lobby);player.tavernLobbyId=lobby.id;
+  sendToPlayer(player,{t:'tavernLobby',lobbyId:lobby.id,game,stake});
+  broadcastTavernList();}
+function tavernJoin(player,m){
+  if(player.loc!=='tavern'){tavernError(player,'notTavern');return;}
+  if(player.tavernLobbyId||player.tavernGameId){tavernError(player,'busy');return;}
+  const lobby=tavernLobbies.get(m.lobbyId);
+  if(!lobby||lobby.host===player||lobby.host.loc!=='tavern'){
+    tavernError(player,'gone');broadcastTavernList();return;}
+  if(clampInt(m.coins,0,100000000)<lobby.stake){tavernError(player,'noCoins');return;}
+  startTavernGame(lobby,player);}
+function tavernCancel(player){
+  if(!player.tavernLobbyId)return;
+  const l=tavernLobbies.get(player.tavernLobbyId);
+  if(l&&l.host===player)tavernLobbies.delete(l.id);
+  player.tavernLobbyId=null;
+  sendToPlayer(player,{t:'tavernLobbyCancelled'});
+  broadcastTavernList();}
+function tavernAction(player,m){
+  const g=tavernGames.get(player.tavernGameId);
+  if(!g||g.finished)return;
+  const idx=g.players[0]===player?0:1;
+  if(g.game==='cards')tavernCardPick(g,idx,clampInt(m.card,0,2),false);
+  else{
+    if(g.phase!=='spin'||g.acted[idx])return;
+    const angle=((+m.angle||0)%360+360)%360;
+    const rel=((angle-g.arm.greenStart)%360+360)%360;
+    tavernArmResult(g,idx,rel<=g.arm.greenWidth,false);}}
 wss.on('connection',ws=>{
   const player={id:'p'+(nextId++),nick:'Всадник',level:1,dragonColor:'green',dragonLevel:1,
     app:{gender:'girl',hair:0,color:0,face:0},armor:{},sword:false,shield:0,
     rings:[null,null,null],dragonGear:[],luck:0,loc:'room',room:null,battleId:null,x:1600,y:800,lastChat:0,
-    chaseUntil:0,chaseMobIds:null};
+    chaseUntil:0,chaseMobIds:null,tavernLobbyId:null,tavernGameId:null};
   clients.set(ws,player);
   send(ws,{t:'welcome',id:player.id});
   ws.on('message',raw=>{
     let m;try{m=JSON.parse(raw);}catch(e){return;}
     if(m.t==='hello'){cleanProfile(m,player);broadcastPresence();}
     else if(m.t==='loc'&&LOCATIONS.includes(m.loc)){
+      if(m.loc!=='tavern')leaveTavern(player,'loc');
       leaveBattle(player);player.chaseUntil=0;player.chaseMobIds=null;
       player.loc=m.loc;
       if(LOCATIONS.includes(m.from)){ // arrived from a neighbour: appear by that entrance
@@ -744,6 +969,7 @@ wss.on('connection',ws=>{
       const room=assignRoom(player);
       send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:worldChat,players:presence()});
       if(room)send(ws,roomState(room));
+      if(player.loc==='tavern')send(ws,{t:'tavernList',lobbies:tavernLobbyList()});
       broadcastPresence();
     }
     else if(m.t==='chat'){const now=Date.now();if(now-player.lastChat<400)return;player.lastChat=now;
@@ -788,11 +1014,17 @@ wss.on('connection',ws=>{
         nick:player.nick,x:Math.max(0,Math.min(960,+m.x||0)),y:Math.max(0,Math.min(540,+m.y||0)),
         z:Math.max(0,Math.min(160,+m.z||0)),face:(+m.face)<0?-1:1},player.id);}
     else if(m.t==='battleLeave')leaveBattle(player);
+    else if(m.t==='tavernList'){if(player.loc==='tavern')send(ws,{t:'tavernList',lobbies:tavernLobbyList()});}
+    else if(m.t==='tavernCreate')tavernCreate(player,m);
+    else if(m.t==='tavernJoin')tavernJoin(player,m);
+    else if(m.t==='tavernCancel')tavernCancel(player);
+    else if(m.t==='tavernAction')tavernAction(player,m);
+    else if(m.t==='tavernLeave')leaveTavern(player,'leave');
     else if(m.t==='kill'&&player.room&&rooms.has(player.room)){const room=rooms.get(player.room);
-      const i=room.mobs.findIndex(x=>x.id===m.id);if(i>=0){const zone=room.mobs[i].zone||0;room.mobs.splice(i,1);
-        scheduleMobRespawn(room,zone,isDungeon(room.loc)?45000+Math.random()*30000:7000+Math.random()*4000); // warning sign first, then the mob
+      const i=room.mobs.findIndex(x=>x.id===m.id);if(i>=0){const zone=room.mobs[i].zone||0,guard=room.mobs[i].guard;room.mobs.splice(i,1);
+        scheduleMobRespawn(room,zone,isDungeon(room.loc)?45000+Math.random()*30000:7000+Math.random()*4000,guard); // warning sign first, then the mob
         broadcastRoom(room);}}
   });
-  ws.on('close',()=>{leaveBattle(player);leaveRoom(player);clients.delete(ws);broadcastPresence();});
+  ws.on('close',()=>{leaveTavern(player,'close');leaveBattle(player);leaveRoom(player);clients.delete(ws);broadcastPresence();});
 });
 server.listen(PORT,'0.0.0.0',()=>console.log('Dragon Tamagotchi on '+PORT));

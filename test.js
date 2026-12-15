@@ -100,7 +100,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch20')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch21')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -308,7 +308,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
    ok('assets path traversal blocked',trav.status===403||trav.status===404);
    const src=await fetch('http://127.0.0.1:'+PORT+'/server.js');
    ok('server source not public',src.status===404);}
-  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','forest-deep.webp','forest-thicket.webp','map-forest-ground.webp','map-forest-deep-ground.webp','map-forest-thicket-ground.webp','map-cave-ground.webp','map-dungeon-ground.webp','map-cave-entrance.webp','cave.webp','storage-chest-1.webp','storage-chest-2.webp','map-sky-ground.webp','map-tree-1.webp','map-tree-5.webp','map-tree-6.webp','map-rock-1.webp','map-crystal-1.webp','map-sakura-1.webp','map-crystal-sky.webp',
+  for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','forest-deep.webp','forest-thicket.webp','map-forest-ground.webp','map-forest-deep-ground.webp','map-forest-thicket-ground.webp','map-cave-ground.webp','map-dungeon-ground.webp','map-cave-entrance.webp','cave.webp','storage-chest-1.webp','storage-chest-2.webp','map-sky-ground.webp','map-tree-1.webp','map-tree-5.webp','map-tree-6.webp','map-rock-1.webp','tavern.webp','npc-innkeeper.webp','tavern-ale.webp','tavern-card-back.webp','map-sakura-1.webp',
     'market-street.webp','market-merchant-smith.webp','market-merchant-armor.webp','market-merchant-food.webp','market-merchant-dragon.webp',
     'market-stall-smith.webp','market-stall-armor.webp','market-stall-food.webp','market-stall-dragon.webp']){
     const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+a);
@@ -700,7 +700,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch20',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch21',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -1158,7 +1158,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("spikyTurtle:{name:'шипастая черепаха'")&&html.includes('spiky turtle')&&
     require('fs').existsSync(__dirname+'/assets/mob-spikyTurtle.webp')&&
     html.includes('hen whole: gentle bob and peck, legs never torn in halves')&&
-    !html.includes('hens step top-top')&&html.includes('?v=batch20'));
+    !html.includes('hens step top-top')&&html.includes('?v=batch21'));
   ok('batch19 server: turtle spawns/rewards/hp and trunk collision match client',
     srvSrc.includes("forest2:['boar','wolf','spikyTurtle','golem']")&&
     srvSrc.includes("forest3:['wolf','spikyTurtle','harpy','wolf']")&&
@@ -1171,23 +1171,23 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("cave:[{to:'forest',x:156,y:470")&&html.includes("{to:'dungeon1',x:3044,y:620")&&
     html.includes('exits at the two ends of the cave passage')&&
     html.includes('const CAVE_WALLS=')&&html.includes('dark cave walls are solid')&&
-    html.includes('cave rocks and crystals are solid whole: walk around them')&&
-    html.includes('rocks and crystals never fade')&&
+    html.includes('cave rocks are solid whole: walk around them')&&
+    html.includes('rocks never fade')&&
     html.includes("const meBehind=(pr.kind==='tree'||pr.kind==='sakura')")&&
-    html.includes('dungeon rocks/crystals solid whole too')&&
+    html.includes('dungeon rocks solid whole too')&&
     html.includes("dungeon1:'map-dungeon-ground'")&&
     html.includes('В пещере каменные ходы, а не тропинки')&&
-    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch20'));
+    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch21'));
   ok('batch20 server: cave walls/rocks and dungeon props solid, spawns match client',
     srvSrc.includes('const CAVE_WALLS=')&&srvSrc.includes('dark cave walls solid')&&
-    srvSrc.includes('cave rocks/crystals solid whole: walk around them, never fade')&&
-    srvSrc.includes('const DUNGEON_PROPS=')&&srvSrc.includes('dungeon rocks/crystals solid whole')&&
+    srvSrc.includes('cave rocks solid whole: walk around them, never fade')&&
+    srvSrc.includes('const DUNGEON_PROPS=')&&srvSrc.includes('dungeon rocks solid whole')&&
     srvSrc.includes('cave:{forest:[330,560],dungeon1:[2820,760]}')&&
     srvSrc.includes('cave:[2720,1160]'));
   ok('batch20: two yard storage chests, unlimited weight, UO-style chest window',
-    html.includes("['__chest1__',37,80,()=>openStorage(0)]")&&
-    html.includes("['__chest2__',64,80,()=>openStorage(1)]")&&
-    html.includes('two storage chests in the yard, weight unlimited')&&
+    html.includes("['__chest1__',38,50,()=>openStorage(0)]")&&
+    html.includes("['__chest2__',60,50,()=>openStorage(1)]")&&
+    html.includes('two chests by the house, off the path, weight unlimited')&&
     html.includes('id="storageOverlay"')&&html.includes('id="storageGrid"')&&
     html.includes('function ensureStorage()')&&html.includes('S.storageChests')&&
     html.includes('weight unlimited in the chest')&&html.includes('Вес в сундуке не ограничен')&&
@@ -1198,6 +1198,115 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("'storage-chest-1','storage-chest-2'")&&
     require('fs').existsSync(__dirname+'/assets/storage-chest-1.webp')&&
     require('fs').existsSync(__dirname+'/assets/storage-chest-2.webp'));
+  ok('batch21: tavern behind the healer, innkeeper, ale, fun with riders',
+    html.includes("tavern:{name:'🍺 Таверна',img:'assets/tavern.webp'")&&
+    require('fs').existsSync(__dirname+'/assets/tavern.webp')&&
+    require('fs').existsSync(__dirname+'/assets/npc-innkeeper.webp')&&
+    require('fs').existsSync(__dirname+'/assets/tavern-ale.webp')&&
+    require('fs').existsSync(__dirname+'/assets/tavern-card-back.webp')&&
+    html.includes("city:{room:30,tavern:10")&&html.includes("tavern:{city:10}")&&
+    html.includes("['🍺 Таверна',13,68,()=>goLoc('tavern')]")&&
+    html.includes("['🍺 Хозяин таверны',77,58,()=>openTavern()]")&&
+    html.includes('Привет, всадник! Скучаешь?')&&
+    html.includes('Угостишься элем или развлечёшься с другими всадниками?')&&
+    html.includes('Hello, rider! Bored?')&&html.includes('id="tavernCard"')&&
+    html.includes('function drawTavernLayers')&&
+    html.includes("'npc-innkeeper'"));
+  ok('batch21: dragon cards and arm wrestling, open challenges with stakes',
+    html.includes('🐉 Драконьи карты')&&html.includes('💪 Армрестлинг')&&
+    html.includes('Принять вызов')&&html.includes('⚔ Бросить вызов')&&
+    html.includes('Ставка спишется у обоих только когда вызов примут')&&
+    html.includes('tavern-card-back.webp')&&html.includes('tavernArmCanvas')&&
+    html.includes('needle never jumps mid-round')&&
+    html.includes('typed stake survives lobby list refreshes')&&
+    srvSrc.includes('function tavernCreate')&&srvSrc.includes('function tavernJoin')&&
+    srvSrc.includes('tavernEscrow')&&srvSrc.includes('tavernSettled'));
+  ok('batch21: chests by the house off the path, plain Chest labels, drag chest-bag',
+    html.includes("['__chest1__',38,50,()=>openStorage(0)]")&&
+    html.includes("['__chest2__',60,50,()=>openStorage(1)]")&&
+    html.includes("?'🧰 Сундук':h[0]")&&!html.includes('Сундук 1')&&!html.includes('Сундук 2')&&
+    html.includes('id="storageBagGrid"')&&!html.includes('storageBagList')&&
+    html.includes('dragGhost')&&html.includes('dropTarget')&&
+    html.includes('function storageDraggable')&&
+    html.includes('Перетаскивай вещи из сумки в сундук и из сундука в сумку, как в Ultima Online'));
+  ok('batch21: cave grey walls not walkable, only the drawn passage',
+    html.includes('const CAVE_PATH=')&&html.includes('function caveWalkable')&&
+    html.includes('grey cave walls are not walkable')&&
+    srvSrc.includes('const CAVE_PATH=')&&srvSrc.includes('grey cave walls are not walkable')&&
+    srvSrc.includes('creatures live on the pale passage'));
+  ok('batch21: no decorative crystals anywhere, gatherable crystal stays',
+    !html.includes('map-crystal')&&!srvSrc.includes('map-crystal')&&
+    !html.includes("?'crystal':'rock'")&&!html.includes("fillText('💎'")&&
+    html.includes("cave:['crystal','mushroom','herb']")===false&&
+    srvSrc.includes("cave:['crystal','mushroom','herb']"));
+  ok('batch21 server: fewer cave creatures spread out, skeleton guards in dungeon',
+    srvSrc.includes("loc==='cave'?10:16")&&
+    srvSrc.includes('cave creatures never sit on each other')&&
+    srvSrc.includes('const DUNGEON_GUARDS=')&&
+    srvSrc.includes('cannot slip through the dungeon without facing them')&&
+    srvSrc.includes("dungeon1:[{x:2920,y:900,type:'skeleton'}"));
+  { // tavern online: lobby, escrow, cards to settlement, cancel, forfeit
+    const tA=dropA,tB=dropB; // already connected riders walk into the tavern
+    for(const c of [tA,tB])c.ws.send(JSON.stringify({t:'loc',loc:'tavern'}));
+    await waitFor(tA,m=>m.t==='tavernList',8000);
+    await waitFor(tB,m=>m.t==='tavernList',8000);
+    tA.ws.send(JSON.stringify({t:'tavernCreate',game:'cards',stake:7,coins:100}));
+    const lobbySeen=await waitFor(tB,m=>m.t==='tavernList'&&
+      m.lobbies.some(l=>l.game==='cards'&&l.stake===7&&l.hostNick==='ВыкинулА'),8000);
+    ok('tavern: open challenge with stake visible to other riders',!!lobbySeen);
+    const lobbyId=lobbySeen.lobbies.find(l=>l.hostNick==='ВыкинулА').id;
+    tB.ws.send(JSON.stringify({t:'tavernJoin',lobbyId,coins:100}));
+    const escA=await waitFor(tA,m=>m.t==='tavernEscrow');
+    const escB=await waitFor(tB,m=>m.t==='tavernEscrow');
+    ok('tavern: stake taken from both when challenge accepted',
+      !!escA&&!!escB&&escA.delta===-7&&escB.delta===-7&&escA.escrowId!==escB.escrowId);
+    for(let round=0;round<3;round++){
+      await waitFor(tA,m=>m.t==='tavernGame'&&m.round===round+1&&m.phase==='pick',6000);
+      tA.ws.send(JSON.stringify({t:'tavernAction',card:round}));
+      tB.ws.send(JSON.stringify({t:'tavernAction',card:round}));
+      await wait(2900);}
+    const setA=await waitFor(tA,m=>m.t==='tavernSettled',6000);
+    const setB=await waitFor(tB,m=>m.t==='tavernSettled',6000);
+    ok('tavern cards: three turns settle the coins fairly',
+      !!setA&&!!setB&&((setA.delta===14&&setB.delta===0)||
+        (setA.delta===0&&setB.delta===14)||(setA.delta===7&&setB.delta===7)));
+    // cancel a waiting lobby: no coins move
+    const escBefore=tA.msgs.filter(m=>m.t==='tavernEscrow').length;
+    tA.ws.send(JSON.stringify({t:'tavernCreate',game:'arm',stake:5,coins:100}));
+    await waitFor(tA,m=>m.t==='tavernLobby');
+    tA.ws.send(JSON.stringify({t:'tavernCancel'}));
+    await wait(400);
+    ok('tavern: cancelling a waiting challenge takes no coins',
+      tA.msgs.filter(m=>m.t==='tavernEscrow').length===escBefore);
+    // arm wrestling started, one leaves: the other takes both stakes
+    tA.ws.send(JSON.stringify({t:'tavernCreate',game:'arm',stake:6,coins:100}));
+    const armLobby=await waitFor(tB,m=>m.t==='tavernList'&&
+      m.lobbies.some(l=>l.game==='arm'&&l.stake===6&&l.hostNick==='ВыкинулА'),8000);
+    tB.ws.send(JSON.stringify({t:'tavernJoin',
+      lobbyId:armLobby.lobbies.find(l=>l.game==='arm'&&l.stake===6).id,coins:100}));
+    await waitFor(tA,m=>m.t==='tavernGame'&&m.game==='arm');
+    tB.ws.send(JSON.stringify({t:'tavernLeave'}));
+    const forfeit=await waitFor(tA,m=>m.t==='tavernSettled'&&m.result==='forfeitWin');
+    ok('tavern arm: leaving mid-game gives both stakes to the opponent',
+      !!forfeit&&forfeit.delta===12);
+    for(const c of [tA,tB])c.ws.send(JSON.stringify({t:'loc',loc:'forest'}));await wait(400);}
+  { // cave room: few creatures, all on the passage; dungeon guards posted
+    const cC=dropA;
+    cC.ws.send(JSON.stringify({t:'loc',loc:'cave'}));
+    const caveRoom=await waitFor(cC,m=>m.t==='room'&&m.loc==='cave');
+    ok('cave: at most 10 creatures, spread along the passage',
+      !!caveRoom&&caveRoom.mobs.length<=10&&caveRoom.mobs.length>=6);
+    let minPair=1e9;
+    for(let i=0;i<caveRoom.mobs.length;i++)for(let j=i+1;j<caveRoom.mobs.length;j++)
+      minPair=Math.min(minPair,Math.hypot(caveRoom.mobs[i].x-caveRoom.mobs[j].x,
+        caveRoom.mobs[i].y-caveRoom.mobs[j].y));
+    ok('cave: creatures do not sit on each other (min gap '+Math.round(minPair)+')',minPair>120);
+    cC.ws.send(JSON.stringify({t:'loc',loc:'dungeon1'}));
+    const dungRoom=await waitFor(cC,m=>m.t==='room'&&m.loc==='dungeon1');
+    const guards=dungRoom.mobs.filter(m=>m.guard);
+    ok('dungeon: two skeleton guards hold the passage onward',
+      guards.length===2&&guards.every(g=>g.type==='skeleton'&&g.x>2800));
+    cC.ws.send(JSON.stringify({t:'loc',loc:'forest'}));await wait(400);}
   await wait(500);
   dropA.ws.send(JSON.stringify({t:'chat',text:'/money'}));
   dropA.ws.send(JSON.stringify({t:'chat',text:'/rename СекретныйНик'}));
