@@ -100,7 +100,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch22')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch23')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -700,7 +700,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('нагрудник именно для дракона')&&
     html.includes('if(S.dragon.level>=10)addBuy')&&
     html.includes('седло для дракона десятого уровня')&&
-    html.includes("'assets/item-saddle.webp?v=batch22',10")&&
+    html.includes("'assets/item-saddle.webp?v=batch23',10")&&
     require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
     require('fs').existsSync('assets/item-saddle.webp'));
   // batch: tidy button, full bag labels, no sword on rider picture,
@@ -772,8 +772,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   // batch: one shared map for all, creatures attack other riders too,
   // dropped items anyone can pick up, XP bars visible
   ok('XP bars for rider and dragon visible in HUD',
-    html.includes('id="xpBar"')&&html.includes('id="dxpBar"')&&
-    html.includes('⭐XP')&&html.includes('🐉⭐XP')&&
+    html.includes('id="riderXpFill"')&&html.includes('id="dragonXpFill"')&&
+    html.includes('Опыт всадника')&&html.includes('Опыт дракона')&&
     html.includes("(S.xp||0)/(S.level*60)")&&html.includes("(S.dragon.xp||0)/(S.dragon.level*55)"));
   ok('drop item from bag onto map, anyone picks it up, chat says who dropped',
     html.includes('Выкинуть на карту')&&html.includes('function dropBagItem')&&
@@ -883,7 +883,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('A crown fades ONLY when I myself am behind it')&&
     html.includes('hidden behind a tree cannot be clicked')&&
     html.includes('no ring giving it away')&&
-    html.includes("forest2:[['🌲 Обратно в лес'")&&
+    html.includes("['🌲 Обратно в лес',14,88")&&
     html.includes("'map-tree-6'"));
   ok('private cheat codes /speed /money /hp handled locally, never sent to world chat',
     html.includes('function runCheatCommand(v)')&&html.includes("cmd==='speed'")&&
@@ -902,9 +902,9 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('S.nick=nick')&&html.includes('✏️ Напиши: /rename НовыйНик')&&
     html.includes('/speed, /money, /hp, /rename НовыйНик')&&
     html.indexOf('if(runCheatCommand(v))return;')<html.indexOf("sendWS({t:'chat',text:v})"));
-  ok('phone header compact, language button at the very bottom',
-    html.includes('@media(max-width:900px)')&&html.includes('header{padding:4px 6px')&&
-    html.includes('header .bar{width:42px')&&
+  ok('no big top strip, small online pill, language button at the very bottom',
+    html.includes('@media(max-width:900px)')&&html.includes('id="onlinePill"')&&!html.includes('<header>')&&
+    html.includes('id="bottomBar"')&&
     html.includes("btn.style.cssText='position:fixed;bottom:10px;right:10px")&&
     !html.includes("position:fixed;top:10px;right:10px"));
   ok('dragon hunger: chat warning, one minute of grace at zero, then home',
@@ -928,8 +928,8 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('itemDetailHTML(sel,true)')&&
     html.includes('detail.innerHTML=itemDetailHTML(sel)+'));
   ok('market and forest pictures have a city button, healer bottom-left has home button',
-    html.includes("market:[['🏘 В город',50,10,()=>goLoc('city')]")&&
-    html.includes("forest:[['🏘 В город',12,92,()=>goLoc('city')]")&&
+    html.includes("['🏘 В город',50,10,()=>goLoc('city')]")&&
+    html.includes("['🏘 В город',12,92,()=>goLoc('city')]")&&
     html.includes("['🏠 Твой дом',13,96,()=>goLoc('room')]"));
   ok('phone battle: location label hidden, joystick left, jump and strikes right',
     html.includes('#scene.battleActive #locTitle{display:none}')&&
@@ -1000,7 +1000,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('joystick as a pyramid: up on top, left-down-right in a row under it')&&
     html.includes('grid-template-rows:repeat(2,56px)')&&
     html.indexOf('data-k="down"')<html.indexOf('data-k="right"')&&
-    html.includes("forest:[['🏘 В город',12,92,()=>goLoc('city')]"));
+    html.includes("['🏘 В город',12,92,()=>goLoc('city')]"));
   ok('shield: armour grows, visible in battle, block not 100%, full-block chance, rarer crits',
     html.includes('a worn shield is armour too')&&
     html.includes('const shieldPart=S.shield?S.shield.tier*durFactor')&&
@@ -1158,7 +1158,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("spikyTurtle:{name:'шипастая черепаха'")&&html.includes('spiky turtle')&&
     require('fs').existsSync(__dirname+'/assets/mob-spikyTurtle.webp')&&
     html.includes('hen whole: gentle bob and peck, legs never torn in halves')&&
-    !html.includes('hens step top-top')&&html.includes('?v=batch22'));
+    !html.includes('hens step top-top')&&html.includes('?v=batch23'));
   ok('batch19 server: turtle spawns/rewards/hp and trunk collision match client',
     srvSrc.includes("forest2:['boar','wolf','spikyTurtle','golem']")&&
     srvSrc.includes("forest3:['wolf','spikyTurtle','harpy','wolf']")&&
@@ -1177,7 +1177,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('dungeon rocks solid whole too')&&
     html.includes("dungeon1:'map-dungeon-ground'")&&
     html.includes('В пещере каменные ходы, а не тропинки')&&
-    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch22'));
+    html.includes('The cave has stone passages, not paths')&&html.includes('?v=batch23'));
   ok('batch20 server: cave walls/rocks and dungeon props solid, spawns match client',
     srvSrc.includes('const CAVE_WALLS=')&&srvSrc.includes('dark cave walls solid')&&
     srvSrc.includes('cave rocks solid whole: walk around them, never fade')&&
@@ -1242,6 +1242,21 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("['',64,85,()=>feedDragon(),{invisible:true,w:11,h:14,aria:'Миска'}]")&&
     html.includes("aria:'Волшебный шар'}")&&html.includes("aria:'Холодный магический шкафчик'}")&&
     html.includes("aria:'🧰 Сундук'}")&&html.includes('hotspot.invisible:hover'));
+  ok('batch23: bottom bar rider mana dragon hunger chat third window icons, no top strip, glow without square, doors glow',
+    html.includes('id="bottomBar"')&&html.includes('id="riderPortraitBtn"')&&
+    html.includes('id="dragonPortraitBtn"')&&html.includes('id="riderManaFill"')&&
+    html.includes('id="dragonHungerFill"')&&html.includes('function maxMana')&&
+    html.includes('mana kept for spells later')&&
+    html.indexOf('id="bottomBar"')<html.indexOf('id="chatBox"')&&
+    html.indexOf('id="chatBox"')<html.indexOf('id="bottomIcons"')&&
+    html.includes('id="bagIconBtn"')&&html.includes('id="questBtn"')&&
+    html.includes('id="riderSheet"')&&html.includes('id="dragonSheet"')&&html.includes('id="questSheet"')&&
+    html.includes('id="onlinePill"')&&!html.includes('<header>')&&!html.includes('id="hudNick"')&&
+    !html.includes('box-shadow:inset 0 0 0 2px #ffffff88')&&
+    html.includes('.hotspot.travel:hover')&&html.includes("aria:'Дверь в город'}")&&
+    html.includes("aria:'Проход на рынок'}")&&html.includes("aria:'Проход в таверну'}")&&
+    (html.match(/travel:true/g)||[]).length>=20&&
+    html.includes('Rider page')&&html.includes('Dragon hunger')&&html.includes('?v=batch23'));
   ok('batch21: chests by the house off the path, plain Chest labels, drag chest-bag',
     html.includes("['__chest1__',38,50,()=>openStorage(0)]")&&
     html.includes("['__chest2__',60,50,()=>openStorage(1)]")&&
