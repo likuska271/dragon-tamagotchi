@@ -88,9 +88,11 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     !html.includes("'⛲ Фонтан',50")&&html.includes("{invisible:true,w:46,h:40,aria:'Фонтан'}")&&
     html.includes("['🛒 Рынок',53,38,()=>goLoc('market')]")&&
     html.includes("['🌲 Лес',86,96,()=>goLoc('forest')]")&&
-    html.includes("loadSprite('npc-guard'),0,0,165")&&html.includes('full figure with legs, no stall')&&
+    html.includes("loadSprite('npc-guard'),0,0,100")&&html.includes('full figure with legs, no stall')&&
     html.includes("drawPictureRect(c,'city-healer-shop-front'")&&
-    html.includes("loadSprite('npc-elder'),650,410")&&
+    html.includes("loadSprite('npc-elder'),625,398")&&html.includes("loadSprite('npc-healer'),132,384")&&
+    html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',65,54")&&
+    !html.includes("npc-guard'),0,0,165")&&!html.includes("npc-healer'),132,432")&&html.includes('?v=city4')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -124,7 +126,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('ground:508,k:0.62')&&html.includes('342*st.k')&&
     !html.includes('drawLayerSprite(c,stall,st.x,532,342)')&&
     !html.includes('drawNPC(c,0,452-bob,1.02')&&
-    html.includes('S.dragon.level<YARD_DRAGON_LEVEL')&&html.includes('drawDragon(c,752,500,0.5'));
+    html.includes('S.dragon.level<YARD_DRAGON_LEVEL')&&html.includes('drawDragon(c,eating?688:752,500,0.5'));
   ok('backyard from home, dragon lives there, chickens and eggs',
     html.includes("yard:{name:'🌿 Задний двор',img:'assets/yard.webp'")&&
     html.includes('room:{city:30,yard:10}')&&html.includes('yard:{room:10}')&&
@@ -133,7 +135,10 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("'chicken-white'")&&html.includes('chickens:1')&&
     html.includes("['🌿 Задний двор',12,90")&&html.includes("['🏠 В дом',50,15")&&
     html.includes("['🥚 Собрать яйца',20,35")&&html.includes('YARD_DRAGON_LEVEL=10')&&
-    html.includes("drawSprite(c,loadSprite('meat-bowl'),616,486")&&
+    html.includes("loadSprite(bowlEating()?'meat-bowl':'empty-bowl'),616,486")&&
+    html.includes('function feedDragon')&&html.includes('BOWL_EAT_MS=6000')&&
+    html.includes('bowlMeat:0,bowlEatUntil:0')&&html.includes("'__bowl__'")&&
+    html.includes('Миска пустая')&&html.includes('над миской идёт таймер')&&
     !html.includes("['🍖 Миска',62,82")&&
     html.includes('Курочка для заднего двора')&&html.includes("sell('🥚 яйцо','eggs',8)"));
   ok('every picture is a file in assets, no code-drawn pictures',
@@ -196,6 +201,23 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('id="healDragon"')&&html.includes('Банка здоровья')&&!html.includes('не забывай кормить, всадник'));
   const img=await fetch('http://127.0.0.1:'+PORT+'/assets/room.webp');
   ok('room image served',img.status===200);
+  // assets are served dynamically, no name whitelist: every image file
+  // physically in assets/ must be reachable, including the newest ones
+  {const fs=require('fs'),path=require('path');
+   const files=fs.readdirSync(path.join(__dirname,'assets'))
+     .filter(f=>/\.(webp|png|jpe?g|gif|svg|avif|ico|bmp)$/i.test(f));
+   let allOk=files.length>0;
+   for(const f of files){
+     const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+encodeURIComponent(f));
+     if(r.status!==200)allOk=false;}
+   ok('every picture in assets/ served dynamically ('+files.length+' files, no whitelist)',allOk);
+   for(const f of ['npc-elder.webp','city-healer-shop-front.webp','city-fountain-front.webp','empty-bowl.webp']){
+     const r=await fetch('http://127.0.0.1:'+PORT+'/assets/'+f);
+     ok('new picture served '+f,r.status===200&&(r.headers.get('content-type')||'').includes('image/webp'));}
+   const trav=await fetch('http://127.0.0.1:'+PORT+'/assets/%2e%2e%2fserver.js');
+   ok('assets path traversal blocked',trav.status===403||trav.status===404);
+   const src=await fetch('http://127.0.0.1:'+PORT+'/server.js');
+   ok('server source not public',src.status===404);}
   for(const a of ['ui-texture.webp','battle-bg.webp','mage.webp','dragon-red.webp','rider-girl-0.webp','mob-wolf.webp','map-forest.webp','map-cave.webp','map-sky.webp',
     'market-street.webp','market-merchant-smith.webp','market-merchant-armor.webp','market-merchant-food.webp','market-merchant-dragon.webp',
     'market-stall-smith.webp','market-stall-armor.webp','market-stall-food.webp','market-stall-dragon.webp']){

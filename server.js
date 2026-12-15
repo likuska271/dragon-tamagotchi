@@ -30,15 +30,42 @@ const clients=new Map(); // ws -> player
 const worldChat=[];
 const rooms=new Map(); // roomId -> {id,loc,players:Set,mobs:[],resources:[]}
 const battles=new Map(); // battleId -> shared co-op battle session
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.css':'text/css','.json':'application/json','.md':'text/plain; charset=utf-8'};
-const server=http.createServer((req,res)=>{
-  let url=decodeURIComponent((req.url||'/').split('?')[0]);
-  if(url==='/health'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok');}
-  if(url==='/')url='/index.html';
-  const file=path.normalize(path.join(ROOT,url));
-  if(!file.startsWith(ROOT)||url.includes('node_modules')){res.writeHead(403);return res.end('forbidden');}
+const MIME={'.html':'text/html; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.svg':'image/svg+xml','.avif':'image/avif','.ico':'image/x-icon','.bmp':'image/bmp'};
+// Pictures are served dynamically from the assets folder: ANY image file
+// dropped into assets/ is reachable at /assets/<name> with no whitelist
+// of names to update, so a newly added picture can never 404 just
+// because the server did not know about it. Safety: only image files
+// physically inside assets/ (realpath-checked, so ../ and symlinks
+// cannot escape), and outside assets only index.html is public.
+const ASSETS=path.join(ROOT,'assets');
+function serveFile(res,file,cache){
   fs.readFile(file,(e,data)=>{if(e){res.writeHead(404);return res.end('not found');}
-    res.writeHead(200,{'Content-Type':MIME[path.extname(file)]||'application/octet-stream','Cache-Control':url.startsWith('/assets/')?'public, max-age=86400':'no-cache'});res.end(data);});
+    res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Cache-Control':cache});res.end(data);});
+}
+const server=http.createServer((req,res)=>{
+  let url;
+  try{url=decodeURIComponent((req.url||'/').split('?')[0]);}
+  catch(e){res.writeHead(400);return res.end('bad request');}
+  if(url==='/health'){res.writeHead(200,{'Content-Type':'text/plain'});return res.end('ok');}
+  if(url==='/'||url==='/index.html')return serveFile(res,path.join(ROOT,'index.html'),'no-cache');
+  if(url.startsWith('/assets/')){
+    const rel=url.slice('/assets/'.length);
+    if(!rel||rel.includes('\\')||rel.includes('\0')||!MIME[path.extname(rel).toLowerCase()]||path.extname(rel).toLowerCase()==='.html'){
+      res.writeHead(404);return res.end('not found');}
+    const file=path.resolve(ASSETS,rel);
+    if(file!==ASSETS&&!file.startsWith(ASSETS+path.sep)){res.writeHead(403);return res.end('forbidden');}
+    return fs.realpath(file,(e,real)=>{
+      if(e){res.writeHead(404);return res.end('not found');}
+      fs.realpath(ASSETS,(e2,realAssets)=>{
+        if(e2||(real!==realAssets&&!real.startsWith(realAssets+path.sep))){res.writeHead(403);return res.end('forbidden');}
+        fs.stat(real,(e3,st)=>{
+          if(e3||!st.isFile()){res.writeHead(404);return res.end('not found');}
+          serveFile(res,real,'public, max-age=86400');
+        });
+      });
+    });
+  }
+  res.writeHead(404);return res.end('not found');
 });
 const wss=new WebSocketServer({server});
 function send(ws,obj){if(ws.readyState===1)ws.send(JSON.stringify(obj));}
