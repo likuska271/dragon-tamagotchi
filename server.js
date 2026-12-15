@@ -76,7 +76,7 @@ function clean(s,n){return String(s||'').replace(/[<>&"]/g,'').trim().slice(0,n)
 const DRAGON_IDS=['red','blue','green','yellow','purple','brown','white','black','gold','silver'];
 const ARMOR_KEYS=['helmet','armor','pants','gloves','boots','bracers'];
 const RING_KINDS=['ember','leaf','stone','wind','luck','heart'];
-const DRAGON_GEAR=['ленты на крылья','нагрудник','седло'];
+const DRAGON_GEAR=['нагрудник','седло']; // wing ribbons removed
 function clampInt(v,a,b){v=v|0;return Math.max(a,Math.min(b,v));}
 function cleanProfile(m,player){
   player.nick=clean(m.nick,24)||'Всадник';

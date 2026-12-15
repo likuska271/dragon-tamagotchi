@@ -73,7 +73,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('battle calmer and prettier: slower, slash arcs, rings, sparkles',
     html.includes('BATTLE_SPEED=0.72')&&html.includes('function slashFx')&&
     html.includes('function ringFx')&&html.includes('function sparkleFx')&&
-    html.includes('visible telegraph before the lunge')&&html.includes('ambient petals'));
+    html.includes('brief telegraph: the ! flashes')&&html.includes('ambient petals'));
   ok('map exits at path ends, no signposts',html.includes('const MAP_EXITS=')&&
     html.includes("label:'🏘 В город'")&&html.includes("label:'🕳 В пещеру'")&&
     html.includes('function drawMapExits')&&html.includes('function checkMapExits')&&
@@ -99,7 +99,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes("loadSprite('npc-elder'),665,352")&&html.includes('twice as tall as before')&&
     html.includes("loadSprite('npc-healer'),132,396")&&html.includes("npc-healer'),132,396+Math.sin(t*1.6)*0.9,124")&&
     html.includes("['💗 Лекарь',13,46")&&html.includes("['👴 Старейшина',69,37")&&
-    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch10')&&
+    !html.includes("npc-guard'),0,0,100")&&!html.includes("npc-elder'),625,398")&&html.includes('?v=batch12')&&
     html.includes("drawPictureRect(c,'city-fountain-front'")&&
     html.includes("elder:'npc-elder'")&&html.includes('👴 Старейшина')&&
     !html.includes("['healer',158,0.0,'market-stall-food']"));
@@ -545,7 +545,7 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     html.includes('Наточить меч')&&html.includes('SHARPEN_COSTS=[120,220,360]')&&
     html.includes('swordDamageMul()')&&html.includes('Починить броню'));
   ok('all items are picture files in assets',
-    ['helmet1','helmet3','armor2','boots3','sword','shield2','ribbons','saddle','ring','meat','crystal','flower','apple','egg']
+    ['helmet1','helmet3','armor2','boots3','sword','shield2','dragon-breastplate','saddle','ring','meat','crystal','flower','apple','egg']
       .every(n=>require('fs').existsSync('assets/item-'+n+'.webp'))&&
     html.includes("GEAR_CATALOG.forEach(g=>loadSprite('item-'+g.id))")&&
     html.includes('function drawItemImg')&&!html.includes("c.arc(headX,headY-8*s"));
@@ -576,6 +576,62 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
   ok('server shares exact gear pieces and sword +3, rejects bad ids',
     !!me&&me.gear.helmet==='helmet3'&&me.gear.armor==='armor2'&&!me.gear.boots&&me.swordPlus===3);
   prof2.ws.close();
+  // batch 11: no armor drawn on rider, worn out of bag, realistic bag
+  // sizes, feed from bag, six hens max, rider faces foe, animated
+  // battle, wolf bite lands after a brief telegraph
+  ok('armor not drawn on rider sprite, rings unchanged',
+    html.includes('worn armor is NOT drawn on the rider')&&
+    !html.includes("drawItemImg(c,'item-'+gid('armor')")&&
+    !html.includes("drawItemImg(c,'item-'+gid('helmet')")&&
+    html.includes("drawItemImg(c,'item-ring-'+r.kind,x,y,34,false)"));
+  ok('one apple is singular, many are plural',
+    html.includes("name:S.apple===1?'Яблоко':'Яблоки'")&&
+    html.includes("d[0]==='apple'&&S.apple===1?'Яблоко'"));
+  ok('worn gear, sword, shield and rings are out of the bag',
+    html.includes('if(S.equipped[g.slot]===g.id)return; // worn: not in the bag')&&
+    html.includes('if(S.swordOwned&&!S.sword)')&&
+    !html.includes('shieldWorn')&&!html.includes('ringWorn')&&
+    html.includes('data-dg-off'));
+  ok('bag item sizes realistic: armor third of bag, rings tiny',
+    html.includes('function bagItemSize')&&html.includes('armor:152')&&
+    html.includes("if(it.key.startsWith('ring:'))return 40;"));
+  ok('dragon fed from meat in the bag, not only at home',
+    html.includes('function feedDragonFromBag')&&
+    html.includes("actionLabel:a[0]==='meat'?'Покормить дракона'")&&
+    html.includes('Дракон поел прямо из сумки'));
+  ok('hens max six in yard and shop',
+    html.includes('const CHICKENS_MAX=6')&&
+    html.includes('clamp(Math.floor(S.chickens),0,CHICKENS_MAX)')&&
+    html.includes('(S.chickens||0)>=CHICKENS_MAX')&&
+    !html.includes('Math.min(8,(S.chickens'));
+  ok('rider leans and lunges toward the foe he faces',
+    html.includes('lean:true')&&html.includes('faceNearestEnemy(b); // always turned to the foe')&&
+    html.includes('sprite mirror alone was too subtle'));
+  ok('battle animation: sword arc, fist lines, dragon dash, mob crouch/lunge',
+    html.includes('function punchFx')&&html.includes('he dashes to the target, not teleports')&&
+    html.includes('crouch, then stretch into the bite')&&
+    html.includes('acting stretches him toward his target'));
+  ok('wolf bite: brief telegraph, locked lunge, real damage',
+    html.includes("e.windup=e.type==='wolf'?0.22:0.28")&&
+    html.includes('locked-direction lunge')&&html.includes('dist<100&&!e.bit')&&
+    html.includes("wolf:{name:'волк',hp:86,dmg:27")&&
+    !html.includes('e.windup=0.42'));
+  ok('rings sold at dragon shop by quality, worn rings stay on hand',
+    html.includes("if(kind==='dragonGear')S.bagRings.forEach")&&
+    html.includes('price:[0,25,55,110][r.tier||1]')&&
+    html.includes('S.bagRings.splice(sel.sellRing,1)')&&
+    html.includes('rings from the bag are sold at the dragon shop'));
+  ok('wing ribbons removed everywhere, old saves cleaned',
+    !html.includes('Ленты на крылья')&&!html.includes('item-ribbons')&&
+    html.includes("delete S.dragonGear['ленты на крылья']")&&
+    !require('fs').existsSync('assets/item-ribbons.webp'));
+  ok('dragon breastplate is for a dragon, saddle only at dragon level 10',
+    html.includes('нагрудник именно для дракона')&&
+    html.includes('if(S.dragon.level>=10)addBuy')&&
+    html.includes('седло для дракона десятого уровня')&&
+    html.includes("'assets/item-saddle.webp?v=batch12',10")&&
+    require('fs').existsSync('assets/item-dragon-breastplate.webp')&&
+    require('fs').existsSync('assets/item-saddle.webp'));
   clients.forEach(c=>c.ws.close());srv.kill();
   console.log(pass+'/'+(pass+fail)+' PASS');
   process.exit(fail?1:0);
