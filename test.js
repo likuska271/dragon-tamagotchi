@@ -31,10 +31,28 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     if(bad.length)console.log('  untranslated:',bad.slice(0,5));
   }
   ok('no invisible ambush in client',!html.includes('maybeAmbush')&&!html.includes('ambushTimer')&&html.includes('visibleAggroMob'));
-  ok('danger ring is true aggro radius',html.includes('MOB_AGGRO_R=82')&&html.includes('c.arc(m.x,m.y,MOB_AGGRO_R'));
+  ok('danger ring is true aggro radius',html.includes('MOB_AGGRO_R=82')&&html.includes('c.arc(m.x,m.y,R,0,7)')&&
+    html.includes('const R=aggroR(),dist=Math.hypot(m.x-pos.x,m.y-pos.y)'));
   ok('attack after two seconds inside ring, leaving resets',html.includes('AGGRO_DELAY=2')&&
-    html.includes('function updateAggro')&&html.includes('aggro.left-=dt')&&
+    html.includes('function updateAggro')&&html.includes('endsAt:now+AGGRO_DELAY*1000')&&
+    html.includes('aggro.left=Math.max(0,(aggro.endsAt-now)/1000)')&&
     html.includes('if(!m){aggro=null;return;}')&&html.includes('через две секунды'));
+  ok('red ring never burns without a countdown: sticky target, pale near ring',
+    html.includes('sticky target')&&html.includes('const counting=inside&&aggro&&aggro.mobId===m.id')&&
+    html.includes('bright red ONLY while the two-second countdown')&&
+    html.includes('if(battle||m.inBattle)return;')&&!html.includes('else if(near){c.font'));
+  ok('monsters attack the dragon, dragon HP bar beside rider HP',
+    html.includes('function dragonHit')&&html.includes("targetKind:'rider'")&&
+    html.includes("e.targetKind=(b.dragon&&b.dragon.hp>0&&Math.random()<0.36)?'dragon':'rider'")&&
+    html.includes('dragonHit(b,raw)')&&html.includes('S.dragon.hp=Math.max(0,Math.round(d.hp))')&&
+    html.includes('dragon HP beside the rider')&&html.includes('small HP bar over the dragon')&&
+    html.includes('Дракон ранен и улетел домой')&&html.includes('монстры бьют и его тоже'));
+  ok('chase only if red ring already touched before departure',
+    html.includes('const touched=!LOCS[loc].safe&&roomMobs.some')&&
+    html.includes('const chaseWindow=touched?rnd(5,7):0')&&
+    html.includes("sendWS({t:'travelChase',seconds:chaseWindow})")&&
+    html.includes('Монстры догнали тебя и прервали дорогу')&&
+    html.includes('red ring had already touched you'));
   ok('no resources on location picture, map only',!html.includes('gatherPicture')&&
     !html.includes('🌸 Цветочки')&&!html.includes('🍄 Грибочки')&&!html.includes('💎 Кристаллы')&&
     html.includes('resources grow'));
@@ -355,6 +373,35 @@ async function waitFor(c,pred,ms=3000){const t0=Date.now();while(Date.now()-t0<m
     }
   }
   deep.ws.close();
+  // chase on departure: only a monster whose red ring already touched
+  // the rider runs after them; merely close (150 away) never chases
+  const chaser=await client('Уходящий');
+  chaser.ws.send(JSON.stringify({t:'hello',nick:'Уходящий',level:1,dragonColor:'green'}));
+  chaser.ws.send(JSON.stringify({t:'loc',loc:'forest'}));await wait(500);
+  const chaseRoom=[...chaser.msgs].reverse().find(m=>m.t==='room'&&m.loc==='forest');
+  const chaseMob=chaseRoom&&chaseRoom.mobs[0];
+  // close but ring not touching: 150 from this mob, >82 from every mob
+  let closePt=null;
+  for(const m of chaseRoom.mobs)for(const [ox,oy] of [[150,0],[-150,0],[0,150],[0,-150],[120,120],[-120,-120]]){
+    const pt={x:Math.max(30,Math.min(1570,m.x+ox)),y:Math.max(30,Math.min(770,m.y+oy))};
+    if(chaseRoom.mobs.every(o=>Math.hypot(o.x-pt.x,o.y-pt.y)>100)){closePt=pt;break;}
+    if(closePt)break;}
+  if(closePt){chaser.ws.send(JSON.stringify({t:'pos',x:closePt.x,y:closePt.y}));await wait(200);
+    chaser.ws.send(JSON.stringify({t:'travelChase',seconds:6}));await wait(500);
+    const closeRoom=[...chaser.msgs].reverse().find(m=>m.t==='room');
+    ok('merely close monster does not chase departure',!!closeRoom&&!closeRoom.mobs.some(m=>m.chasing));}
+  // ring already touching: stand on the mob, then depart
+  const latestRoom=[...chaser.msgs].reverse().find(m=>m.t==='room');
+  const touchMob=latestRoom.mobs[0];
+  chaser.ws.send(JSON.stringify({t:'pos',x:touchMob.x,y:touchMob.y}));await wait(200);
+  chaser.ws.send(JSON.stringify({t:'travelChase',seconds:6}));await wait(600);
+  const chaseMsg=[...chaser.msgs].reverse().find(m=>m.t==='room'&&m.mobs.some(x=>x.chasing));
+  ok('ring-touched monster chases departing rider',!!chaseMsg&&
+    chaseMsg.mobs.some(x=>x.id===touchMob.id&&x.chasing));
+  chaser.ws.send(JSON.stringify({t:'travelChase',seconds:0}));await wait(300);
+  const stoppedRoom=[...chaser.msgs].reverse().find(m=>m.t==='room');
+  ok('chase stops when journey is cancelled or battle starts',!!stoppedRoom&&!stoppedRoom.mobs.some(m=>m.chasing));
+  chaser.ws.close();
   clients.forEach(c=>c.ws.close());srv.kill();
   console.log(pass+'/'+(pass+fail)+' PASS');
   process.exit(fail?1:0);

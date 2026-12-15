@@ -202,10 +202,27 @@ function assignRoom(player){
   return room;
 }
 function leaveRoom(player){if(player.room&&rooms.has(player.room)){const r=rooms.get(player.room);r.players.delete(player.id);if(r.players.size===0)rooms.delete(r.id);}player.room=null;}
+// Chase on departure: only a monster whose red ring had already
+// touched the rider before they stepped to another location runs
+// after them in the first 5-7 seconds of the road. Merely close or
+// far monsters never chase, and leaving by itself starts no battle.
+const CHASE_TOUCH_R=loc=>isDungeon(loc)?98:82; // same as the client's red ring
+function startChase(player,seconds){
+  player.chaseUntil=0;player.chaseMobIds=null;
+  const secs=Math.max(0,Math.min(7,+seconds||0));
+  if(!secs||!player.room||!rooms.has(player.room)||player.battleId)return;
+  const room=rooms.get(player.room),R=CHASE_TOUCH_R(room.loc);
+  const touched=room.mobs.filter(m=>Math.hypot(m.x-player.x,m.y-player.y)<R);
+  if(!touched.length)return; // ring never touched: nobody chases
+  player.chaseUntil=Date.now()+secs*1000;
+  player.chaseMobIds=new Set(touched.map(m=>m.id));
+}
 function roomState(room){const fighting=new Set();
   for(const b of battles.values())if(b.roomId===room.id)for(const e of b.enemies.values())if(e.hp>0)fighting.add(e.mobId);
   return{t:'room',room:room.id,loc:room.loc,
-  mobs:room.mobs.map(m=>({...m,inBattle:fighting.has(m.id)})),
+  mobs:room.mobs.map(m=>({...m,inBattle:fighting.has(m.id),
+    chasing:[...clients.values()].some(p=>p.room===room.id&&p.chaseUntil>Date.now()&&
+      p.chaseMobIds&&p.chaseMobIds.has(m.id))})),
   // ongoing battles on this map, each with its big orange circle around
   // the fighting rider(s) and creatures: everyone in the room sees it
   battles:[...battles.values()].filter(b=>b.roomId===room.id)
@@ -371,7 +388,16 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
     const fighting=new Set();
     for(const b of battles.values())if(b.roomId===room.id)
       for(const e of b.enemies.values())if(e.hp>0)fighting.add(e.mobId);
-    for(const m of room.mobs){if(fighting.has(m.id))continue;m.change-=100;
+    for(const m of room.mobs){if(fighting.has(m.id))continue;
+      const prey=[...clients.values()].find(p=>p.room===room.id&&
+        p.chaseUntil>Date.now()&&p.chaseMobIds&&p.chaseMobIds.has(m.id));
+      if(prey){ // already touched by the red ring: catch up on the road
+        const dx=prey.x-m.x,dy=prey.y-m.y,d=Math.hypot(dx,dy)||1;
+        const step=Math.min(d,9.5); // ~95 px/s, faster than wandering
+        const nx=m.x+dx/d*step,ny=m.y+dy/d*step;
+        if(!(isDungeon(room.loc)&&inWall(nx,ny,24))){m.x=nx;m.y=ny;}
+        m.tx=m.x;m.ty=m.y;continue;}
+      m.change-=100;
       const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy)||1,sp=room.loc==='sky'?1.35:1.1; // calm wandering across the bigger world
       if(m.change<=0||d<=6){ // reached the spot (or wandered long enough): pick a new one in the home zone, sometimes just pause
         if(Math.random()<0.25){m.tx=m.x;m.ty=m.y;m.change=2000+Math.random()*2500;}
@@ -385,14 +411,15 @@ setInterval(()=>{ // wander mobs, broadcast interactive rooms
 wss.on('connection',ws=>{
   const player={id:'p'+(nextId++),nick:'Всадник',level:1,dragonColor:'green',dragonLevel:1,
     app:{gender:'girl',hair:0,color:0,face:0},armor:{},sword:false,shield:0,
-    rings:[null,null,null],dragonGear:[],luck:0,loc:'room',room:null,battleId:null,x:800,y:400,lastChat:0};
+    rings:[null,null,null],dragonGear:[],luck:0,loc:'room',room:null,battleId:null,x:800,y:400,lastChat:0,
+    chaseUntil:0,chaseMobIds:null};
   clients.set(ws,player);
   send(ws,{t:'welcome',id:player.id});
   ws.on('message',raw=>{
     let m;try{m=JSON.parse(raw);}catch(e){return;}
     if(m.t==='hello'){cleanProfile(m,player);broadcastPresence();}
     else if(m.t==='loc'&&LOCATIONS.includes(m.loc)){
-      leaveBattle(player);
+      leaveBattle(player);player.chaseUntil=0;player.chaseMobIds=null;
       player.loc=m.loc;player.x=800;player.y=400;
       const room=assignRoom(player);
       send(ws,{t:'loc',loc:player.loc,room:room?room.id:null,x:player.x,y:player.y,chat:worldChat,players:presence()});
@@ -417,7 +444,8 @@ wss.on('connection',ws=>{
             room.resources.push(spawnRes(room.loc,room.resources));broadcastRoom(room);}},45000+Math.random()*45000);
           send(ws,{t:'collected',kind:r.type,rare:r.rare,n:r.rare?2:1});broadcastRoom(room);}}}
     else if(m.t==='chest')openChest(player,m.id);
-    else if(m.t==='battleStart')startBattleSession(player,m);
+    else if(m.t==='travelChase')startChase(player,m.seconds);
+    else if(m.t==='battleStart'){player.chaseUntil=0;player.chaseMobIds=null;startBattleSession(player,m);}
     else if(m.t==='battleJoin'){let b=battles.get(m.battleId);
       if(!b&&m.mobId)for(const x of battles.values())
         if(x.roomId===player.room&&x.enemies.has(m.mobId)){b=x;break;}
